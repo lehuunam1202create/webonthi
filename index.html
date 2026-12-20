@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>OBSIDIAN AURORA — Luyện Thi Lịch Sử 12 | HỮU NAM</title>
+<title>AETHERIA · HỮU NAM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,700&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Inter:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
@@ -827,10 +827,10 @@ body.light-mode .q-dot.answered { color: #6D28D9; }
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <div class="brand" onclick="goHome()">
-        <div class="brand-orb">S12</div>
+        <div class="brand-orb">AE</div>
         <div class="hide-col">
-          <div class="brand-title">OBSIDIAN AURORA</div>
-          <div class="brand-sub">LỊCH SỬ 12 · HỮU NAM</div>
+          <div class="brand-title">AETHERIA</div>
+          <div class="brand-sub">HỮU NAM</div>
         </div>
       </div>
       <button class="icon-btn desktop-collapse-btn" onclick="toggleDesktopSidebar()" style="padding:5px 8px" title="Thu gọn / Mở rộng Sidebar">⇆</button>
@@ -851,7 +851,7 @@ body.light-mode .q-dot.answered { color: #6D28D9; }
     <header class="topbar">
       <div class="topbar-left">
         <button class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar(true)">☰ Menu</button>
-        <div class="crumb" id="topbarCrumb">Overview — Obsidian Aurora | Lịch sử 12</div>
+        <div class="crumb" id="topbarCrumb">Overview — AETHERIA · HỮU NAM</div>
       </div>
       <div class="topbar-right">
         <span class="fps-chip" id="fpsBadge" onclick="toggleFpsMeter()" title="Nhấn để bật/tắt đồng hồ FPS thực tế (requestAnimationFrame)">FPS: --</span>
@@ -884,7 +884,7 @@ body.light-mode .q-dot.answered { color: #6D28D9; }
   <div class="lofi-head">
     <div class="lofi-title">
       <span class="lofi-dot" id="lofiDot"></span>
-      <span>🎧 Lofi Chill Aurora</span>
+      <span>🎧 Lofi Chill · Aetheria</span>
     </div>
     <button class="icon-btn" style="padding:3px 8px;font-size:12px" id="btnLofiCollapse" onclick="toggleLofiCollapse()">—</button>
   </div>
@@ -1679,7 +1679,7 @@ function toggleEcoMode() {
   state.ecoMode = !state.ecoMode;
   saveState(false);
   applyAppearance();
-  showToast(state.ecoMode ? '⚡ Đã bật Chế độ tiết kiệm hiệu năng (tắt blur/animation)' : '✨ Đã bật hiệu ứng Obsidian Aurora');
+  showToast(state.ecoMode ? '⚡ Đã bật Chế độ tiết kiệm hiệu năng (tắt blur/animation)' : '✨ Đã bật hiệu ứng AETHERIA');
 }
 function toggleSfx() { state.sfxOn = !state.sfxOn; saveState(false); applyAppearance(); if (state.sfxOn) playSfx('correct'); }
 function toggleDesktopSidebar() { state.sidebarCollapsed = !state.sidebarCollapsed; saveState(false); applyAppearance(); }
@@ -1872,7 +1872,7 @@ function renderSidebar() {
 // ================= BENTO OVERVIEW DASHBOARD =================
 function renderHome() {
   const st = computeStats();
-  document.getElementById('topbarCrumb').textContent = 'Overview — Obsidian Aurora | Lịch Sử 12';
+  document.getElementById('topbarCrumb').textContent = 'Overview — AETHERIA · HỮU NAM';
   const r = 46, circ = 2 * Math.PI * r, dash = (st.completion / 100) * circ;
   const userName = state.cloud.user ? state.cloud.user.username : 'Hữu Nam';
 
@@ -1909,8 +1909,8 @@ function renderHome() {
     <div class="bento-top">
       <div class="bento-card hero-bento">
         <div class="hero-orb-deco" aria-hidden="true"></div>
-        <div class="hero-chip">✨ OBSIDIAN AURORA · TRỌN BỘ 3 BÀI HKI (230 CÂU CHUẨN ĐÁP ÁN ĐỎ)</div>
-        <h1 class="hero-title">Chào ${esc(userName)}! Sẵn sàng chinh phục Lịch sử 12?</h1>
+        <div class="hero-chip">✨ AETHERIA · HỮU NAM · TRỌN BỘ 3 BÀI HKI (230 CÂU CHUẨN ĐÁP ÁN ĐỎ)</div>
+        <h1 class="hero-title">Chào bạn! Sẵn sàng chinh phục kì thi THPT</h1>
         <p class="hero-sub">Gộp toàn bộ Bài 6, Bài 7 và Bài 8 trong một không gian duy nhất — chuyển bài tức thì không tải lại trang, giữ nguyên 100% đáp án đỏ file gốc, phân tích AI chi tiết từng phương án và đồng bộ đa thiết bị qua Server riêng.</p>
         <div class="hero-actions">
           <button class="btn btn-aurora" onclick="openSection(state.lesson, state.part, state.level)">▶ Tiếp tục làm dở (Bài ${state.lesson} · Câu ${(getQuestions(state.lesson, state.part, state.part==='I'?state.level:null)[getResumeIndex(state.lesson, state.part, state.level)] || {orig_num:1}).orig_num})</button>
@@ -3123,7 +3123,7 @@ function openTinHocSummaryModal() {
         .replace(/B12/g, 'T12')
         .replace(/Bài 12/g, 'Tin 12')
         .replace(/Trọn bộ 3 bài HKI/g, 'Lịch sử 12 & Tin học 12')
-        .replace(/3 BÀI HKI \(230 CÂU CHUẨN ĐÁP ÁN ĐỎ\)/g, `LỊCH SỬ 12 + TIN HỌC 12 (${totalAllQ} CÂU ÔN CK1)`)
+        .replace(/3 BÀI HKI \(230 CÂU CHUẨN ĐÁP ÁN ĐỎ\)/g, `KHO ÔN THI THPT (${totalAllQ} CÂU)`)
         .replace(/211 Trắc nghiệm · 19 Đúng–Sai \(76 ý\)/g, `${totalMcqAll} Trắc nghiệm · ${totalDsAll} Đúng–Sai (${totalDsStmts} ý)`)
         .replace(/230 câu \(Bài 6, 7, 8\)/g, `${totalAllQ} câu (Sử 12 & Tin 12)`)
         .replace(/230 câu hỏi \(Bài 6 · 7 · 8\)/g, `${totalAllQ} câu hỏi (Sử 12 · Tin 12)`)
@@ -4311,6 +4311,441 @@ body:not(.light-mode) .fps-chip.fps-high {
   // Render lại trang chủ ngay nếu đang ở trang tổng quan
   if (typeof state !== 'undefined' && state.view === 'home' && typeof renderHome === 'function') {
     renderHome();
+  }
+})();
+</script>
+
+<style>
+/* =========================================================================
+ * MODULE: GỘP BÀI THEO THƯ MỤC MÔN HỌC (MÔN SỬ: BÀI 6-7-8 + TỰ TẠO THƯ MỤC)
+ * ========================================================================= */
+.sf-bar-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.sf-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.sf-folder-row::-webkit-scrollbar { display: none; }
+
+.sf-folder-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-soft);
+  background: var(--surface-elev);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.sf-folder-btn:hover {
+  border-color: var(--aurora-purple);
+  color: var(--silver);
+}
+.sf-folder-btn.active {
+  background: linear-gradient(135deg, #6D28D9, #0284C7);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28);
+}
+.sf-folder-btn .sf-count {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.22);
+  font-weight: 800;
+}
+.sf-folder-btn.active .sf-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+.sf-manage-btn {
+  border-style: dashed;
+  border-color: var(--aurora-purple);
+  color: var(--aurora-purple);
+  background: rgba(124, 58, 237, 0.08);
+}
+
+/* Hàng bài học xổ ra khi bấm vào thư mục (VD: Môn Sử -> Bài 6, Bài 7, Bài 8) */
+.sf-sub-panel {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: var(--surface-elev);
+  border: 1.5px solid rgba(124, 58, 237, 0.26);
+  animation: sfPopIn 0.16s ease-out;
+}
+.sf-sub-panel.open { display: flex; }
+@keyframes sfPopIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.sf-sub-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+.sf-lesson-chip {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-solid);
+  color: var(--text);
+  font-size: 12.8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sf-lesson-chip:hover { border-color: var(--aurora-electric); }
+.sf-lesson-chip.active {
+  background: rgba(2, 132, 199, 0.16);
+  border-color: var(--aurora-electric);
+  color: var(--aurora-electric);
+}
+
+/* Modal quản lý thư mục */
+.sf-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  margin: 10px 0 14px;
+}
+.sf-modal-card {
+  background: var(--surface-elev);
+  border: 1px solid var(--border-soft);
+  border-radius: 13px;
+  padding: 11px 13px;
+}
+.sf-check-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sf-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-solid);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.sf-check-pill input { accent-color: var(--aurora-violet); }
+</style>
+
+<script>
+/* =========================================================================
+ * MODULE: THƯ MỤC MÔN HỌC & GỘP BÀI TÙY CHỈNH (MẶC ĐỊNH: MÔN SỬ = BÀI 6,7,8)
+ * ========================================================================= */
+(function () {
+  if (window.__SUBJECT_FOLDERS_LOADED__) return;
+  window.__SUBJECT_FOLDERS_LOADED__ = true;
+
+  const SF_STORAGE_KEY = 'ls12_subject_folders_v1';
+  const SF_ICONS = ['🏛️', '💻', '📚', '📐', '🧪', '⚡', '🎯', '📝'];
+  let expandedFolderId = null;
+
+  function getDefaultFolders() {
+    const folders = [
+      { id: 'fld_su', name: 'Môn Sử', icon: '🏛️', lessons: [6, 7, 8] }
+    ];
+    if (typeof LESSONS !== 'undefined' && LESSONS.some((l) => l.id === 12)) {
+      folders.push({ id: 'fld_tin', name: 'Tin học 12', icon: '💻', lessons: [12] });
+    }
+    return folders;
+  }
+
+  function loadFolders() {
+    try {
+      const raw = localStorage.getItem(SF_STORAGE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) return arr;
+      }
+    } catch (e) {}
+    return getDefaultFolders();
+  }
+
+  let folders = loadFolders();
+
+  function saveFolders() {
+    try { localStorage.setItem(SF_STORAGE_KEY, JSON.stringify(folders)); } catch (e) {}
+    if (typeof state !== 'undefined') {
+      state.subjectFolders = folders;
+      if (typeof saveState === 'function') saveState(true);
+    }
+  }
+
+  function getLessonShortLabel(lessonId) {
+    if (lessonId === 12) return 'Tin 12 (CK1)';
+    return 'Bài ' + lessonId;
+  }
+
+  function getActiveFolderId() {
+    if (typeof state === 'undefined') return null;
+    const found = folders.find((f) => Array.isArray(f.lessons) && f.lessons.includes(state.lesson));
+    return found ? found.id : null;
+  }
+
+  window.sfClickFolder = function (folderId) {
+    const f = folders.find((x) => x.id === folderId);
+    if (!f) return;
+    const validLessons = (f.lessons || []).filter((id) => LESSONS.some((l) => l.id === id));
+    if (validLessons.length === 0) {
+      if (typeof showToast === 'function') showToast('📁 Thư mục này chưa có bài nào — bấm "📁+" để thêm bài!');
+      return;
+    }
+    if (validLessons.length === 1) {
+      expandedFolderId = null;
+      openLessonSmart(validLessons[0]);
+      return;
+    }
+    expandedFolderId = (expandedFolderId === folderId) ? null : folderId;
+    renderStudyFolderBar();
+  };
+
+  window.sfPickLesson = function (lessonId) {
+    expandedFolderId = null;
+    openLessonSmart(lessonId);
+  };
+
+  // ==================== MODAL TẠO & QUẢN LÝ THƯ MỤC ====================
+  window.openFolderManagerModal = function () {
+    if (typeof showModal !== 'function') return;
+    const allLessons = (typeof LESSONS !== 'undefined' ? LESSONS : []);
+
+    const listHtml = folders.map((f, idx) => `
+      <div class="sf-modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div style="display:flex;align-items:center;gap:6px;flex:1">
+            <span style="font-size:16px">${f.icon || '📁'}</span>
+            <input type="text" class="input-field" style="padding:6px 10px;font-size:13.5px;font-weight:700"
+              value="${esc(f.name)}" onchange="sfRenameFolder('${f.id}', this.value)" />
+          </div>
+          <button class="btn btn-danger-soft btn-sm" style="padding:5px 9px" onclick="sfDeleteFolder('${f.id}')" title="Xóa thư mục này">🗑️</button>
+        </div>
+        <div class="sf-check-grid">
+          ${allLessons.map((l) => {
+            const checked = (f.lessons || []).includes(l.id) ? 'checked' : '';
+            return `
+              <label class="sf-check-pill">
+                <input type="checkbox" ${checked} onchange="sfToggleLessonInFolder('${f.id}', ${l.id}, this.checked)" />
+                <span>${getLessonShortLabel(l.id)}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    showModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0;color:var(--silver);font-size:18px;font-weight:800">📁 Quản lý &amp; Gộp Thư mục môn học</h3>
+        <button class="icon-btn" style="padding:4px 9px" onclick="closeModal()">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px">
+        Tự tạo thư mục mới rồi tick chọn các bài muốn bỏ vào cùng một nhóm (VD: <b>Môn Sử</b> gồm Bài 6, 7, 8).
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        <select id="sfNewIcon" class="input-field" style="width:68px;padding:8px">
+          ${SF_ICONS.map((ic) => `<option value="${ic}">${ic}</option>`).join('')}
+        </select>
+        <input id="sfNewName" type="text" class="input-field" style="flex:1;min-width:160px;padding:8px 12px;font-size:14px"
+          placeholder="Tên thư mục mới (VD: Ôn CK1, Môn Lý...)" />
+        <button class="btn btn-aurora btn-sm" onclick="sfCreateFolder()">＋ Tạo</button>
+      </div>
+
+      <div class="sf-modal-list">${listHtml}</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-glass btn-sm" onclick="sfResetFolders()">↺ Mặc định (Môn Sử)</button>
+        <button class="btn btn-electric btn-sm" onclick="closeModal()">✓ Xong</button>
+      </div>
+    `);
+  };
+
+  window.sfCreateFolder = function () {
+    const nameEl = document.getElementById('sfNewName');
+    const iconEl = document.getElementById('sfNewIcon');
+    const name = (nameEl ? nameEl.value : '').trim();
+    if (!name) return showToast('⚠️ Hãy nhập tên thư mục trước nhé!');
+    folders.push({
+      id: 'fld_' + Date.now().toString(36),
+      name: name,
+      icon: iconEl ? iconEl.value : '📁',
+      lessons: []
+    });
+    saveFolders();
+    openFolderManagerModal();
+    renderStudyFolderBar();
+    showToast('✅ Đã tạo thư mục "' + name + '" — hãy tick chọn bài bỏ vào!');
+  };
+
+  window.sfRenameFolder = function (folderId, newName) {
+    const f = folders.find((x) => x.id === folderId);
+    if (!f) return;
+    const clean = String(newName || '').trim();
+    if (!clean) return;
+    f.name = clean;
+    saveFolders();
+    renderStudyFolderBar();
+  };
+
+  window.sfToggleLessonInFolder = function (folderId, lessonId, isChecked) {
+    const f = folders.find((x) => x.id === folderId);
+    if (!f) return;
+    if (!Array.isArray(f.lessons)) f.lessons = [];
+    if (isChecked) {
+      // Bỏ bài này khỏi các thư mục khác để tránh hiển thị trùng lặp
+      folders.forEach((other) => {
+        if (other.id !== folderId && Array.isArray(other.lessons)) {
+          other.lessons = other.lessons.filter((id) => id !== lessonId);
+        }
+      });
+      if (!f.lessons.includes(lessonId)) f.lessons.push(lessonId);
+    } else {
+      f.lessons = f.lessons.filter((id) => id !== lessonId);
+    }
+    saveFolders();
+    openFolderManagerModal();
+    renderStudyFolderBar();
+  };
+
+  window.sfDeleteFolder = function (folderId) {
+    folders = folders.filter((x) => x.id !== folderId);
+    if (expandedFolderId === folderId) expandedFolderId = null;
+    saveFolders();
+    openFolderManagerModal();
+    renderStudyFolderBar();
+    showToast('🗑️ Đã xóa thư mục (các bài học vẫn giữ nguyên)');
+  };
+
+  window.sfResetFolders = function () {
+    folders = getDefaultFolders();
+    expandedFolderId = null;
+    saveFolders();
+    openFolderManagerModal();
+    renderStudyFolderBar();
+    showToast('↺ Đã khôi phục mặc định: Môn Sử (Bài 6, 7, 8)');
+  };
+
+  // ==================== CHÈN THANH THƯ MỤC VÀO KHU VỰC LÀM BÀI ====================
+  function renderStudyFolderBar() {
+    const mv = document.getElementById('mainView');
+    if (!mv) return;
+    const ctrlBar = mv.querySelector('.control-bar');
+    if (!ctrlBar) return;
+    const levelTabs = ctrlBar.querySelector('.level-tabs');
+    if (!levelTabs) return;
+
+    // Ẩn các nút Bài 6, Bài 7, Bài 8, Tin 12 rời rạc cũ trong .level-tabs (chỉ giữ tab Nhận biết/Thông hiểu/Vận dụng/Đúng–Sai)
+    levelTabs.querySelectorAll('button.level-tab').forEach((btn) => {
+      const oc = btn.getAttribute('onclick') || '';
+      if (oc.includes('openLessonSmart(')) {
+        btn.style.display = 'none';
+      }
+    });
+
+    // Tìm các bài chưa thuộc thư mục nào để vẫn hiển thị riêng, không bao giờ bị ẩn mất
+    const groupedIds = new Set();
+    folders.forEach((f) => (f.lessons || []).forEach((id) => groupedIds.add(id)));
+    const ungrouped = (typeof LESSONS !== 'undefined' ? LESSONS : []).filter((l) => !groupedIds.has(l.id));
+
+    const activeFldId = getActiveFolderId();
+    const openFld = folders.find((f) => f.id === expandedFolderId);
+
+    let wrap = ctrlBar.querySelector('.sf-bar-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'sf-bar-wrap';
+      ctrlBar.prepend(wrap);
+    }
+
+    const folderBtnsHtml = folders.map((f) => {
+      const valid = (f.lessons || []).filter((id) => LESSONS.some((l) => l.id === id));
+      const isAct = f.id === activeFldId;
+      const isMulti = valid.length > 1;
+      const arrow = isMulti ? (expandedFolderId === f.id ? ' ▴' : ' ▾') : '';
+      return `
+        <button class="sf-folder-btn ${isAct ? 'active' : ''}" onclick="sfClickFolder('${f.id}')">
+          <span>${f.icon || '📁'} ${esc(f.name)}${arrow}</span>
+          ${isMulti ? `<span class="sf-count">${valid.length} bài</span>` : ''}
+        </button>
+      `;
+    }).join('');
+
+    const ungroupedHtml = ungrouped.map((l) => `
+      <button class="sf-folder-btn ${state.lesson === l.id ? 'active' : ''}" onclick="sfPickLesson(${l.id})">
+        <span>📄 ${getLessonShortLabel(l.id)}</span>
+      </button>
+    `).join('');
+
+    let subPanelHtml = '';
+    if (openFld) {
+      const valid = (openFld.lessons || []).filter((id) => LESSONS.some((l) => l.id === id));
+      subPanelHtml = `
+        <div class="sf-sub-panel open">
+          <span class="sf-sub-label">${openFld.icon || '📁'} ${esc(openFld.name)}:</span>
+          ${valid.map((id) => `
+            <button class="sf-lesson-chip ${state.lesson === id ? 'active' : ''}" onclick="sfPickLesson(${id})">
+              ${getLessonShortLabel(id)}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    wrap.innerHTML = `
+      <div class="sf-folder-row">
+        ${folderBtnsHtml}
+        ${ungroupedHtml}
+        <button class="sf-folder-btn sf-manage-btn" onclick="openFolderManagerModal()" title="Tạo thư mục mới và gộp bài">
+          📁+ Gộp bài
+        </button>
+      </div>
+      ${subPanelHtml}
+    `;
+  }
+
+  // Bọc renderStudy hiện có (giữ nguyên 100% logic cũ)
+  if (typeof renderStudy === 'function') {
+    const _origRenderStudySF = renderStudy;
+    renderStudy = function () {
+      _origRenderStudySF.apply(this, arguments);
+      renderStudyFolderBar();
+    };
+  }
+
+  // Nếu đang ở sẵn trang Làm bài thì cập nhật ngay
+  if (typeof state !== 'undefined' && state.view === 'study') {
+    renderStudyFolderBar();
   }
 })();
 </script>
