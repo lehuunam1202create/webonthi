@@ -5438,302 +5438,6 @@ html, body, #mainView, .workspace-grid, .q-card, .options-list, .ds-list {
 <!-- STUDY_LOCK_LOFI_YT_END -->
 
 
-<!-- CENTER_LOCK_STUDY_START -->
-<style>
-/* =========================================================================
- * MODULE: CỐ ĐỊNH GIỮA MÀN HÌNH 100% + TOÀN MÀN HÌNH KHI LÀM CÂU HỎI
- * Không bị kéo xuống / nhảy khung dù câu hỏi dài hay ngắn
- * ========================================================================= */
-
-/* Khóa trang ngoài đứng yên tuyệt đối khi đang bật Cố định giữa ở màn hình Làm bài */
-html.cl-locked,
-body.cl-locked {
-  overflow: hidden !important;
-  height: 100dvh !important;
-  overscroll-behavior: none !important;
-}
-
-/* Ẩn các thanh phụ phía sau thẻ để tập trung 100% vào câu hỏi ở chính giữa */
-body.cl-locked .control-bar,
-body.cl-locked .study-tools-bar,
-body.cl-locked .nav-panel,
-body.cl-locked .kbd-hint {
-  display: none !important;
-}
-
-/* Khung câu hỏi CỐ ĐỊNH TUYỆT ĐỐI NGAY CENTER — CHIỀU CAO CỐ ĐỊNH KHÔNG CO GIÃN */
-body.cl-locked #activeQuestionCard {
-  position: fixed !important;
-  top: calc(50% + 28px) !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: min(880px, calc(100vw - 24px)) !important;
-  height: min(720px, calc(100dvh - 84px)) !important;
-  margin: 0 !important;
-  z-index: 50 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  padding: 20px 24px 16px !important;
-  animation: none !important;
-}
-
-/* Khi đang ở chế độ Toàn màn hình thật (Fullscreen API): mở rộng tối đa và căn chính giữa 50% */
-body.cl-locked.cl-is-fs .topbar {
-  opacity: 0.92;
-}
-body.cl-locked.cl-is-fs #activeQuestionCard {
-  width: min(960px, calc(100vw - 28px)) !important;
-  height: min(820px, calc(100dvh - 76px)) !important;
-}
-
-/* Trên điện thoại: chừa đúng khoảng cho Topbar phía trên và Bottom Nav phía dưới */
-@media (max-width: 860px) {
-  body.cl-locked #activeQuestionCard {
-    top: calc(50% + 2px) !important;
-    width: calc(100vw - 18px) !important;
-    height: calc(100dvh - 134px) !important;
-    padding: 14px 14px 12px !important;
-    border-radius: 20px !important;
-  }
-  body.cl-locked.cl-is-fs #activeQuestionCard {
-    top: 50% !important;
-    height: calc(100dvh - 74px) !important;
-  }
-}
-
-/* Đầu thẻ ghim cố định trên cùng */
-body.cl-locked #activeQuestionCard .q-card-top {
-  flex-shrink: 0 !important;
-  margin-bottom: 12px !important;
-  padding-bottom: 10px !important;
-}
-
-/* Thân câu hỏi + đáp án + giải thích cuộn MƯỢT BÊN TRONG khung cố định */
-.cl-scroll-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 4px;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
-.cl-scroll-body::-webkit-scrollbar {
-  width: 6px;
-}
-.cl-scroll-body::-webkit-scrollbar-thumb {
-  background: rgba(124, 58, 237, 0.35);
-  border-radius: 99px;
-}
-
-/* Chân thẻ (Câu trước / Xem đáp án / Câu tiếp theo) GHIM CỐ ĐỊNH 100% ĐÁY THẺ */
-body.cl-locked #activeQuestionCard .q-footer {
-  flex-shrink: 0 !important;
-  margin-top: 12px !important;
-  padding-top: 12px !important;
-}
-
-/* Cụm nút nhanh ngay góc trên thẻ câu hỏi */
-.cl-quick-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.cl-pill-btn {
-  border: 1px solid var(--border);
-  background: var(--surface-elev);
-  color: var(--text);
-  border-radius: 99px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-.cl-pill-btn.active {
-  background: linear-gradient(135deg, #7C3AED, #3B82F6);
-  color: #FFFFFF;
-  border-color: transparent;
-}
-</style>
-
-<script>
-(function () {
-  if (window.__CENTER_LOCK_STUDY_LOADED__) return;
-  window.__CENTER_LOCK_STUDY_LOADED__ = true;
-
-  const CL_PREF_KEY = 'aetheria_center_lock_v1';
-  let centerLockOn = true; // Mặc định BẬT cố định giữa màn hình khi làm bài
-  try {
-    const saved = localStorage.getItem(CL_PREF_KEY);
-    if (saved === '0') centerLockOn = false;
-  } catch (e) {}
-
-  let lastCardQuestionKey = '';
-  let savedInnerScrollTop = 0;
-
-  function applyCenterLockBodyState() {
-    const isStudy = (typeof state !== 'undefined' && state.view === 'study');
-    const active = isStudy && centerLockOn;
-    document.documentElement.classList.toggle('cl-locked', active);
-    document.body.classList.toggle('cl-locked', active);
-    document.body.classList.toggle('cl-is-fs', !!document.fullscreenElement);
-
-    const topBtn = document.getElementById('btnCenterLockTop');
-    if (topBtn) {
-      topBtn.classList.toggle('active', centerLockOn);
-      topBtn.textContent = centerLockOn ? '🎯 Giữa MH' : '🔓 Cuộn tự do';
-    }
-    const fsBtn = document.getElementById('btnFullscreenTop');
-    if (fsBtn) {
-      fsBtn.classList.toggle('active', !!document.fullscreenElement);
-      fsBtn.textContent = document.fullscreenElement ? '🗗 Thoát Full' : '⛶ Toàn MH';
-    }
-  }
-
-  // Bọc phần thân câu hỏi vào .cl-scroll-body để đầu & chân thẻ đứng yên 100%
-  function enhanceActiveQuestionCard() {
-    applyCenterLockBodyState();
-    const card = document.getElementById('activeQuestionCard');
-    if (!card) return;
-
-    const topBar = card.querySelector('.q-card-top');
-    const footer = card.querySelector('.q-footer');
-
-    // Thêm nút Cố định giữa & Toàn màn hình ngay trên đầu thẻ câu hỏi
-    if (topBar && !topBar.querySelector('.cl-quick-actions')) {
-      const qa = document.createElement('div');
-      qa.className = 'cl-quick-actions';
-      qa.innerHTML = `
-        <button class="cl-pill-btn ${centerLockOn ? 'active' : ''}" onclick="toggleCenterLockStudy()" title="Bật/tắt cố định khung câu hỏi ngay giữa màn hình">
-          ${centerLockOn ? '🎯 Đang cố định giữa' : '🔓 Cố định giữa'}
-        </button>
-        <button class="cl-pill-btn ${document.fullscreenElement ? 'active' : ''}" onclick="toggleRealFullscreen()" title="Bật/tắt chế độ Toàn màn hình">
-          ${document.fullscreenElement ? '🗗 Thoát Full' : '⛶ Toàn MH'}
-        </button>
-      `;
-      topBar.appendChild(qa);
-    }
-
-    if (!centerLockOn) return;
-
-    // Bọc tất cả phần tử nằm giữa .q-card-top và .q-footer vào .cl-scroll-body
-    if (!card.querySelector('.cl-scroll-body') && topBar && footer) {
-      const scrollBody = document.createElement('div');
-      scrollBody.className = 'cl-scroll-body';
-      let cur = topBar.nextSibling;
-      while (cur && cur !== footer) {
-        const next = cur.nextSibling;
-        scrollBody.appendChild(cur);
-        cur = next;
-      }
-      card.insertBefore(scrollBody, footer);
-    }
-
-    const scrollBody = card.querySelector('.cl-scroll-body');
-    if (scrollBody) {
-      const curKey = `${state.lesson}_${state.part}_${state.level}_${state.qIndex}`;
-      if (curKey === lastCardQuestionKey) {
-        scrollBody.scrollTop = savedInnerScrollTop;
-      } else {
-        scrollBody.scrollTop = 0;
-        savedInnerScrollTop = 0;
-        lastCardQuestionKey = curKey;
-      }
-      scrollBody.onscroll = function () {
-        savedInnerScrollTop = scrollBody.scrollTop;
-      };
-    }
-  }
-
-  window.toggleCenterLockStudy = function () {
-    centerLockOn = !centerLockOn;
-    try { localStorage.setItem(CL_PREF_KEY, centerLockOn ? '1' : '0'); } catch (e) {}
-    if (typeof state !== 'undefined' && state.view === 'study' && typeof renderStudy === 'function') {
-      renderStudy();
-    } else {
-      applyCenterLockBodyState();
-    }
-    if (typeof showToast === 'function') {
-      showToast(centerLockOn
-        ? '🎯 Đã cố định 100% khung câu hỏi ngay giữa màn hình'
-        : '🔓 Đã chuyển về chế độ cuộn tự do');
-    }
-  };
-
-  window.toggleRealFullscreen = function () {
-    if (!document.fullscreenElement) {
-      const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      if (req) {
-        Promise.resolve(req.call(el)).catch(() => {
-          if (typeof showToast === 'function') showToast('ℹ️ Trình duyệt này không hỗ trợ Fullscreen tự động, đã bật Cố định giữa!');
-        });
-      }
-      if (!centerLockOn) {
-        centerLockOn = true;
-        try { localStorage.setItem(CL_PREF_KEY, '1'); } catch (e) {}
-        if (typeof state !== 'undefined' && state.view === 'study' && typeof renderStudy === 'function') renderStudy();
-      }
-    } else {
-      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-      if (ex) Promise.resolve(ex.call(document)).catch(() => {});
-    }
-  };
-
-  document.addEventListener('fullscreenchange', applyCenterLockBodyState);
-
-  // Bọc renderStudy và renderAll để luôn giữ cố định giữa màn hình
-  if (typeof renderStudy === 'function') {
-    const _origRenderStudyCL = renderStudy;
-    renderStudy = function () {
-      const prevScroll = document.querySelector('#activeQuestionCard .cl-scroll-body');
-      if (prevScroll) savedInnerScrollTop = prevScroll.scrollTop;
-      _origRenderStudyCL.apply(this, arguments);
-      enhanceActiveQuestionCard();
-    };
-  }
-
-  if (typeof renderAll === 'function') {
-    const _origRenderAllCL = renderAll;
-    renderAll = function () {
-      _origRenderAllCL.apply(this, arguments);
-      applyCenterLockBodyState();
-    };
-  }
-
-  // Thêm 2 nút trên thanh Topbar
-  const tr = document.querySelector('.topbar-right');
-  if (tr) {
-    if (!document.getElementById('btnCenterLockTop')) {
-      const b = document.createElement('button');
-      b.id = 'btnCenterLockTop';
-      b.className = 'icon-btn' + (centerLockOn ? ' active' : '');
-      b.textContent = centerLockOn ? '🎯 Giữa MH' : '🔓 Cuộn tự do';
-      b.title = 'Cố định 100% khung câu hỏi ngay giữa màn hình';
-      b.onclick = toggleCenterLockStudy;
-      tr.prepend(b);
-    }
-    if (!document.getElementById('btnFullscreenTop')) {
-      const f = document.createElement('button');
-      f.id = 'btnFullscreenTop';
-      f.className = 'icon-btn';
-      f.textContent = '⛶ Toàn MH';
-      f.title = 'Mở / Thoát chế độ Toàn màn hình';
-      f.onclick = toggleRealFullscreen;
-      tr.insertBefore(f, tr.firstChild.nextSibling);
-    }
-  }
-
-  applyCenterLockBodyState();
-})();
-</script>
-<!-- CENTER_LOCK_STUDY_END -->
 
 <!-- ON_TAP_SU12_44_START -->
 <script>
@@ -5831,5 +5535,313 @@ body.cl-locked #activeQuestionCard .q-footer {
 })();
 </script>
 <!-- ON_TAP_SU12_44_END -->
+
+<!-- CENTER_LOCK_STUDY_START -->
+<style>
+/* =========================================================================
+ * CHẾ ĐỘ PHÒNG THI TẬP TRUNG (FOCUS EXAM MODE)
+ * Bấm làm bài → Ẩn toàn bộ Sidebar, Topbar, thanh thừa → Chỉ hiện khung câu hỏi
+ * căn chính giữa màn hình, không bị che chữ, trả lời xong hiện đáp án ngay trong khung.
+ * ========================================================================= */
+
+#focusExamBar {
+  display: none;
+}
+
+/* Khi đang ở màn hình làm bài (study) & bật chế độ tập trung */
+html.fe-active,
+body.fe-active {
+  overflow: hidden !important;
+  height: 100dvh !important;
+  overscroll-behavior: none !important;
+}
+
+/* ẨN HOÀN TOÀN mọi thành phần thừa để tập trung 100% như phòng thi mở */
+body.fe-active .sidebar,
+body.fe-active .topbar,
+body.fe-active .m-bottom-nav,
+body.fe-active .control-bar,
+body.fe-active .study-tools-bar,
+body.fe-active .nav-panel,
+body.fe-active .kbd-hint,
+body.fe-active .wm-corner {
+  display: none !important;
+}
+
+/* Thanh điều khiển siêu gọn 48px trên cùng */
+body.fe-active #focusExamBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  padding: 0 14px;
+  z-index: 70;
+  background: var(--surface-solid);
+  border-bottom: 1px solid var(--border-soft);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.fe-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.fe-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--silver);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fe-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.fe-btn {
+  border: 1px solid var(--border-soft);
+  background: var(--surface-elev);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 12.2px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.fe-btn:hover {
+  border-color: var(--aurora-purple);
+}
+.fe-btn-exit {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--red);
+}
+
+/* Khung câu hỏi CĂN CHÍNH GIỮA 100% VÙNG CÒN LẠI — KHÔNG BAO GIỜ BỊ CHE CHỮ */
+body.fe-active #activeQuestionCard {
+  position: fixed !important;
+  top: calc(48px + (100dvh - 48px) / 2) !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(860px, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 68px) !important;
+  margin: 0 !important;
+  z-index: 65 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 18px 22px 14px !important;
+  animation: none !important;
+}
+
+@media (max-width: 860px) {
+  body.fe-active #activeQuestionCard {
+    width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 64px) !important;
+    padding: 14px 14px 12px !important;
+    border-radius: 18px !important;
+  }
+  .fe-btn .fe-hide-sm {
+    display: none;
+  }
+}
+
+/* Đầu thẻ ghim cố định trên cùng */
+body.fe-active #activeQuestionCard .q-card-top {
+  flex-shrink: 0 !important;
+  margin-bottom: 10px !important;
+  padding-bottom: 10px !important;
+}
+
+/* Thân câu hỏi (đề + A/B/C/D + đáp án & giải thích) cuộn mượt bên trong khung */
+.fe-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.fe-scroll-body::-webkit-scrollbar {
+  width: 6px;
+}
+.fe-scroll-body::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.35);
+  border-radius: 99px;
+}
+
+/* Chân thẻ (Câu trước / Xem đáp án / Câu tiếp theo) ghim cố định dưới đáy khung */
+body.fe-active #activeQuestionCard .q-footer {
+  flex-shrink: 0 !important;
+  margin-top: 10px !important;
+  padding-top: 10px !important;
+}
+
+/* Ẩn nút Khóa đề cũ thừa trên topbar để topbar gọn gàng */
+#btnStudyLockTop {
+  display: none !important;
+}
+</style>
+
+<!-- Thanh gọn 48px chỉ hiện khi đang làm bài ở chế độ Phòng thi tập trung -->
+<div id="focusExamBar">
+  <div class="fe-left">
+    <button class="fe-btn fe-btn-exit" onclick="goHome()" title="Thoát về Trang chủ">← Thoát</button>
+    <div class="fe-title" id="feTitleText">Đang làm bài</div>
+  </div>
+  <div class="fe-right">
+    <button class="fe-btn" onclick="if(typeof ytLofiShowWidget==='function'){const w=document.getElementById('lofiWidget'); if(w && w.classList.contains('yt-hidden')) ytLofiShowWidget(); else ytLofiHideWidget();}" title="Bật / Ẩn nhạc Lofi">🎧<span class="fe-hide-sm"> Nhạc</span></button>
+    <button class="fe-btn" id="feBtnFs" onclick="toggleRealFullscreen()" title="Toàn màn hình">⛶<span class="fe-hide-sm"> Toàn MH</span></button>
+    <button class="fe-btn" onclick="toggleFocusExamMode()" title="Hiện lại thanh Menu & Bảng câu">☰<span class="fe-hide-sm"> Hiện Menu</span></button>
+  </div>
+</div>
+
+<script>
+(function () {
+  if (window.__FOCUS_EXAM_MODE_LOADED__) return;
+  window.__FOCUS_EXAM_MODE_LOADED__ = true;
+
+  const FE_PREF_KEY = 'aetheria_focus_exam_v2';
+  let focusExamOn = true; // Mặc định BẬT chế độ phòng thi tập trung khi bấm làm bài
+  try {
+    const saved = localStorage.getItem(FE_PREF_KEY);
+    if (saved === '0') focusExamOn = false;
+  } catch (e) {}
+
+  let lastQKey = '';
+  let savedScroll = 0;
+
+  function syncFocusExamState() {
+    const isStudy = (typeof state !== 'undefined' && state.view === 'study');
+    const active = isStudy && focusExamOn;
+    document.documentElement.classList.toggle('fe-active', active);
+    document.body.classList.toggle('fe-active', active);
+
+    const titleEl = document.getElementById('feTitleText');
+    if (titleEl && isStudy) {
+      const lessonLabel = state.lesson === 12 ? 'Tin học 12' : (state.lesson === 9 ? 'Đề Ôn tập 12 (44 câu)' : `Bài ${state.lesson}`);
+      const partLabel = state.part === 'I' ? (state.lesson === 9 ? '44 câu tổng hợp' : state.level) : 'Đúng – Sai';
+      titleEl.textContent = `${lessonLabel} · ${partLabel}`;
+    }
+
+    const fsBtn = document.getElementById('feBtnFs');
+    if (fsBtn) {
+      fsBtn.innerHTML = document.fullscreenElement
+        ? '🗗<span class="fe-hide-sm"> Thoát Full</span>'
+        : '⛶<span class="fe-hide-sm"> Toàn MH</span>';
+    }
+  }
+
+  function wrapQuestionCardForFocus() {
+    syncFocusExamState();
+    const card = document.getElementById('activeQuestionCard');
+    if (!card || !focusExamOn) return;
+
+    const topBar = card.querySelector('.q-card-top');
+    const footer = card.querySelector('.q-footer');
+
+    if (!card.querySelector('.fe-scroll-body') && topBar && footer) {
+      const body = document.createElement('div');
+      body.className = 'fe-scroll-body';
+      let cur = topBar.nextSibling;
+      while (cur && cur !== footer) {
+        const next = cur.nextSibling;
+        body.appendChild(cur);
+        cur = next;
+      }
+      card.insertBefore(body, footer);
+    }
+
+    const scrollBody = card.querySelector('.fe-scroll-body');
+    if (scrollBody) {
+      const curKey = `${state.lesson}_${state.part}_${state.level}_${state.qIndex}`;
+      if (curKey === lastQKey) {
+        scrollBody.scrollTop = savedScroll;
+      } else {
+        scrollBody.scrollTop = 0;
+        savedScroll = 0;
+        lastQKey = curKey;
+      }
+      scrollBody.onscroll = function () {
+        savedScroll = scrollBody.scrollTop;
+      };
+    }
+  }
+
+  window.toggleFocusExamMode = function () {
+    focusExamOn = !focusExamOn;
+    try { localStorage.setItem(FE_PREF_KEY, focusExamOn ? '1' : '0'); } catch (e) {}
+    if (typeof state !== 'undefined' && state.view === 'study' && typeof renderStudy === 'function') {
+      renderStudy();
+    } else {
+      syncFocusExamState();
+    }
+    if (typeof showToast === 'function') {
+      showToast(focusExamOn
+        ? '🎯 Đã bật chế độ Phòng thi tập trung (ẩn hết thanh thừa)'
+        : '☰ Đã hiện lại Menu & Bảng câu');
+    }
+  };
+
+  window.toggleRealFullscreen = function () {
+    if (!document.fullscreenElement) {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) Promise.resolve(req.call(el)).catch(() => {});
+    } else {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+    }
+  };
+
+  document.addEventListener('fullscreenchange', syncFocusExamState);
+
+  if (typeof renderStudy === 'function') {
+    const _origRenderStudyFE = renderStudy;
+    renderStudy = function () {
+      const prevBody = document.querySelector('#activeQuestionCard .fe-scroll-body');
+      if (prevBody) savedScroll = prevBody.scrollTop;
+      _origRenderStudyFE.apply(this, arguments);
+      wrapQuestionCardForFocus();
+    };
+  }
+
+  if (typeof renderAll === 'function') {
+    const _origRenderAllFE = renderAll;
+    renderAll = function () {
+      _origRenderAllFE.apply(this, arguments);
+      syncFocusExamState();
+    };
+  }
+
+  // Nút bật lại chế độ Phòng thi khi người dùng đang tạm hiện Menu
+  const tr = document.querySelector('.topbar-right');
+  if (tr && !document.getElementById('btnFocusExamTop')) {
+    const b = document.createElement('button');
+    b.id = 'btnFocusExamTop';
+    b.className = 'icon-btn active';
+    b.textContent = '🎯 Phòng thi';
+    b.title = 'Ẩn hết menu, chỉ hiện ô câu hỏi tập trung ở giữa màn hình';
+    b.onclick = toggleFocusExamMode;
+    tr.prepend(b);
+  }
+
+  syncFocusExamState();
+})();
+</script>
+<!-- CENTER_LOCK_STUDY_END -->
 </body>
 </html>
