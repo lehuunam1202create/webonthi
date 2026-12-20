@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<!-- AETHERIA_BUILD_META_START -->
+<meta name="aetheria-build" content="2026.12.20-r12" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<!-- AETHERIA_BUILD_META_END -->
 <title>AETHERIA · HỮU NAM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5536,267 +5542,713 @@ html, body, #mainView, .workspace-grid, .q-card, .options-list, .ds-list {
 </script>
 <!-- ON_TAP_SU12_44_END -->
 
+
 <!-- CENTER_LOCK_STUDY_START -->
 <style>
 /* =========================================================================
- * CHẾ ĐỘ PHÒNG THI TẬP TRUNG (FOCUS EXAM MODE)
- * Bấm làm bài → Ẩn toàn bộ Sidebar, Topbar, thanh thừa → Chỉ hiện khung câu hỏi
- * căn chính giữa màn hình, không bị che chữ, trả lời xong hiện đáp án ngay trong khung.
+ * AETHERIA IMMERSIVE EXAM WORKSPACE
+ * Fixed Viewport · Fullscreen · Smooth 200ms Transitions · Smart Answer Review
  * ========================================================================= */
 
-#focusExamBar {
+#exTopBar,
+#exBottomBar,
+#exDrawerBackdrop,
+#exSummaryOverlay {
   display: none;
 }
 
-/* Khi đang ở màn hình làm bài (study) & bật chế độ tập trung */
-html.fe-active,
-body.fe-active {
+/* Khóa viewport trang ngoài khi đang ở chế độ làm bài */
+html.ex-immersive,
+body.ex-immersive {
   overflow: hidden !important;
   height: 100dvh !important;
   overscroll-behavior: none !important;
 }
 
-/* ẨN HOÀN TOÀN mọi thành phần thừa để tập trung 100% như phòng thi mở */
-body.fe-active .sidebar,
-body.fe-active .topbar,
-body.fe-active .m-bottom-nav,
-body.fe-active .control-bar,
-body.fe-active .study-tools-bar,
-body.fe-active .nav-panel,
-body.fe-active .kbd-hint,
-body.fe-active .wm-corner {
+/* Ẩn hoàn toàn Sidebar, Topbar quản trị và các thanh phụ trong chế độ thi */
+body.ex-immersive .sidebar,
+body.ex-immersive .topbar,
+body.ex-immersive .m-bottom-nav,
+body.ex-immersive .control-bar,
+body.ex-immersive .study-tools-bar,
+body.ex-immersive .nav-panel,
+body.ex-immersive .kbd-hint,
+body.ex-immersive .wm-corner {
   display: none !important;
 }
 
-/* Thanh điều khiển siêu gọn 48px trên cùng */
-body.fe-active #focusExamBar {
+/* Không gian làm bài chiếm toàn bộ màn hình (KHÔNG phải modal hộp nhỏ ở giữa) */
+body.ex-immersive .app-shell,
+body.ex-immersive .main-col {
+  display: block !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+body.ex-immersive .content-wrap {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100dvh !important;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 0 calc(72px + env(safe-area-inset-bottom, 0px)) 0 !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  background: var(--bg);
+  z-index: 45;
+}
+
+body.ex-immersive .workspace-grid {
+  display: block !important;
+  width: 100% !important;
+  max-width: 980px !important;
+  margin: 0 auto !important;
+  padding: 20px 28px 36px !important;
+}
+
+/* Thẻ câu hỏi hòa nhập tự nhiên vào không gian trang, bắt đầu từ trên xuống */
+body.ex-immersive #activeQuestionCard {
+  position: static !important;
+  transform: none !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 26px 30px 24px !important;
+  border-radius: 20px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow) !important;
+  overflow: visible !important;
+  animation: none !important;
+}
+
+/* Ẩn footer cũ bên trong thẻ vì đã có Thanh điều hướng cố định ở đáy màn hình */
+body.ex-immersive #activeQuestionCard .q-footer {
+  display: none !important;
+}
+
+/* Hiệu ứng chuyển câu mượt nhẹ 200ms CHỈ bên trong vùng nội dung câu hỏi */
+@keyframes exFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ex-q-anim {
+  animation: exFadeInUp 0.20s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-q-anim,
+  .ex-review-collapse,
+  .ex-review-collapse-inner {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ================= A. THANH THÔNG TIN CỐ ĐỊNH PHÍA TRÊN ================= */
+body.ex-immersive #exTopBar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 48px;
-  padding: 0 14px;
-  z-index: 70;
+  z-index: 65;
+  padding-top: env(safe-area-inset-top, 0px);
   background: var(--surface-solid);
   border-bottom: 1px solid var(--border-soft);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
-
-.fe-left {
+.ex-top-row {
+  height: 58px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
+  justify-content: space-between;
+  gap: 12px;
 }
-.fe-title {
-  font-size: 13.5px;
+.ex-top-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.ex-top-title-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ex-top-lesson {
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--silver);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.25;
 }
-.fe-right {
+.ex-top-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.ex-status-pill {
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ex-status-pill.done {
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid var(--green-border);
+}
+.ex-status-pill.todo {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-muted);
+}
+.ex-top-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   flex-shrink: 0;
 }
-.fe-btn {
+.ex-bar-btn {
   border: 1px solid var(--border-soft);
   background: var(--surface-elev);
   color: var(--text);
-  border-radius: 9px;
-  padding: 5px 10px;
-  font-size: 12.2px;
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s;
 }
-.fe-btn:hover {
+.ex-bar-btn:hover {
   border-color: var(--aurora-purple);
 }
-.fe-btn-exit {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.35);
+.ex-bar-btn.exit {
+  background: var(--red-bg);
+  border-color: var(--red-border);
   color: var(--red);
 }
-
-/* Khung câu hỏi CĂN CHÍNH GIỮA 100% VÙNG CÒN LẠI — KHÔNG BAO GIỜ BỊ CHE CHỮ */
-body.fe-active #activeQuestionCard {
-  position: fixed !important;
-  top: calc(48px + (100dvh - 48px) / 2) !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: min(860px, calc(100vw - 24px)) !important;
-  max-height: calc(100dvh - 68px) !important;
-  margin: 0 !important;
-  z-index: 65 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  padding: 18px 22px 14px !important;
-  animation: none !important;
+.ex-progress-track {
+  height: 4px;
+  width: 100%;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+.ex-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7C3AED, #38BDF8);
+  transition: width 0.25s ease;
 }
 
+/* ================= D. THANH ĐIỀU HƯỚNG CỐ ĐỊNH PHÍA DƯỚI ================= */
+body.ex-immersive #exBottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 65;
+  padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface-solid);
+  border-top: 1px solid var(--border-soft);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+.ex-bottom-inner {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ex-bottom-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ================= SMART ANSWER REVIEW (THU GỌN MẶC ĐỊNH, MỞ CHỦ ĐỘNG) ================= */
+.ex-feedback-row {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ex-feedback-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.ex-feedback-pill.ok {
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid var(--green-border);
+}
+.ex-feedback-pill.bad {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid var(--red-border);
+}
+.ex-review-toggle-btn {
+  border: 1.5px solid var(--aurora-purple);
+  background: rgba(124, 58, 237, 0.10);
+  color: var(--aurora-purple);
+  border-radius: 11px;
+  padding: 8px 15px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s, color 0.15s;
+}
+.ex-review-toggle-btn:hover {
+  background: rgba(124, 58, 237, 0.18);
+}
+
+/* Smooth height + opacity accordion (NO layout jump above) */
+.ex-review-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.24s ease, opacity 0.22s ease;
+  margin-top: 0;
+}
+.ex-review-collapse.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 14px;
+}
+.ex-review-collapse-inner {
+  overflow: hidden;
+}
+.ex-review-collapse-inner .ai-box {
+  margin-top: 0 !important;
+}
+
+/* ================= NGĂN KÉO BẢNG CÂU HỎI NHANH ================= */
+#exDrawerBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(5, 5, 14, 0.55);
+  justify-content: flex-end;
+}
+#exDrawerBackdrop.show {
+  display: flex;
+}
+.ex-drawer {
+  width: min(360px, 90vw);
+  height: 100dvh;
+  background: var(--surface-solid);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  overflow: hidden;
+}
+.ex-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 12px;
+}
+.ex-drawer-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  align-content: start;
+}
+
+/* ================= TRANG TỔNG KẾT & XEM LẠI BÀI LÀM ================= */
+#exSummaryOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: var(--bg);
+  overflow-y: auto;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+}
+#exSummaryOverlay.show {
+  display: block;
+}
+.ex-sum-container {
+  max-width: 920px;
+  margin: 0 auto;
+}
+.ex-sum-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.ex-sum-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.ex-sum-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.ex-sum-kpi b {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.ex-sum-kpi span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.ex-sum-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ex-sum-item {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.ex-sum-item-head {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.ex-sum-item-head:hover {
+  background: var(--surface-hover);
+}
+.ex-sum-item-body {
+  display: none;
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 14.5px;
+}
+.ex-sum-item.open .ex-sum-item-body {
+  display: block;
+}
+
+/* ================= MOBILE RESPONSIVE (100dvh + SAFE-AREA) ================= */
 @media (max-width: 860px) {
-  body.fe-active #activeQuestionCard {
-    width: calc(100vw - 16px) !important;
-    max-height: calc(100dvh - 64px) !important;
-    padding: 14px 14px 12px !important;
-    border-radius: 18px !important;
+  body.ex-immersive .workspace-grid {
+    padding: 12px 12px 28px !important;
   }
-  .fe-btn .fe-hide-sm {
+  body.ex-immersive #activeQuestionCard {
+    padding: 16px 15px 18px !important;
+    border-radius: 16px !important;
+  }
+  .ex-top-row {
+    height: 54px;
+    padding: 0 12px;
+  }
+  body.ex-immersive .content-wrap {
+    padding: calc(58px + env(safe-area-inset-top, 0px)) 0 calc(68px + env(safe-area-inset-bottom, 0px)) 0 !important;
+  }
+  .ex-bar-btn .ex-hide-sm {
     display: none;
   }
+  .ex-sum-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  body.ex-immersive #exBottomBar {
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .ex-bottom-inner .btn {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
 }
 
-/* Đầu thẻ ghim cố định trên cùng */
-body.fe-active #activeQuestionCard .q-card-top {
-  flex-shrink: 0 !important;
-  margin-bottom: 10px !important;
-  padding-bottom: 10px !important;
-}
-
-/* Thân câu hỏi (đề + A/B/C/D + đáp án & giải thích) cuộn mượt bên trong khung */
-.fe-scroll-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 4px;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
-.fe-scroll-body::-webkit-scrollbar {
-  width: 6px;
-}
-.fe-scroll-body::-webkit-scrollbar-thumb {
-  background: rgba(124, 58, 237, 0.35);
-  border-radius: 99px;
-}
-
-/* Chân thẻ (Câu trước / Xem đáp án / Câu tiếp theo) ghim cố định dưới đáy khung */
-body.fe-active #activeQuestionCard .q-footer {
-  flex-shrink: 0 !important;
-  margin-top: 10px !important;
-  padding-top: 10px !important;
-}
-
-/* Ẩn nút Khóa đề cũ thừa trên topbar để topbar gọn gàng */
+/* Ẩn nút khóa đề thừa trên topbar */
 #btnStudyLockTop {
   display: none !important;
 }
 </style>
 
-<!-- Thanh gọn 48px chỉ hiện khi đang làm bài ở chế độ Phòng thi tập trung -->
-<div id="focusExamBar">
-  <div class="fe-left">
-    <button class="fe-btn fe-btn-exit" onclick="goHome()" title="Thoát về Trang chủ">← Thoát</button>
-    <div class="fe-title" id="feTitleText">Đang làm bài</div>
+<!-- A. THANH THÔNG TIN PHÍA TRÊN -->
+<div id="exTopBar">
+  <div class="ex-top-row">
+    <div class="ex-top-left">
+      <button class="ex-bar-btn exit" onclick="exExitExam()" title="Thoát chế độ làm bài (ESC)">←<span class="ex-hide-sm"> Thoát</span></button>
+      <div class="ex-top-title-wrap">
+        <div class="ex-top-lesson" id="exTopLesson">Đang làm bài</div>
+        <div class="ex-top-meta">
+          <span id="exTopCount">Câu 1/1</span>
+          <span class="ex-status-pill todo" id="exTopStatus">Chưa làm</span>
+          <span id="exTopPct">0%</span>
+        </div>
+      </div>
+    </div>
+    <div class="ex-top-right">
+      <button class="ex-bar-btn" onclick="exOpenDrawer()" title="Mở danh sách câu hỏi">📋<span class="ex-hide-sm"> Bảng câu</span></button>
+      <button class="ex-bar-btn" onclick="if(typeof ytLofiShowWidget==='function'){const w=document.getElementById('lofiWidget'); if(w && w.classList.contains('yt-hidden')) ytLofiShowWidget(); else ytLofiHideWidget();}" title="Bật / Ẩn nhạc Lofi">🎧<span class="ex-hide-sm"> Nhạc</span></button>
+      <button class="ex-bar-btn" id="exBtnFs" onclick="exToggleFullscreen()" title="Toàn màn hình">⛶<span class="ex-hide-sm"> Toàn MH</span></button>
+    </div>
   </div>
-  <div class="fe-right">
-    <button class="fe-btn" onclick="if(typeof ytLofiShowWidget==='function'){const w=document.getElementById('lofiWidget'); if(w && w.classList.contains('yt-hidden')) ytLofiShowWidget(); else ytLofiHideWidget();}" title="Bật / Ẩn nhạc Lofi">🎧<span class="fe-hide-sm"> Nhạc</span></button>
-    <button class="fe-btn" id="feBtnFs" onclick="toggleRealFullscreen()" title="Toàn màn hình">⛶<span class="fe-hide-sm"> Toàn MH</span></button>
-    <button class="fe-btn" onclick="toggleFocusExamMode()" title="Hiện lại thanh Menu & Bảng câu">☰<span class="fe-hide-sm"> Hiện Menu</span></button>
+  <div class="ex-progress-track"><div class="ex-progress-fill" id="exProgressFill" style="width:0%"></div></div>
+</div>
+
+<!-- D. THANH ĐIỀU HƯỚNG CỐ ĐỊNH PHÍA DƯỚI -->
+<div id="exBottomBar">
+  <div class="ex-bottom-inner">
+    <div class="ex-bottom-group">
+      <button class="btn btn-glass btn-sm" id="exBtnPrev" onclick="exGoPrev()">← Câu trước</button>
+      <button class="btn btn-glass btn-sm" id="exBtnFlag" onclick="exToggleFlag()" title="Đánh dấu câu hỏi này">★<span class="ex-hide-sm"> Đánh dấu</span></button>
+    </div>
+    <div class="ex-bottom-group">
+      <button class="btn btn-glass btn-sm" onclick="exOpenSummary()">📊<span class="ex-hide-sm"> Nộp bài /</span> Tổng kết</button>
+      <button class="btn btn-aurora btn-sm" id="exBtnNext" onclick="exGoNext()">Câu tiếp theo →</button>
+    </div>
   </div>
+</div>
+
+<!-- NGĂN KÉO BẢNG CÂU HỎI -->
+<div id="exDrawerBackdrop" onclick="if(event.target===this) exCloseDrawer()">
+  <div class="ex-drawer">
+    <div class="ex-drawer-head">
+      <b style="font-size:15px;color:var(--silver)">📋 Danh sách câu hỏi</b>
+      <button class="ex-bar-btn" onclick="exCloseDrawer()">✕ Đóng</button>
+    </div>
+    <div class="ex-drawer-grid" id="exDrawerGrid"></div>
+  </div>
+</div>
+
+<!-- TRANG TỔNG KẾT & XEM LẠI BÀI LÀM -->
+<div id="exSummaryOverlay">
+  <div class="ex-sum-container" id="exSummaryContent"></div>
 </div>
 
 <script>
 (function () {
-  if (window.__FOCUS_EXAM_MODE_LOADED__) return;
-  window.__FOCUS_EXAM_MODE_LOADED__ = true;
+  if (window.__IMMERSIVE_EXAM_V1_LOADED__) return;
+  window.__IMMERSIVE_EXAM_V1_LOADED__ = true;
 
-  const FE_PREF_KEY = 'aetheria_focus_exam_v2';
-  let focusExamOn = true; // Mặc định BẬT chế độ phòng thi tập trung khi bấm làm bài
-  try {
-    const saved = localStorage.getItem(FE_PREF_KEY);
-    if (saved === '0') focusExamOn = false;
-  } catch (e) {}
+  // Lưu trạng thái mở/đóng lời giải cho từng câu hỏi (mặc định: đóng)
+  const expandedReviews = new Set();
+  let lastRenderedQKey = '';
+  let savedHomeScrollY = 0;
+  let summaryFilter = 'all';
 
-  let lastQKey = '';
-  let savedScroll = 0;
+  // Vô hiệu hóa hoàn toàn mọi auto-scroll của window khi đang ở chế độ làm bài
+  const _origWinScrollTo = window.scrollTo.bind(window);
+  window.scrollTo = function () {
+    if (document.body.classList.contains('ex-immersive')) return;
+    return _origWinScrollTo.apply(window, arguments);
+  };
 
-  function syncFocusExamState() {
+  function getLessonLabel() {
+    if (typeof state === 'undefined') return 'Đang làm bài';
+    if (state.lesson === 12) return 'Tin học 12 (CK1 · HTML)';
+    if (state.lesson === 9) return 'Đề Ôn tập Lịch sử 12 (44 câu)';
+    return `Bài ${state.lesson} · ${state.part === 'I' ? state.level : 'Đúng – Sai'}`;
+  }
+
+  function updateBarsAndProgress() {
     const isStudy = (typeof state !== 'undefined' && state.view === 'study');
-    const active = isStudy && focusExamOn;
-    document.documentElement.classList.toggle('fe-active', active);
-    document.body.classList.toggle('fe-active', active);
+    document.documentElement.classList.toggle('ex-immersive', isStudy);
+    document.body.classList.toggle('ex-immersive', isStudy);
+    if (!isStudy) return;
 
-    const titleEl = document.getElementById('feTitleText');
-    if (titleEl && isStudy) {
-      const lessonLabel = state.lesson === 12 ? 'Tin học 12' : (state.lesson === 9 ? 'Đề Ôn tập 12 (44 câu)' : `Bài ${state.lesson}`);
-      const partLabel = state.part === 'I' ? (state.lesson === 9 ? '44 câu tổng hợp' : state.level) : 'Đúng – Sai';
-      titleEl.textContent = `${lessonLabel} · ${partLabel}`;
+    const list = typeof getQuestionsForCurrent === 'function' ? getQuestionsForCurrent() : [];
+    const q = list[state.qIndex];
+    const total = list.length || 1;
+
+    let doneCount = 0;
+    list.forEach((item) => {
+      if (state.part === 'I') {
+        if (state.mcqAnswers[item.id]) doneCount++;
+      } else {
+        const a = state.dsAnswers[item.id] || {};
+        if (Object.keys(a).length === 4) doneCount++;
+      }
+    });
+    const pct = Math.round((doneCount / total) * 100);
+
+    const elLesson = document.getElementById('exTopLesson');
+    const elCount = document.getElementById('exTopCount');
+    const elStatus = document.getElementById('exTopStatus');
+    const elPct = document.getElementById('exTopPct');
+    const elFill = document.getElementById('exProgressFill');
+
+    if (elLesson) elLesson.textContent = getLessonLabel();
+    if (elCount) elCount.textContent = `Câu ${state.qIndex + 1} / ${total}`;
+    if (elPct) elPct.textContent = `Tiến độ: ${doneCount}/${total} (${pct}%)`;
+    if (elFill) elFill.style.width = pct + '%';
+
+    if (elStatus && q) {
+      const isDone = state.part === 'I'
+        ? !!state.mcqAnswers[q.id]
+        : Object.keys(state.dsAnswers[q.id] || {}).length === 4;
+      elStatus.textContent = isDone ? 'Đã làm' : 'Chưa làm';
+      elStatus.className = 'ex-status-pill ' + (isDone ? 'done' : 'todo');
     }
 
-    const fsBtn = document.getElementById('feBtnFs');
+    const btnPrev = document.getElementById('exBtnPrev');
+    const btnNext = document.getElementById('exBtnNext');
+    const btnFlag = document.getElementById('exBtnFlag');
+    if (btnPrev) btnPrev.disabled = state.qIndex <= 0;
+    if (btnNext) btnNext.disabled = state.qIndex >= total - 1;
+    if (btnFlag && q) {
+      const flagged = !!(state.flags && state.flags[q.id]);
+      btnFlag.style.borderColor = flagged ? '#FBBF24' : '';
+      btnFlag.style.color = flagged ? '#FBBF24' : '';
+    }
+
+    const fsBtn = document.getElementById('exBtnFs');
     if (fsBtn) {
       fsBtn.innerHTML = document.fullscreenElement
-        ? '🗗<span class="fe-hide-sm"> Thoát Full</span>'
-        : '⛶<span class="fe-hide-sm"> Toàn MH</span>';
+        ? '🗗<span class="ex-hide-sm"> Thoát Full</span>'
+        : '⛶<span class="ex-hide-sm"> Toàn MH</span>';
     }
   }
 
-  function wrapQuestionCardForFocus() {
-    syncFocusExamState();
+  // Biến đổi .ai-box thành cơ chế Smart Answer Review (thu gọn mặc định, bấm mới mở mượt)
+  function enhanceSmartAnswerReview() {
+    if (typeof state === 'undefined' || state.view !== 'study') return;
     const card = document.getElementById('activeQuestionCard');
-    if (!card || !focusExamOn) return;
+    if (!card) return;
 
-    const topBar = card.querySelector('.q-card-top');
-    const footer = card.querySelector('.q-footer');
+    const list = typeof getQuestionsForCurrent === 'function' ? getQuestionsForCurrent() : [];
+    const q = list[state.qIndex];
+    if (!q) return;
 
-    if (!card.querySelector('.fe-scroll-body') && topBar && footer) {
-      const body = document.createElement('div');
-      body.className = 'fe-scroll-body';
-      let cur = topBar.nextSibling;
-      while (cur && cur !== footer) {
-        const next = cur.nextSibling;
-        body.appendChild(cur);
-        cur = next;
-      }
-      card.insertBefore(body, footer);
+    const curKey = `${state.lesson}_${state.part}_${state.level}_${state.qIndex}`;
+    const isNewQuestion = curKey !== lastRenderedQKey;
+    if (isNewQuestion) {
+      lastRenderedQKey = curKey;
+      // Cuộn nhẹ vùng làm bài lên đầu chỉ khi chuyển sang câu mới nếu đang ở quá sâu, không tác động window
+      const cw = document.querySelector('.content-wrap');
+      if (cw) cw.scrollTop = 0;
+      card.classList.add('ex-q-anim');
     }
 
-    const scrollBody = card.querySelector('.fe-scroll-body');
-    if (scrollBody) {
-      const curKey = `${state.lesson}_${state.part}_${state.level}_${state.qIndex}`;
-      if (curKey === lastQKey) {
-        scrollBody.scrollTop = savedScroll;
-      } else {
-        scrollBody.scrollTop = 0;
-        savedScroll = 0;
-        lastQKey = curKey;
-      }
-      scrollBody.onscroll = function () {
-        savedScroll = scrollBody.scrollTop;
-      };
+    // Tìm .ai-box (phần đáp án & giải thích chi tiết)
+    const aiBox = card.querySelector('.ai-box');
+    if (!aiBox) return;
+
+    // Xác định đúng/sai
+    let isCorrect = false;
+    if (state.part === 'I') {
+      isCorrect = state.mcqAnswers[q.id] === q.answer;
+    } else {
+      const ans = state.dsAnswers[q.id] || {};
+      isCorrect = q.statements && q.statements.every((st) => ans[st.key] === st.answer);
     }
+
+    const isOpen = expandedReviews.has(q.id);
+
+    // Tạo thanh phản hồi gọn + nút "Xem đáp án và giải thích ↓"
+    const feedbackRow = document.createElement('div');
+    feedbackRow.className = 'ex-feedback-row';
+    feedbackRow.innerHTML = `
+      <span class="ex-feedback-pill ${isCorrect ? 'ok' : 'bad'}">
+        ${isCorrect ? '✓ Chính xác!' : '✕ Chưa chính xác'}
+      </span>
+      <button class="ex-review-toggle-btn" id="exReviewBtn_${q.id}" onclick="exToggleReview('${q.id}')">
+        ${isOpen ? 'Thu gọn giải thích ↑' : 'Xem đáp án và giải thích ↓'}
+      </button>
+    `;
+
+    // Bọc .ai-box vào vùng thu gọn mượt
+    const collapseWrap = document.createElement('div');
+    collapseWrap.className = 'ex-review-collapse' + (isOpen ? ' open' : '');
+    collapseWrap.id = 'exReviewCollapse_' + q.id;
+    const collapseInner = document.createElement('div');
+    collapseInner.className = 'ex-review-collapse-inner';
+
+    aiBox.parentNode.insertBefore(feedbackRow, aiBox);
+    aiBox.parentNode.insertBefore(collapseWrap, aiBox);
+    collapseInner.appendChild(aiBox);
+    collapseWrap.appendChild(collapseInner);
   }
 
-  window.toggleFocusExamMode = function () {
-    focusExamOn = !focusExamOn;
-    try { localStorage.setItem(FE_PREF_KEY, focusExamOn ? '1' : '0'); } catch (e) {}
-    if (typeof state !== 'undefined' && state.view === 'study' && typeof renderStudy === 'function') {
-      renderStudy();
-    } else {
-      syncFocusExamState();
-    }
-    if (typeof showToast === 'function') {
-      showToast(focusExamOn
-        ? '🎯 Đã bật chế độ Phòng thi tập trung (ẩn hết thanh thừa)'
-        : '☰ Đã hiện lại Menu & Bảng câu');
+  window.exToggleReview = function (qid) {
+    const wrap = document.getElementById('exReviewCollapse_' + qid);
+    const btn = document.getElementById('exReviewBtn_' + qid);
+    if (!wrap) return;
+    const nowOpen = !wrap.classList.contains('open');
+    wrap.classList.toggle('open', nowOpen);
+    if (nowOpen) expandedReviews.add(qid);
+    else expandedReviews.delete(qid);
+    if (btn) btn.textContent = nowOpen ? 'Thu gọn giải thích ↑' : 'Xem đáp án và giải thích ↓';
+  };
+
+  window.exGoPrev = function () {
+    if (typeof gotoIndex === 'function' && state.qIndex > 0) gotoIndex(state.qIndex - 1);
+  };
+  window.exGoNext = function () {
+    const list = typeof getQuestionsForCurrent === 'function' ? getQuestionsForCurrent() : [];
+    if (typeof gotoIndex === 'function' && state.qIndex < list.length - 1) gotoIndex(state.qIndex + 1);
+  };
+  window.exToggleFlag = function () {
+    const list = typeof getQuestionsForCurrent === 'function' ? getQuestionsForCurrent() : [];
+    const q = list[state.qIndex];
+    if (q && typeof toggleFlag === 'function') {
+      toggleFlag(q.id);
+      updateBarsAndProgress();
     }
   };
 
-  window.toggleRealFullscreen = function () {
+  window.exToggleFullscreen = function () {
     if (!document.fullscreenElement) {
       const el = document.documentElement;
       const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
@@ -5807,41 +6259,609 @@ body.fe-active #activeQuestionCard .q-footer {
     }
   };
 
-  document.addEventListener('fullscreenchange', syncFocusExamState);
+  window.exExitExam = function () {
+    if (document.fullscreenElement) {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+    }
+    exCloseDrawer();
+    exCloseSummary();
+    if (typeof goHome === 'function') goHome();
+    setTimeout(() => {
+      _origWinScrollTo({ top: savedHomeScrollY, behavior: 'auto' });
+    }, 30);
+  };
 
+  window.exOpenDrawer = function () {
+    const list = typeof getQuestionsForCurrent === 'function' ? getQuestionsForCurrent() : [];
+    const grid = document.getElementById('exDrawerGrid');
+    if (!grid) return;
+    grid.innerHTML = list.map((item, idx) => {
+      let cls = 'q-dot';
+      if (idx === state.qIndex) cls += ' current';
+      if (state.flags && state.flags[item.id]) cls += ' flagged';
+      if (state.part === 'I') {
+        if (state.mcqChecked[item.id]) {
+          cls += state.mcqAnswers[item.id] === item.answer ? ' correct' : ' wrong';
+        } else if (state.mcqAnswers[item.id]) {
+          cls += ' answered';
+        }
+      } else {
+        const a = state.dsAnswers[item.id] || {};
+        if (state.dsChecked[item.id]) {
+          const ok = item.statements.every((st) => a[st.key] === st.answer);
+          cls += ok ? ' correct' : ' wrong';
+        } else if (Object.keys(a).length > 0) {
+          cls += ' answered';
+        }
+      }
+      return `<button class="${cls}" onclick="gotoIndex(${idx}); exCloseDrawer();">${item.orig_num}</button>`;
+    }).join('');
+    document.getElementById('exDrawerBackdrop').classList.add('show');
+  };
+
+  window.exCloseDrawer = function () {
+    const bd = document.getElementById('exDrawerBackdrop');
+    if (bd) bd.classList.remove('show');
+  };
+
+  // ================= TRANG TỔNG KẾT & XEM LẠI BÀI LÀM =================
+  window.exOpenSummary = function (filter) {
+    if (filter) summaryFilter = filter;
+    const list = typeof getQuestionsForCurrent === 'function' ? getQuestionsForCurrent() : [];
+    let right = 0, wrong = 0, todo = 0;
+
+    const rows = list.map((item, idx) => {
+      let status = 'todo';
+      let userAnsText = 'Chưa trả lời';
+      let rightAnsText = '';
+      let expHtml = '';
+
+      if (state.part === 'I') {
+        const chosen = state.mcqAnswers[item.id];
+        rightAnsText = `${item.answer}. ${item.options[item.answer] || ''}`;
+        if (!chosen) {
+          todo++;
+          status = 'todo';
+        } else if (chosen === item.answer) {
+          right++;
+          status = 'right';
+          userAnsText = `${chosen}. ${item.options[chosen] || ''}`;
+        } else {
+          wrong++;
+          status = 'wrong';
+          userAnsText = `${chosen}. ${item.options[chosen] || ''}`;
+        }
+        const e = item.exp || {};
+        expHtml = `
+          <div style="margin-top:8px"><b>Đáp án đúng:</b> <span style="color:var(--green);font-weight:700">${rightAnsText}</span></div>
+          <div style="margin-top:4px"><b>Bạn đã chọn:</b> <span style="color:${status==='right'?'var(--green)':'var(--red)'};font-weight:700">${userAnsText}</span></div>
+          ${e[item.answer] ? `<div style="margin-top:8px"><b>Giải thích:</b> ${e[item.answer]}</div>` : ''}
+          ${e.key ? `<div style="margin-top:6px;color:var(--aurora-electric)"><b>💡 Chốt kiến thức:</b> ${e.key}</div>` : ''}
+        `;
+      } else {
+        const a = state.dsAnswers[item.id] || {};
+        if (Object.keys(a).length === 0) {
+          todo++;
+          status = 'todo';
+        } else {
+          const allOk = item.statements.every((st) => a[st.key] === st.answer);
+          if (allOk) { right++; status = 'right'; }
+          else { wrong++; status = 'wrong'; }
+        }
+        expHtml = item.statements.map((st) => {
+          const u = a[st.key];
+          const uStr = u === true ? 'Đúng' : (u === false ? 'Sai' : 'Chưa chọn');
+          return `<div style="margin-top:6px"><b>Ý ${st.key}):</b> Đáp án <b>${st.answer ? 'Đúng' : 'Sai'}</b> (Bạn chọn: ${uStr}) — ${st.exp || ''}</div>`;
+        }).join('');
+      }
+      return { item, idx, status, expHtml };
+    });
+
+    const total = list.length || 1;
+    const score10 = ((right / total) * 10).toFixed(2);
+    const pct = Math.round(((right + wrong) / total) * 100);
+
+    const filtered = rows.filter((r) => {
+      if (summaryFilter === 'wrong') return r.status === 'wrong';
+      if (summaryFilter === 'todo') return r.status === 'todo';
+      return true;
+    });
+
+    const box = document.getElementById('exSummaryContent');
+    if (box) {
+      box.innerHTML = `
+        <div class="ex-sum-header">
+          <div>
+            <h2 style="margin:0;color:var(--silver)">📊 Tổng kết bài làm</h2>
+            <div style="font-size:13.5px;color:var(--text-muted);margin-top:4px">${getLessonLabel()} · Tiến độ ${pct}%</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-glass btn-sm" onclick="exCloseSummary()">← Quay lại làm tiếp</button>
+            <button class="btn btn-aurora btn-sm" onclick="exExitExam()">🏠 Về trang chủ</button>
+          </div>
+        </div>
+
+        <div class="ex-sum-kpis">
+          <div class="ex-sum-kpi"><b style="color:var(--green)">${right}</b><span>Câu đúng</span></div>
+          <div class="ex-sum-kpi"><b style="color:var(--red)">${wrong}</b><span>Câu sai</span></div>
+          <div class="ex-sum-kpi"><b style="color:var(--text-muted)">${todo}</b><span>Chưa trả lời</span></div>
+          <div class="ex-sum-kpi"><b style="color:var(--aurora-electric)">${score10}/10</b><span>Điểm số</span></div>
+        </div>
+
+        <h3 style="margin:0 0 10px;color:var(--silver);font-size:16px">XEM LẠI BÀI LÀM (Bấm từng câu để mở lời giải)</h3>
+        <div class="ex-sum-filters">
+          <button class="ex-bar-btn ${summaryFilter==='all'?'active':''}" onclick="exOpenSummary('all')">Tất cả (${rows.length})</button>
+          <button class="ex-bar-btn ${summaryFilter==='wrong'?'active':''}" onclick="exOpenSummary('wrong')">❌ Câu sai (${wrong})</button>
+          <button class="ex-bar-btn ${summaryFilter==='todo'?'active':''}" onclick="exOpenSummary('todo')">⚪ Chưa làm (${todo})</button>
+        </div>
+
+        <div>
+          ${filtered.length === 0 ? '<div style="padding:20px;text-align:center;color:var(--text-muted)">Không có câu nào trong mục lọc này.</div>' : filtered.map((r) => {
+            const badge = r.status === 'right' ? '✅ Đúng' : (r.status === 'wrong' ? '❌ Sai' : '⚪ Chưa làm');
+            const titleText = (r.item.stem || r.item.passage || '').slice(0, 110);
+            return `
+              <div class="ex-sum-item" id="exSumItem_${r.idx}">
+                <button class="ex-sum-item-head" onclick="document.getElementById('exSumItem_${r.idx}').classList.toggle('open')">
+                  <span><b>Câu ${r.item.orig_num}:</b> ${titleText}${(r.item.stem || '').length > 110 ? '...' : ''}</span>
+                  <span style="flex-shrink:0;font-size:12.5px">${badge} ▾</span>
+                </button>
+                <div class="ex-sum-item-body">
+                  ${r.expHtml}
+                  <div style="margin-top:10px">
+                    <button class="ex-bar-btn" onclick="gotoIndex(${r.idx}); exCloseSummary();">Mở câu này trong bài →</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+    document.getElementById('exSummaryOverlay').classList.add('show');
+  };
+
+  window.exCloseSummary = function () {
+    const ov = document.getElementById('exSummaryOverlay');
+    if (ov) ov.classList.remove('show');
+  };
+
+  // Lưu vị trí scroll trước khi vào phòng thi
+  if (typeof openSection === 'function') {
+    const _origOpenSection = openSection;
+    openSection = function () {
+      if (!document.body.classList.contains('ex-immersive')) {
+        savedHomeScrollY = window.scrollY || 0;
+      }
+      return _origOpenSection.apply(this, arguments);
+    };
+  }
+
+  // Bọc renderStudy và renderAll để luôn giữ Fixed Viewport + Smart Answer Review
   if (typeof renderStudy === 'function') {
-    const _origRenderStudyFE = renderStudy;
+    const _origRenderStudyEX = renderStudy;
     renderStudy = function () {
-      const prevBody = document.querySelector('#activeQuestionCard .fe-scroll-body');
-      if (prevBody) savedScroll = prevBody.scrollTop;
-      _origRenderStudyFE.apply(this, arguments);
-      wrapQuestionCardForFocus();
+      _origRenderStudyEX.apply(this, arguments);
+      updateBarsAndProgress();
+      enhanceSmartAnswerReview();
     };
   }
 
   if (typeof renderAll === 'function') {
-    const _origRenderAllFE = renderAll;
+    const _origRenderAllEX = renderAll;
     renderAll = function () {
-      _origRenderAllFE.apply(this, arguments);
-      syncFocusExamState();
+      _origRenderAllEX.apply(this, arguments);
+      updateBarsAndProgress();
     };
   }
 
-  // Nút bật lại chế độ Phòng thi khi người dùng đang tạm hiện Menu
-  const tr = document.querySelector('.topbar-right');
-  if (tr && !document.getElementById('btnFocusExamTop')) {
-    const b = document.createElement('button');
-    b.id = 'btnFocusExamTop';
-    b.className = 'icon-btn active';
-    b.textContent = '🎯 Phòng thi';
-    b.title = 'Ẩn hết menu, chỉ hiện ô câu hỏi tập trung ở giữa màn hình';
-    b.onclick = toggleFocusExamMode;
-    tr.prepend(b);
-  }
+  document.addEventListener('fullscreenchange', updateBarsAndProgress);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('ex-immersive')) {
+      const sum = document.getElementById('exSummaryOverlay');
+      const drw = document.getElementById('exDrawerBackdrop');
+      if (sum && sum.classList.contains('show')) { exCloseSummary(); return; }
+      if (drw && drw.classList.contains('show')) { exCloseDrawer(); return; }
+    }
+  });
 
-  syncFocusExamState();
+  updateBarsAndProgress();
 })();
 </script>
 <!-- CENTER_LOCK_STUDY_END -->
+
+<!-- AETHERIA_AUTO_UPDATE_START -->
+<style>
+/* =========================================================================
+ * AETHERIA — GLOBAL AUTO UPDATE & CROSS-DEVICE VERSION SYNCHRONIZATION
+ * ========================================================================= */
+#aetheriaUpdateBar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(20px);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: min(560px, calc(100vw - 24px));
+  padding: 11px 16px;
+  border-radius: 15px;
+  background: var(--surface-solid);
+  border: 1.5px solid var(--aurora-purple);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#aetheriaUpdateBar.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+body.ex-immersive #aetheriaUpdateBar {
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+}
+.au-text-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.au-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--aurora-electric);
+  box-shadow: 0 0 8px var(--aurora-electric);
+  flex-shrink: 0;
+}
+.au-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.au-btn {
+  border: 1px solid var(--border-soft);
+  background: var(--surface-elev);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.au-btn-primary {
+  background: linear-gradient(135deg, #7C3AED, #0EA5E9);
+  border-color: transparent;
+  color: #fff;
+}
+.au-ver-badge {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--aurora-electric);
+  cursor: pointer;
+  opacity: 0.92;
+}
+.au-ver-badge:hover {
+  text-decoration: underline;
+}
+</style>
+
+<div id="aetheriaUpdateBar" role="status" aria-live="polite">
+  <div class="au-text-wrap">
+    <span class="au-dot"></span>
+    <span id="auMsg">AETHERIA đã có phiên bản mới</span>
+  </div>
+  <div class="au-actions">
+    <button class="au-btn au-btn-primary" id="auBtnNow" onclick="aetheriaApplyUpdateNow()">Cập nhật ngay</button>
+    <button class="au-btn" id="auBtnLater" onclick="aetheriaDeferUpdate()">Để sau</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  if (window.__AETHERIA_AUTO_UPDATE_LOADED__) return;
+  window.__AETHERIA_AUTO_UPDATE_LOADED__ = true;
+
+  const CURRENT_BUILD = "2026.12.20-r12";
+  const BUILD_RE = /^\d{4}\.\d{2}\.\d{2}-r\d+[a-z0-9._-]*$/i;
+  const RESTORE_KEY = "aetheria_auto_update_restore_v1";
+  const CHECK_INTERVAL_MS = 90000;   // Kiểm tra định kỳ mỗi 90 giây
+  const MIN_CHECK_GAP_MS = 20000;    // Chống spam request khi chuyển tab liên tục
+
+  let lastCheckAt = 0;
+  let detectedBuild = null;
+  let deferredUntilExamEnd = false;
+  let autoCountdownTimer = null;
+  let autoCountdownLeft = 0;
+
+  window.AETHERIA_BUILD_ID = CURRENT_BUILD;
+
+  // 1. Dọn sạch tham số ?_v= trên thanh địa chỉ sau khi tải bản mới
+  try {
+    const u = new URL(window.location.href);
+    if (u.searchParams.has('_v')) {
+      u.searchParams.delete('_v');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+  } catch (e) {}
+
+  // 2. Khôi phục đúng trang & tiến độ sau khi vừa cập nhật phiên bản thành công
+  function restoreAfterUpdate() {
+    try {
+      const raw = sessionStorage.getItem(RESTORE_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(RESTORE_KEY);
+      const snap = JSON.parse(raw);
+      if (!snap || (Date.now() - (snap.ts || 0)) > 120000) return;
+
+      if (typeof state !== 'undefined') {
+        if (snap.view === 'study' && typeof openSection === 'function') {
+          openSection(snap.lesson, snap.part, snap.level);
+          if (typeof gotoIndex === 'function' && typeof snap.qIndex === 'number') {
+            gotoIndex(snap.qIndex);
+          }
+        } else if (snap.view === 'stats' && typeof goStats === 'function') {
+          goStats();
+        } else if (snap.view === 'search' && typeof goSearch === 'function') {
+          goSearch();
+        } else if (snap.view === 'sync' && typeof goCloudSync === 'function') {
+          goCloudSync();
+        }
+      }
+
+      // Chỉ báo cập nhật thành công khi build đang chạy đúng là build mới
+      if (snap.targetBuild && CURRENT_BUILD === snap.targetBuild && typeof showToast === 'function') {
+        setTimeout(() => {
+          showToast(`✨ Đã cập nhật AETHERIA lên phiên bản ${CURRENT_BUILD}`);
+        }, 350);
+      }
+    } catch (e) {}
+  }
+
+  function isInActiveExam() {
+    return (typeof state !== 'undefined' && state.view === 'study');
+  }
+
+  function clearAutoCountdown() {
+    if (autoCountdownTimer) {
+      clearInterval(autoCountdownTimer);
+      autoCountdownTimer = null;
+    }
+  }
+
+  function showUpdateBanner(newBuild, allowAutoCountdown) {
+    const bar = document.getElementById('aetheriaUpdateBar');
+    const msg = document.getElementById('auMsg');
+    const btnLater = document.getElementById('auBtnLater');
+    if (!bar || !msg) return;
+
+    clearAutoCountdown();
+    const inExam = isInActiveExam();
+
+    if (inExam) {
+      msg.textContent = `AETHERIA đã có phiên bản mới (${newBuild}) · Đáp án sẽ được giữ an toàn`;
+      if (btnLater) btnLater.textContent = 'Sau khi làm xong';
+    } else if (allowAutoCountdown) {
+      autoCountdownLeft = 6;
+      msg.textContent = `AETHERIA đã có phiên bản mới (${newBuild}) · Tự cập nhật sau ${autoCountdownLeft}s`;
+      if (btnLater) btnLater.textContent = 'Để sau';
+      autoCountdownTimer = setInterval(() => {
+        if (isInActiveExam()) {
+          // Người dùng vừa vào làm bài -> dừng tự động reload ngay lập tức
+          clearAutoCountdown();
+          msg.textContent = `AETHERIA đã có phiên bản mới (${newBuild}) · Đáp án sẽ được giữ an toàn`;
+          if (btnLater) btnLater.textContent = 'Sau khi làm xong';
+          return;
+        }
+        autoCountdownLeft--;
+        if (autoCountdownLeft <= 0) {
+          clearAutoCountdown();
+          window.aetheriaApplyUpdateNow();
+        } else {
+          msg.textContent = `AETHERIA đã có phiên bản mới (${newBuild}) · Tự cập nhật sau ${autoCountdownLeft}s`;
+        }
+      }, 1000);
+    } else {
+      msg.textContent = `AETHERIA đã có phiên bản mới (${newBuild})`;
+      if (btnLater) btnLater.textContent = 'Để sau';
+    }
+
+    bar.classList.add('show');
+  }
+
+  function hideUpdateBanner() {
+    clearAutoCountdown();
+    const bar = document.getElementById('aetheriaUpdateBar');
+    if (bar) bar.classList.remove('show');
+  }
+
+  // 3. Áp dụng cập nhật an toàn: Lưu toàn bộ dữ liệu → Xóa cache & SW cũ → Tải đúng build mới
+  window.aetheriaApplyUpdateNow = async function () {
+    clearAutoCountdown();
+    const target = detectedBuild || String(Date.now());
+
+    // Lưu toàn bộ tiến độ, đáp án, ghi chú, thiết lập trước khi chuyển phiên bản
+    try {
+      if (typeof saveState === 'function') saveState(true);
+    } catch (e) {}
+
+    try {
+      const snap = {
+        view: (typeof state !== 'undefined' && state.view) ? state.view : 'home',
+        lesson: (typeof state !== 'undefined') ? state.lesson : 6,
+        part: (typeof state !== 'undefined') ? state.part : 'I',
+        level: (typeof state !== 'undefined') ? state.level : 'Nhận biết',
+        qIndex: (typeof state !== 'undefined') ? state.qIndex : 0,
+        targetBuild: target,
+        ts: Date.now()
+      };
+      sessionStorage.setItem(RESTORE_KEY, JSON.stringify(snap));
+    } catch (e) {}
+
+    // Gỡ Service Worker cũ & xóa Cache Storage cũ nếu có (tránh giữ giao diện cũ trên PWA/Mobile)
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k).catch(() => {})));
+      }
+    } catch (e) {}
+
+    // Điều hướng cứng bỏ qua cache trình duyệt / CDN bằng mã phiên bản mới
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('_v', target);
+      window.location.replace(u.toString());
+    } catch (e) {
+      window.location.reload();
+    }
+  };
+
+  window.aetheriaDeferUpdate = function () {
+    hideUpdateBanner();
+    if (isInActiveExam()) {
+      deferredUntilExamEnd = true;
+      if (typeof showToast === 'function') {
+        showToast('✓ Sẽ nhắc cập nhật ngay sau khi bạn hoàn tất bài làm');
+      }
+    }
+  };
+
+  // 4. Kiểm tra phiên bản mới trực tiếp từ máy chủ (tự đọc index.html live & version.json)
+  async function fetchServerBuildId() {
+    const ts = Date.now();
+    // Cách 1: Kiểm tra trực tiếp HTML chính (luôn chính xác kể cả khi chỉ upload index.html)
+    try {
+      const entryUrl = new URL(window.location.pathname || './', window.location.origin);
+      entryUrl.searchParams.set('_aetheria_chk', String(ts));
+      const res = await fetch(entryUrl.toString(), {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' }
+      });
+      if (res.ok) {
+        const text = await res.text();
+        // Đảm bảo CDN đã trả đủ file HTML hoàn chỉnh (tránh bản deploy dở dang)
+        if (text && text.includes('</html>')) {
+          const m = text.match(/<meta\s+name=["']aetheria-build["']\s+content=["']([^"']+)["']/i);
+          if (m && m[1] && BUILD_RE.test(m[1].trim())) {
+            return m[1].trim();
+          }
+        }
+      }
+    } catch (e) {}
+
+    // Cách 2: Dự phòng kiểm tra version.json nếu có triển khai kèm
+    try {
+      const vUrl = new URL('version.json', window.location.href);
+      vUrl.searchParams.set('_t', String(ts));
+      const res2 = await fetch(vUrl.toString(), { method: 'GET', cache: 'no-store' });
+      if (res2.ok) {
+        const data = await res2.json();
+        if (data && typeof data.build === 'string' && BUILD_RE.test(data.build.trim())) {
+          return data.build.trim();
+        }
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
+  window.aetheriaCheckForUpdate = async function (manual) {
+    if (window.location.protocol === 'file:') {
+      if (manual && typeof showToast === 'function') {
+        showToast(`ℹ️ Đang mở tệp nội bộ · Phiên bản ${CURRENT_BUILD}`);
+      }
+      return;
+    }
+    const now = Date.now();
+    if (!manual && (now - lastCheckAt) < MIN_CHECK_GAP_MS) return;
+    lastCheckAt = now;
+
+    // Nếu trình duyệt có Service Worker cũ, chủ động gọi update() song song
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        regs.forEach((r) => { try { r.update(); } catch (e) {} });
+      }
+    } catch (e) {}
+
+    const remoteBuild = await fetchServerBuildId();
+    if (!remoteBuild) {
+      if (manual && typeof showToast === 'function') {
+        showToast('ℹ️ Chưa kết nối được máy chủ kiểm tra phiên bản');
+      }
+      return;
+    }
+
+    if (remoteBuild !== CURRENT_BUILD) {
+      detectedBuild = remoteBuild;
+      showUpdateBanner(remoteBuild, !isInActiveExam());
+    } else if (manual && typeof showToast === 'function') {
+      showToast(`✓ Đang sử dụng phiên bản mới nhất (${CURRENT_BUILD})`);
+    }
+  };
+
+  // Khi người dùng thoát bài thi (về Trang chủ / Tổng kết), nếu có bản mới đang chờ thì hiện thông báo cập nhật ngay
+  if (typeof goHome === 'function') {
+    const _origGoHomeAU = goHome;
+    goHome = function () {
+      const r = _origGoHomeAU.apply(this, arguments);
+      if (detectedBuild && deferredUntilExamEnd) {
+        deferredUntilExamEnd = false;
+        setTimeout(() => showUpdateBanner(detectedBuild, true), 250);
+      }
+      return r;
+    };
+  }
+
+  // Gắn nhãn phiên bản ở cuối Sidebar để dễ đối chiếu trên mọi thiết bị
+  const sf = document.querySelector('.sidebar-footer');
+  if (sf && !document.getElementById('auVerBadge')) {
+    const badge = document.createElement('div');
+    badge.id = 'auVerBadge';
+    badge.className = 'au-ver-badge';
+    badge.title = 'Nhấn để kiểm tra bản cập nhật mới nhất từ máy chủ';
+    badge.innerHTML = `🔄 Build: <b>${CURRENT_BUILD}</b>`;
+    badge.onclick = function () { window.aetheriaCheckForUpdate(true); };
+    sf.appendChild(badge);
+  }
+
+  // Kích hoạt kiểm tra tự động: khi mở app, định kỳ 90s, khi quay lại tab/PWA, khi có mạng lại
+  setTimeout(() => {
+    restoreAfterUpdate();
+    window.aetheriaCheckForUpdate(false);
+  }, 1200);
+
+  setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      window.aetheriaCheckForUpdate(false);
+    }
+  }, CHECK_INTERVAL_MS);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') window.aetheriaCheckForUpdate(false);
+  });
+  window.addEventListener('focus', () => window.aetheriaCheckForUpdate(false));
+  window.addEventListener('online', () => window.aetheriaCheckForUpdate(false));
+})();
+</script>
+<!-- AETHERIA_AUTO_UPDATE_END -->
 </body>
 </html>
