@@ -4272,7 +4272,7 @@ body:not(.light-mode) .fps-chip.fps-high {
   }
 
   // 3. Hiệu ứng chuyển trang mượt cho các tab khác
-  ['renderStudy', 'renderStats', 'renderSearch', 'renderCloudSync'].forEach((fnName) => {
+  ['renderStats', 'renderSearch', 'renderCloudSync'].forEach((fnName) => {
     if (typeof window[fnName] === 'function') {
       const orig = window[fnName];
       window[fnName] = function () {
@@ -4749,5 +4749,691 @@ body:not(.light-mode) .fps-chip.fps-high {
   }
 })();
 </script>
+
+
+
+<!-- STUDY_LOCK_LOFI_YT_START -->
+<style>
+/* =========================================================================
+ * MODULE: CỐ ĐỊNH 100% KHUNG LÀM BÀI · SFX ĐÚNG/SAI RÕ NÉT · YOUTUBE LOFI CHILL
+ * ========================================================================= */
+
+/* 1. CHỐNG TRƯỢT / CHỐNG NHẢY TRANG 100% KHI LÀM BÀI */
+html, body, #mainView, .workspace-grid, .q-card, .options-list, .ds-list {
+  overflow-anchor: none !important;
+}
+
+/* Cố định chắc chắn thanh Topbar trên mọi thiết bị */
+.topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 45 !important;
+}
+
+/* Tắt hoàn toàn animation gây dịch chuyển layout trên thẻ câu hỏi */
+.q-card.anim-enter {
+  animation: none !important;
+}
+
+/* Hiệu ứng đúng / sai trực quan sắc nét (chỉ dùng GPU transform & box-shadow, không đổi chiều cao) */
+@keyframes sfxCorrectPulse {
+  0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+  45%  { transform: scale(1.012); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.18); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+@keyframes sfxWrongShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.opt-card.sfx-hit-ok, .ds-row.sfx-hit-ok {
+  animation: sfxCorrectPulse 0.45s ease-out !important;
+}
+.opt-card.sfx-hit-bad, .ds-row.sfx-hit-bad {
+  animation: sfxWrongShake 0.36s ease-in-out !important;
+}
+
+/* 2. TRÌNH PHÁT NHẠC LOFI YOUTUBE CHILL — CÓ THỂ THU GỌN HOẶC ẨN HOÀN TOÀN */
+.lofi-widget {
+  width: 326px !important;
+  max-width: calc(100vw - 24px) !important;
+  transition: opacity 0.18s ease, transform 0.18s ease !important;
+  z-index: 75 !important;
+}
+.lofi-widget.yt-hidden {
+  display: none !important;
+}
+.lofi-widget.collapsed {
+  width: auto !important;
+}
+.yt-lofi-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.yt-lofi-select {
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-elev);
+  color: var(--text);
+  font-size: 12.2px;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+}
+.yt-lofi-custom {
+  display: flex;
+  gap: 5px;
+  margin-top: 2px;
+}
+.yt-lofi-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-solid);
+  color: var(--text);
+  font-size: 11.8px;
+  outline: none;
+}
+.yt-lofi-vol-pct {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--aurora-electric);
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.yt-lofi-status {
+  font-size: 11.2px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Khung YouTube ẩn kích thước 1x1 nhưng vẫn phát nhạc nền chuẩn trên trình duyệt */
+#ytLofiHost {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  left: -9999px;
+  bottom: 0;
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+/* Nút nhỏ bật lại trình phát nhạc khi người dùng đã ẩn hoàn toàn */
+#ytLofiRestoreBtn {
+  display: none;
+  position: fixed;
+  right: 14px;
+  bottom: 76px;
+  z-index: 74;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--text);
+  border-radius: 99px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+}
+#ytLofiRestoreBtn.show {
+  display: inline-flex;
+}
+</style>
+
+<!-- Vùng chứa YouTube IFrame Player phát nhạc nền -->
+<div id="ytLofiHost" aria-hidden="true"><div id="ytLofiPlayerFrame"></div></div>
+
+<!-- Nút khôi phục nhanh khi đã tắt ẩn trình phát nhạc -->
+<button id="ytLofiRestoreBtn" onclick="ytLofiShowWidget()" title="Mở lại trình phát nhạc Lofi">
+  <span class="lofi-dot" id="ytRestoreDot"></span>
+  <span>🎧 Nhạc</span>
+</button>
+
+<script>
+/* =========================================================================
+ * ENGINE: KHÓA KHUNG CÂU HỎI 100% + SFX ĐÚNG/SAI RÕ NÉT + YOUTUBE LOFI CHILL
+ * ========================================================================= */
+(function () {
+  if (window.__STUDY_LOCK_LOFI_YT_LOADED__) return;
+  window.__STUDY_LOCK_LOFI_YT_LOADED__ = true;
+
+  // =========================================================================
+  // PHẦN 1: KHÓA CỐ ĐỊNH 100% KHI LÀM BÀI & TỰ ĐỘNG CĂN ĐÚNG CHUẨN TOÀN QUÁT ĐỀ
+  // =========================================================================
+  const LOCK_PREF_KEY = 'aetheria_study_lock_v1';
+  let studyLockEnabled = true;
+  try {
+    const savedLock = localStorage.getItem(LOCK_PREF_KEY);
+    if (savedLock === '0') studyLockEnabled = false;
+  } catch (e) {}
+
+  function getHeaderOffset() {
+    const tb = document.querySelector('.topbar');
+    const h = tb ? tb.getBoundingClientRect().height : 56;
+    return Math.round(h + 10);
+  }
+
+  // Tự động kéo đúng chuẩn nhìn thấy toàn quát khung câu hỏi (#activeQuestionCard)
+  function alignQuestionCardStandard() {
+    if (!studyLockEnabled) return;
+    const card = document.getElementById('activeQuestionCard');
+    if (!card) return;
+    const offset = getHeaderOffset();
+    const rect = card.getBoundingClientRect();
+    const targetY = Math.max(0, Math.round(rect.top + window.scrollY - offset));
+    window.scrollTo({ top: targetY, behavior: 'auto' });
+  }
+
+  // Giữ cố định 100% vị trí cuộn hiện tại khi bấm chọn đáp án / xem giải thích / đánh dấu
+  if (typeof renderStudyKeepScroll === 'function') {
+    renderStudyKeepScroll = function () {
+      const mv = document.getElementById('mainView');
+      const prevY = window.scrollY;
+      const prevH = mv ? mv.offsetHeight : 0;
+      if (mv && prevH > 0) mv.style.minHeight = prevH + 'px';
+
+      renderStudy();
+
+      window.scrollTo({ top: prevY, behavior: 'auto' });
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: prevY, behavior: 'auto' });
+        if (mv) mv.style.minHeight = '';
+      });
+    };
+  }
+
+  // Khi chuyển câu (Trước / Tiếp / Chọn số câu / Tự chuyển câu): cố định đúng chuẩn toàn quát đề
+  if (typeof gotoIndex === 'function') {
+    gotoIndex = function (idx) {
+      if (typeof cancelAutoNext === 'function') cancelAutoNext(false);
+      const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+      if (idx < 0 || idx >= list.length) return;
+
+      const mv = document.getElementById('mainView');
+      const prevH = mv ? mv.offsetHeight : 0;
+      if (mv && prevH > 0) mv.style.minHeight = prevH + 'px';
+
+      state.qIndex = idx;
+      if (typeof saveCurrentPosition === 'function') saveCurrentPosition();
+      if (typeof cardJustSwitched !== 'undefined') cardJustSwitched = false;
+      if (typeof lastFeedbackAnim !== 'undefined') lastFeedbackAnim = null;
+      saveState(true);
+      renderStudy();
+
+      // Căn đúng chuẩn đầu thẻ câu hỏi ngay dưới thanh topbar — không nhảy loạn lên xuống
+      alignQuestionCardStandard();
+      requestAnimationFrame(() => {
+        alignQuestionCardStandard();
+        if (mv) mv.style.minHeight = '';
+      });
+    };
+  }
+
+  // Khi mở một bài / phần mới: tự động kéo đúng chuẩn vào khung câu hỏi
+  if (typeof openSection === 'function') {
+    const _origOpenSectionSL = openSection;
+    openSection = function () {
+      _origOpenSectionSL.apply(this, arguments);
+      requestAnimationFrame(() => {
+        setTimeout(alignQuestionCardStandard, 40);
+      });
+    };
+  }
+
+  // Thêm nút bật/tắt nhanh "🔒 Khóa đề" ngay trên thanh topbar
+  window.toggleStudyLock = function () {
+    studyLockEnabled = !studyLockEnabled;
+    try { localStorage.setItem(LOCK_PREF_KEY, studyLockEnabled ? '1' : '0'); } catch (e) {}
+    const btn = document.getElementById('btnStudyLockTop');
+    if (btn) {
+      btn.classList.toggle('active', studyLockEnabled);
+      btn.textContent = studyLockEnabled ? '🔒 Khóa đề' : '🔓 Tự do';
+    }
+    if (typeof showToast === 'function') {
+      showToast(studyLockEnabled
+        ? '🔒 Đã bật Khóa khung đề 100% — chuyển câu tự căn đúng toàn quát đề'
+        : '🔓 Đã tắt tự căn khung đề');
+    }
+    if (studyLockEnabled && state.view === 'study') alignQuestionCardStandard();
+  };
+
+  function injectTopbarButtons() {
+    const tr = document.querySelector('.topbar-right');
+    if (!tr) return;
+    if (!document.getElementById('btnStudyLockTop')) {
+      const b = document.createElement('button');
+      b.id = 'btnStudyLockTop';
+      b.className = 'icon-btn' + (studyLockEnabled ? ' active' : '');
+      b.textContent = studyLockEnabled ? '🔒 Khóa đề' : '🔓 Tự do';
+      b.title = 'Giữ cố định 100% khung đề khi làm bài & chuyển câu';
+      b.onclick = toggleStudyLock;
+      tr.prepend(b);
+    }
+    if (!document.getElementById('btnTopLofiToggle')) {
+      const m = document.createElement('button');
+      m.id = 'btnTopLofiToggle';
+      m.className = 'icon-btn';
+      m.textContent = '🎧 Nhạc';
+      m.title = 'Hiện / Ẩn trình phát nhạc Lofi YouTube';
+      m.onclick = () => {
+        const w = document.getElementById('lofiWidget');
+        if (w && w.classList.contains('yt-hidden')) ytLofiShowWidget();
+        else ytLofiHideWidget();
+      };
+      tr.insertBefore(m, tr.firstChild.nextSibling);
+    }
+  }
+
+  // =========================================================================
+  // PHẦN 2: NÂNG CẤP HIỆU ỨNG ÂM THANH ĐÚNG / SAI RÕ NÉT (AUTO-UNLOCK MOBILE)
+  // =========================================================================
+  function unlockAudioOnce() {
+    try {
+      const ctx = typeof ensureAudioCtx === 'function' ? ensureAudioCtx() : null;
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+    } catch (e) {}
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
+    window.addEventListener(ev, unlockAudioOnce, { passive: true });
+  });
+
+  window.playSfx = function (type) {
+    if (typeof state !== 'undefined' && !state.sfxOn) return;
+    const ctx = typeof ensureAudioCtx === 'function' ? ensureAudioCtx() : null;
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+
+    if (type === 'correct') {
+      // Tiếng "Ting-Ting!" trong trẻo, vang rõ (hợp âm Đô trưởng C5 -> E5 -> G5 + C6)
+      const notes = [
+        { f: 523.25, t: 0.00, d: 0.24, v: 0.28 },
+        { f: 659.25, t: 0.07, d: 0.28, v: 0.30 },
+        { f: 783.99, t: 0.14, d: 0.34, v: 0.28 },
+        { f: 1046.5, t: 0.18, d: 0.38, v: 0.18 }
+      ];
+      notes.forEach((n) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        g.gain.setValueAtTime(0.0001, now + n.t);
+        g.gain.exponentialRampToValueAtTime(n.v, now + n.t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.03);
+      });
+    } else if (type === 'wrong') {
+      // Tiếng "Bíp-Bộp" trầm rõ ràng báo sai (2 nhịp giảm tần số, có lọc ấm không chói tai)
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(680, now);
+      filter.connect(ctx.destination);
+
+      [0, 0.14].forEach((offset, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        const fStart = idx === 0 ? 220 : 175;
+        const fEnd = idx === 0 ? 185 : 130;
+        osc.frequency.setValueAtTime(fStart, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(fEnd, now + offset + 0.13);
+        g.gain.setValueAtTime(0.0001, now + offset);
+        g.gain.exponentialRampToValueAtTime(0.24, now + offset + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.18);
+      });
+    } else if (type === 'complete') {
+      // Fanfare hoàn thành bài tập
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        g.gain.setValueAtTime(0.0001, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.24, now + i * 0.08 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.45);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.48);
+      });
+    }
+  };
+
+  // =========================================================================
+  // PHẦN 3: NHẠC LOFI CHILL TỔNG HỢP TỪ KÊNH YOUTUBE (TO, RÕ, TẮT/ẨN LINH HOẠT)
+  // =========================================================================
+  const YT_CHANNELS = [
+    { id: 'jfKfPfyJRdk', name: '🎧 Lofi Girl — Beats to Relax / Study (Live)' },
+    { id: '4xDzrJKXOOY', name: '🌙 Lofi Girl — Synthwave Chill (Live)' },
+    { id: '5yx6BWlEVcY', name: '☕ Chillhop Radio — Jazzy Lofi Beats (Live)' },
+    { id: '4oStw0r33so', name: '🎹 Lofi Girl — Peaceful Piano Study' },
+    { id: 'n61ULEU7CO0', name: '🌧️ Lofi Chill Đêm Khuya — Tập Trung Ôn Thi' },
+    { id: 'OFFLINE_WEB', name: '🎵 Lofi Offline (Web Audio · Không cần mạng)' }
+  ];
+
+  const YT_PREF_KEY = 'aetheria_yt_lofi_v1';
+  let ytPref = { idx: 0, customId: '', volume: 75, muted: false, hidden: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(YT_PREF_KEY) || '{}');
+    if (saved && typeof saved === 'object') ytPref = Object.assign(ytPref, saved);
+  } catch (e) {}
+
+  let ytPlayer = null;
+  let ytApiReady = false;
+  let ytPendingPlay = false;
+  let ytIsPlaying = false;
+
+  function saveYtPref() {
+    try { localStorage.setItem(YT_PREF_KEY, JSON.stringify(ytPref)); } catch (e) {}
+  }
+
+  function extractYouTubeId(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:v=|youtu\.be\/|embed\/|live\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+
+  function getActiveChannelId() {
+    if (ytPref.idx === -1 && ytPref.customId) return ytPref.customId;
+    const ch = YT_CHANNELS[ytPref.idx] || YT_CHANNELS[0];
+    return ch.id;
+  }
+
+  function loadYouTubeApiIfNeeded() {
+    if (window.YT && window.YT.Player) {
+      ytApiReady = true;
+      initYtPlayer();
+      return;
+    }
+    if (document.getElementById('ytIframeApiScript')) return;
+    const tag = document.createElement('script');
+    tag.id = 'ytIframeApiScript';
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+  }
+
+  const prevReadyCb = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = function () {
+    if (typeof prevReadyCb === 'function') { try { prevReadyCb(); } catch (e) {} }
+    ytApiReady = true;
+    initYtPlayer();
+  };
+
+  function initYtPlayer() {
+    if (ytPlayer || !window.YT || !window.YT.Player) return;
+    const vid = getActiveChannelId();
+    const initialVid = (vid && vid !== 'OFFLINE_WEB') ? vid : YT_CHANNELS[0].id;
+    ytPlayer = new YT.Player('ytLofiPlayerFrame', {
+      height: '1',
+      width: '1',
+      videoId: initialVid,
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        playsinline: 1,
+        rel: 0,
+        loop: 1,
+        playlist: initialVid
+      },
+      events: {
+        onReady: function (ev) {
+          ev.target.setVolume(ytPref.volume);
+          if (ytPref.muted) ev.target.mute();
+          else ev.target.unMute();
+          if (ytPendingPlay) {
+            ytPendingPlay = false;
+            ev.target.playVideo();
+          }
+        },
+        onStateChange: function (ev) {
+          if (ev.data === YT.PlayerState.PLAYING) {
+            ytIsPlaying = true;
+            updateYtLofiUI('Đang phát nhạc YouTube Lofi...');
+          } else if (ev.data === YT.PlayerState.PAUSED) {
+            ytIsPlaying = false;
+            updateYtLofiUI('Đã tạm dừng');
+          } else if (ev.data === YT.PlayerState.BUFFERING) {
+            updateYtLofiUI('Đang tải luồng YouTube...');
+          } else if (ev.data === YT.PlayerState.ENDED) {
+            try { ev.target.playVideo(); } catch (e) {}
+          }
+        },
+        onError: function () {
+          ytIsPlaying = false;
+          updateYtLofiUI('⚠️ Kênh này tạm lỗi — thử chuyển kênh kế tiếp!');
+        }
+      }
+    });
+  }
+
+  function buildEnhancedLofiWidget() {
+    const w = document.getElementById('lofiWidget');
+    if (!w) return;
+    w.innerHTML = `
+      <div class="lofi-head">
+        <div class="lofi-title">
+          <span class="lofi-dot" id="lofiDot"></span>
+          <span>🎧 Lofi YouTube · Aetheria</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <button class="icon-btn" style="padding:3px 8px;font-size:12px" id="btnLofiCollapse" onclick="toggleLofiCollapse()" title="Thu gọn">—</button>
+          <button class="icon-btn" style="padding:3px 8px;font-size:12px" onclick="ytLofiHideWidget()" title="Ẩn trình phát nhạc">✕</button>
+        </div>
+      </div>
+      <div class="lofi-body">
+        <div class="yt-lofi-row">
+          <select class="yt-lofi-select" id="ytLofiSelect" onchange="ytLofiSelectChannel(this.value)">
+            ${YT_CHANNELS.map((c, i) => `<option value="${i}" ${ytPref.idx === i ? 'selected' : ''}>${c.name}</option>`).join('')}
+            ${ytPref.customId ? `<option value="-1" ${ytPref.idx === -1 ? 'selected' : ''}>🔗 Link YouTube tùy chỉnh</option>` : ''}
+          </select>
+        </div>
+
+        <div class="lofi-controls">
+          <button class="btn btn-aurora btn-sm" id="btnLofiPlay" onclick="ytLofiTogglePlay()" style="padding:6px 11px;font-size:12.5px">▶ Phát</button>
+          <button class="icon-btn" style="padding:5px 8px;font-size:12px" onclick="ytLofiNextChannel()" title="Đổi kênh Lofi tiếp theo">⏭</button>
+          <button class="icon-btn" style="padding:5px 8px;font-size:12px" id="btnLofiMute" onclick="ytLofiToggleMute()" title="Tắt / Bật tiếng">🔊</button>
+          <input type="range" class="lofi-vol" id="lofiVol" min="0" max="100" step="1" value="${ytPref.volume}" oninput="ytLofiSetVolume(this.value)" title="Âm lượng (0-100%)" />
+          <span class="yt-lofi-vol-pct" id="ytVolPct">${ytPref.volume}%</span>
+        </div>
+
+        <div class="yt-lofi-custom">
+          <input type="text" class="yt-lofi-input" id="ytCustomUrl" placeholder="Dán link YouTube bất kỳ..." />
+          <button class="icon-btn" style="padding:5px 9px;font-size:11.5px" onclick="ytLofiLoadCustom()">Phát</button>
+        </div>
+
+        <div class="yt-lofi-status" id="ytLofiStatus">Chọn kênh YouTube Lofi và bấm ▶ Phát</div>
+      </div>
+    `;
+
+    if (ytPref.hidden) {
+      w.classList.add('yt-hidden');
+      const rb = document.getElementById('ytLofiRestoreBtn');
+      if (rb) rb.classList.add('show');
+    }
+    updateYtLofiUI();
+  }
+
+  function updateYtLofiUI(statusMsg) {
+    const dot = document.getElementById('lofiDot');
+    const rDot = document.getElementById('ytRestoreDot');
+    const btnP = document.getElementById('btnLofiPlay');
+    const btnM = document.getElementById('btnLofiMute');
+    const vPct = document.getElementById('ytVolPct');
+    const stEl = document.getElementById('ytLofiStatus');
+
+    const active = ytIsPlaying || (typeof lofi !== 'undefined' && lofi.playing);
+    if (dot) dot.className = 'lofi-dot' + (active ? ' playing' : '');
+    if (rDot) rDot.className = 'lofi-dot' + (active ? ' playing' : '');
+    if (btnP) btnP.textContent = active ? '⏸ Tạm dừng' : '▶ Phát';
+    if (btnM) btnM.textContent = ytPref.muted ? '🔇' : '🔊';
+    if (vPct) vPct.textContent = ytPref.volume + '%';
+    if (stEl && statusMsg) stEl.textContent = statusMsg;
+  }
+
+  window.ytLofiTogglePlay = function () {
+    const chId = getActiveChannelId();
+    if (chId === 'OFFLINE_WEB') {
+      if (ytPlayer && ytIsPlaying) { try { ytPlayer.pauseVideo(); } catch (e) {} ytIsPlaying = false; }
+      if (typeof lofi !== 'undefined' && lofi.playing) {
+        stopLofiAudio();
+        updateYtLofiUI('Đã tạm dừng Lofi Offline');
+      } else {
+        startLofiAudio();
+        if (typeof setLofiVolume === 'function') setLofiVolume(ytPref.volume / 100);
+        updateYtLofiUI('Đang phát Lofi Offline (Web Audio)');
+      }
+      return;
+    }
+
+    // Dừng nhạc offline nếu đang bật
+    if (typeof lofi !== 'undefined' && lofi.playing) stopLofiAudio();
+
+    if (!ytPlayer) {
+      ytPendingPlay = true;
+      updateYtLofiUI('Đang kết nối kênh YouTube Lofi...');
+      loadYouTubeApiIfNeeded();
+      return;
+    }
+
+    if (ytIsPlaying) {
+      ytPlayer.pauseVideo();
+      ytIsPlaying = false;
+      updateYtLofiUI('Đã tạm dừng');
+    } else {
+      ytPlayer.setVolume(ytPref.volume);
+      if (ytPref.muted) ytPlayer.mute(); else ytPlayer.unMute();
+      ytPlayer.playVideo();
+      updateYtLofiUI('Đang phát nhạc YouTube Lofi...');
+    }
+  };
+
+  window.ytLofiSelectChannel = function (val) {
+    ytPref.idx = parseInt(val, 10);
+    saveYtPref();
+    const chId = getActiveChannelId();
+    if (chId === 'OFFLINE_WEB') {
+      if (ytPlayer) { try { ytPlayer.pauseVideo(); } catch (e) {} ytIsPlaying = false; }
+      startLofiAudio();
+      if (typeof setLofiVolume === 'function') setLofiVolume(ytPref.volume / 100);
+      updateYtLofiUI('Đang phát Lofi Offline (Web Audio)');
+      return;
+    }
+    if (typeof lofi !== 'undefined' && lofi.playing) stopLofiAudio();
+    if (!ytPlayer) {
+      ytPendingPlay = true;
+      loadYouTubeApiIfNeeded();
+      updateYtLofiUI('Đang kết nối kênh YouTube...');
+      return;
+    }
+    ytPlayer.loadVideoById(chId);
+    ytPlayer.setVolume(ytPref.volume);
+    if (ytPref.muted) ytPlayer.mute(); else ytPlayer.unMute();
+    updateYtLofiUI('Đang chuyển kênh YouTube Lofi...');
+  };
+
+  window.ytLofiNextChannel = function () {
+    const nextIdx = (ytPref.idx < 0 ? 0 : (ytPref.idx + 1) % YT_CHANNELS.length);
+    const sel = document.getElementById('ytLofiSelect');
+    if (sel) sel.value = String(nextIdx);
+    ytLofiSelectChannel(nextIdx);
+  };
+
+  window.ytLofiLoadCustom = function () {
+    const inp = document.getElementById('ytCustomUrl');
+    const vid = extractYouTubeId(inp ? inp.value : '');
+    if (!vid) {
+      if (typeof showToast === 'function') showToast('⚠️ Link YouTube chưa đúng định dạng!');
+      return;
+    }
+    ytPref.customId = vid;
+    ytPref.idx = -1;
+    saveYtPref();
+    buildEnhancedLofiWidget();
+    ytLofiSelectChannel(-1);
+    if (typeof showToast === 'function') showToast('🎧 Đang phát nhạc từ link YouTube của bạn!');
+  };
+
+  window.ytLofiSetVolume = function (val) {
+    ytPref.volume = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+    ytPref.muted = ytPref.volume === 0;
+    saveYtPref();
+    if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
+      ytPlayer.setVolume(ytPref.volume);
+      if (ytPref.muted) ytPlayer.mute(); else ytPlayer.unMute();
+    }
+    if (typeof setLofiVolume === 'function') {
+      setLofiVolume(ytPref.volume / 100);
+    }
+    updateYtLofiUI();
+  };
+
+  window.ytLofiToggleMute = function () {
+    ytPref.muted = !ytPref.muted;
+    saveYtPref();
+    if (ytPlayer) {
+      if (ytPref.muted) ytPlayer.mute(); else ytPlayer.unMute();
+    }
+    if (typeof lofi !== 'undefined' && lofi.masterGain) {
+      lofi.muted = ytPref.muted;
+      lofi.masterGain.gain.value = ytPref.muted ? 0 : (ytPref.volume / 100) * 0.45;
+    }
+    updateYtLofiUI();
+  };
+
+  window.ytLofiHideWidget = function () {
+    ytPref.hidden = true;
+    saveYtPref();
+    const w = document.getElementById('lofiWidget');
+    const rb = document.getElementById('ytLofiRestoreBtn');
+    if (w) w.classList.add('yt-hidden');
+    if (rb) rb.classList.add('show');
+    if (typeof showToast === 'function') showToast('🎧 Đã ẩn hộp nhạc (nhạc vẫn phát nền — bấm "🎧 Nhạc" để mở lại)');
+  };
+
+  window.ytLofiShowWidget = function () {
+    ytPref.hidden = false;
+    saveYtPref();
+    const w = document.getElementById('lofiWidget');
+    const rb = document.getElementById('ytLofiRestoreBtn');
+    if (w) {
+      w.classList.remove('yt-hidden');
+      w.classList.remove('collapsed');
+    }
+    if (rb) rb.classList.remove('show');
+    updateYtLofiUI();
+  };
+
+  // Ánh xạ lại các hàm Lofi cũ để tương thích mọi nơi
+  window.toggleLofiPlay = ytLofiTogglePlay;
+  window.toggleLofiMute = ytLofiToggleMute;
+
+  // Khởi tạo ngay khi nạp xong
+  injectTopbarButtons();
+  buildEnhancedLofiWidget();
+})();
+</script>
+<!-- STUDY_LOCK_LOFI_YT_END -->
 </body>
 </html>
