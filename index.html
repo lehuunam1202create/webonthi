@@ -4749,5 +4749,2142 @@ body:not(.light-mode) .fps-chip.fps-high {
   }
 })();
 </script>
+
+<!-- AETHERIA_MOBILE_MASTER_START -->
+<style>
+/* =========================================================================
+ * AETHERIA MOBILE – AMBER LUXURY RESPONSIVE MASTER
+ * Giao diện điện thoại chuyên biệt (<= 860px) · Không thu nhỏ Desktop
+ * Chống rung / Chống nhảy trang (Zero CLS) · Tự động thống kê & chấm điểm
+ * ========================================================================= */
+
+:root {
+  --am-bg: #FFF7EE;
+  --am-bg-soft: #FDECE0;
+  --am-surface: rgba(255, 251, 246, 0.92);
+  --am-surface-solid: #FFFDF9;
+  --am-border: rgba(234, 88, 12, 0.16);
+  --am-border-strong: rgba(234, 88, 12, 0.34);
+  --am-amber: #F59E0B;
+  --am-orange: #EA580C;
+  --am-copper: #9A3412;
+  --am-deep: #3B1306;
+  --am-gold: #FDE68A;
+  --am-text: #27150C;
+  --am-text-2: #5C3D2E;
+  --am-muted: #8C6A58;
+  --am-green: #059669;
+  --am-green-bg: #ECFDF5;
+  --am-red: #DC2626;
+  --am-red-bg: #FEF2F2;
+  --am-shadow: 0 8px 24px rgba(154, 52, 18, 0.09), 0 2px 6px rgba(59, 19, 6, 0.04);
+  --am-shadow-orange: 0 8px 20px rgba(234, 88, 12, 0.32);
+}
+
+/* Mặc định ẩn Mobile Shell trên Desktop (>= 861px) */
+#amShell { display: none; }
+
+/* Kích hoạt AETHERIA MOBILE độc lập khi body.mobile-ui */
+body.mobile-ui {
+  overflow: hidden !important;
+  background: var(--am-bg) !important;
+  color: var(--am-text) !important;
+}
+body.mobile-ui .app-shell,
+body.mobile-ui .lofi-widget,
+body.mobile-ui .m-bottom-nav,
+body.mobile-ui .owner-watermark,
+body.mobile-ui .wm-corner,
+body.mobile-ui .aurora-ambient {
+  display: none !important;
+}
+body.mobile-ui #amShell {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  overflow: hidden;
+  z-index: 50;
+  background:
+    radial-gradient(ellipse 110% 42% at 50% -6%, rgba(234, 88, 12, 0.32), transparent 62%),
+    radial-gradient(ellipse 80% 35% at 88% 12%, rgba(245, 158, 11, 0.22), transparent 58%),
+    linear-gradient(180deg, #FFF5EA 0%, #FFF9F2 48%, #FDEEE2 100%);
+  font-family: var(--font-sans);
+  color: var(--am-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Vùng cuộn chính ổn định — chống nhảy trang */
+.am-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  padding: 0 14px 18px;
+}
+
+/* ================= HEADER AMBER COSMIC ================= */
+.am-header-home {
+  flex-shrink: 0;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 14px;
+  background:
+    radial-gradient(circle at 74% 38%, rgba(251, 146, 60, 0.45), transparent 48%),
+    radial-gradient(circle at 18% 20%, rgba(245, 158, 11, 0.30), transparent 50%),
+    linear-gradient(135deg, #2D0E04 0%, #6A240B 52%, #B44110 100%);
+  color: #FFFDF9;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 8px 22px rgba(106, 36, 11, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.am-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.am-logo-svg {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 10px rgba(245, 158, 11, 0.55));
+}
+.am-brand-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  line-height: 1.1;
+  color: #FFFFFF;
+}
+.am-brand-sub {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #FDE68A;
+  margin-top: 2px;
+}
+.am-hdr-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.am-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.12s ease, background 0.14s ease;
+}
+.am-circle-btn:active { transform: scale(0.93); }
+.am-notif-dot {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #EF4444;
+  border: 1.5px solid #4A1808;
+}
+
+/* ================= CARDS AMBER LUXURY ================= */
+.am-card {
+  background: var(--am-surface);
+  border: 1px solid var(--am-border);
+  border-radius: 20px;
+  padding: 14px 15px;
+  box-shadow: var(--am-shadow);
+  margin-top: 12px;
+  contain: layout style;
+}
+
+/* Thẻ chào mừng */
+.am-welcome {
+  background:
+    radial-gradient(circle at 92% 88%, rgba(251, 146, 60, 0.24), transparent 46%),
+    linear-gradient(135deg, rgba(255, 252, 247, 0.96), rgba(255, 240, 224, 0.92));
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.am-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #F59E0B, #EA580C);
+  padding: 2.5px;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28);
+  display: grid;
+  place-items: center;
+}
+.am-avatar-in {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #2E1065, #5B21B6);
+  color: #FFFDF9;
+  font-weight: 800;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+.am-welcome-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--am-text);
+  line-height: 1.25;
+}
+.am-welcome-sub {
+  font-size: 12.5px;
+  color: var(--am-text-2);
+  margin-top: 2px;
+}
+.am-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #F59E0B, #EA580C);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.26);
+}
+
+/* Thẻ tiến độ học tập */
+.am-prog-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.am-prog-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FEF3C7, #FFEDD5);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.am-prog-track {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(180, 83, 9, 0.14);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.am-prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #F59E0B, #EA580C);
+  transition: width 0.25s ease;
+}
+
+/* Lưới thống kê 3 cột & 2 cột */
+.am-stats-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.am-stats-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 9px;
+}
+.am-stat-box {
+  background: var(--am-surface);
+  border: 1px solid var(--am-border);
+  border-radius: 18px;
+  padding: 12px 8px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(154, 52, 18, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.am-stat-box.is-row {
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 12px;
+  text-align: left;
+}
+.am-stat-ico { font-size: 20px; line-height: 1; }
+.am-stat-val {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--am-text);
+  line-height: 1.15;
+}
+.am-stat-val .is-hi { color: #DC2626; }
+.am-stat-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--am-muted);
+  line-height: 1.2;
+}
+
+/* Biểu đồ tiến độ tổng khóa học */
+.am-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.am-chart-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--am-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.am-filter-sel {
+  border: 1px solid var(--am-border-strong);
+  background: #FFF7EE;
+  color: var(--am-text);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  outline: none;
+}
+.am-chart-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.am-donut-wrap {
+  width: 96px;
+  height: 96px;
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.am-donut-pct {
+  position: absolute;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--am-text);
+}
+.am-chart-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12.5px;
+}
+.am-chart-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--am-text-2);
+  font-weight: 600;
+}
+.am-chart-row b { color: var(--am-text); font-weight: 800; }
+
+/* Nút tiếp tục làm bài nổi bật */
+.am-cta-btn {
+  width: 100%;
+  margin-top: 13px;
+  border: none;
+  border-radius: 20px;
+  padding: 13px 16px;
+  background: linear-gradient(135deg, #F59E0B 0%, #EA580C 60%, #C2410C 100%);
+  color: #FFFFFF;
+  box-shadow: var(--am-shadow-orange);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease;
+}
+.am-cta-btn:active { transform: scale(0.985); }
+.am-cta-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.am-cta-play {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.am-cta-title { font-size: 15px; font-weight: 800; line-height: 1.2; }
+.am-cta-sub {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Trình phát nhạc nhỏ gọn */
+.am-music-bar {
+  margin-top: 12px;
+  background: linear-gradient(135deg, rgba(255, 252, 248, 0.95), rgba(248, 240, 255, 0.9));
+  border: 1px solid rgba(234, 88, 12, 0.18);
+  border-radius: 18px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(154, 52, 18, 0.06);
+}
+.am-music-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #A855F7, #38BDF8);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.am-music-play {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #F59E0B, #EA580C);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+  cursor: pointer;
+}
+.am-music-mini {
+  border: none;
+  background: transparent;
+  color: var(--am-text-2);
+  font-size: 15px;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+/* ================= KHU VỰC LÀM BÀI (MOBILE STUDY) ================= */
+.am-header-study {
+  flex-shrink: 0;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 12px;
+  background:
+    radial-gradient(circle at 75% 25%, rgba(251, 146, 60, 0.38), transparent 50%),
+    linear-gradient(135deg, #3B1306 0%, #862B0B 56%, #C2410C 100%);
+  color: #FFFDF9;
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 6px 18px rgba(106, 36, 11, 0.22);
+}
+.am-study-toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.am-study-pill {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 99px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+.am-study-pill-t {
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.am-study-pill-s {
+  font-size: 10.5px;
+  color: #FDE68A;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.am-circle-light {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 247, 238, 0.9);
+  color: #9A3412;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 800;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.am-circle-light.is-flagged {
+  background: linear-gradient(135deg, #F59E0B, #EA580C);
+  color: #fff;
+  border-color: #FDE68A;
+}
+
+/* Thanh tiến độ ngay dưới Header làm bài (Cố định) */
+.am-study-progbar {
+  flex-shrink: 0;
+  padding: 9px 14px 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.am-study-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(234, 88, 12, 0.15);
+  overflow: hidden;
+}
+.am-study-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #EA580C, #F59E0B);
+  transition: width 0.2s ease;
+}
+.am-study-cnt {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--am-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Khung câu hỏi chính — chống nhảy layout */
+.am-q-card {
+  background: var(--am-surface-solid);
+  border: 1px solid rgba(234, 88, 12, 0.18);
+  border-radius: 22px;
+  padding: 15px 15px 16px;
+  box-shadow: var(--am-shadow);
+  margin-top: 4px;
+  contain: layout style;
+}
+.am-q-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.am-q-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #F59E0B, #EA580C);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.am-q-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #FFF2E6;
+  border: 1px solid rgba(234, 88, 12, 0.22);
+  color: #9A3412;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.am-q-stem {
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--am-text);
+  white-space: pre-line;
+  word-break: break-word;
+}
+.am-q-passage {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: #FFF7EE;
+  border-left: 3.5px solid #EA580C;
+  font-size: 13.8px;
+  line-height: 1.62;
+  color: var(--am-text-2);
+  white-space: pre-line;
+}
+.am-q-img-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #FDECE0;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.am-q-img-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.am-q-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--am-border);
+}
+.am-q-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.8px;
+  background: #FFFDF9;
+}
+.am-q-table-wrap th,
+.am-q-table-wrap td {
+  border: 1px solid rgba(234, 88, 12, 0.14);
+  padding: 7px 9px;
+  text-align: left;
+  color: var(--am-text);
+}
+.am-q-table-wrap th {
+  background: #FFEDD5;
+  font-weight: 800;
+}
+
+/* Phương án trả lời — Vùng nhấn lớn, cam ánh kim khi chọn */
+.am-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+}
+.am-opt-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(234, 88, 12, 0.16);
+  background: var(--am-surface-solid);
+  color: var(--am-text);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.42;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(154, 52, 18, 0.05);
+  transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.am-opt-btn:active { transform: scale(0.99); }
+.am-opt-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #FDECE0;
+  color: #9A3412;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.am-opt-text { flex: 1; min-width: 0; word-break: break-word; }
+.am-opt-btn.is-selected {
+  background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.30);
+}
+.am-opt-btn.is-selected .am-opt-badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+}
+.am-opt-btn.is-correct {
+  background: linear-gradient(135deg, #10B981, #059669);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.26);
+}
+.am-opt-btn.is-correct .am-opt-badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}
+.am-opt-btn.is-wrong {
+  background: linear-gradient(135deg, #F43F5E, #DC2626);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 5px 14px rgba(220, 38, 38, 0.26);
+}
+.am-opt-btn.is-wrong .am-opt-badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}
+
+/* Đúng – Sai trên Mobile */
+.am-ds-item {
+  background: var(--am-surface-solid);
+  border: 1.5px solid rgba(234, 88, 12, 0.16);
+  border-radius: 16px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.am-ds-item.is-ok { border-color: #10B981; background: #ECFDF5; }
+.am-ds-item.is-bad { border-color: #F43F5E; background: #FEF2F2; }
+.am-ds-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.am-ds-btn {
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1.5px solid var(--am-border);
+  background: #FFF7EE;
+  color: var(--am-text);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.am-ds-btn.is-picked {
+  background: linear-gradient(135deg, #F59E0B, #EA580C);
+  color: #fff;
+  border-color: transparent;
+}
+.am-ds-btn.is-ok { background: #059669; color: #fff; border-color: #059669; }
+.am-ds-btn.is-bad { background: #DC2626; color: #fff; border-color: #DC2626; }
+
+/* Thẻ Trợ lý AI giống ảnh 4 */
+.am-ai-card {
+  margin-top: 12px;
+  background: linear-gradient(135deg, rgba(255, 248, 240, 0.96), rgba(254, 236, 224, 0.92));
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  border-radius: 18px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+.am-ai-bot {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #6366F1, #38BDF8);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+}
+
+/* Hàng nút điều khiển: Trước · Xem đáp án · Tiếp theo */
+.am-study-controls {
+  flex-shrink: 0;
+  padding: 8px 14px 4px;
+  background: rgba(255, 247, 238, 0.95);
+  border-top: 1px solid rgba(234, 88, 12, 0.12);
+}
+.am-ctrl-row {
+  display: grid;
+  grid-template-columns: 0.9fr 1.25fr 1fr;
+  gap: 8px;
+}
+.am-ctrl-btn {
+  border-radius: 99px;
+  padding: 10px 8px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid rgba(234, 88, 12, 0.2);
+  background: #FFFDF9;
+  color: var(--am-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.am-ctrl-btn.is-primary {
+  background: linear-gradient(135deg, #F59E0B, #EA580C);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 5px 14px rgba(234, 88, 12, 0.28);
+}
+.am-ctrl-btn:disabled { opacity: 0.45; }
+
+/* 4 nút công cụ dưới cùng màn hình làm bài */
+.am-tool-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+.am-tool-tile {
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(234, 88, 12, 0.15);
+  border-radius: 15px;
+  padding: 7px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--am-text-2);
+  cursor: pointer;
+}
+.am-tool-tile.is-on {
+  border-color: #EA580C;
+  background: #FFEDD5;
+  color: #9A3412;
+}
+.am-tool-ico { font-size: 17px; line-height: 1.1; }
+
+/* ================= THANH ĐIỀU HƯỚNG DƯỚI CÙNG (AMBER LUXURY) ================= */
+.am-bottom-nav {
+  flex-shrink: 0;
+  background: rgba(255, 251, 246, 0.96);
+  border-top: 1px solid rgba(234, 88, 12, 0.16);
+  box-shadow: 0 -6px 20px rgba(154, 52, 18, 0.08);
+  padding: 6px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.am-bnav-btn {
+  border: none;
+  background: transparent;
+  border-radius: 14px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--am-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.am-bnav-btn .am-bi { font-size: 18px; line-height: 1.1; }
+.am-bnav-btn.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(234, 88, 12, 0.16));
+  color: #C2410C;
+  box-shadow: inset 0 0 0 1px rgba(234, 88, 12, 0.24);
+}
+
+/* ================= BOTTOM SHEET AMBER LUXURY ================= */
+.am-sheet-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(39, 21, 12, 0.56);
+  align-items: flex-end;
+  justify-content: center;
+}
+.am-sheet-bg.show { display: flex; }
+.am-sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: 82dvh;
+  overflow-y: auto;
+  background: #FFFBF6;
+  color: var(--am-text);
+  border-radius: 24px 24px 0 0;
+  border-top: 1.5px solid rgba(234, 88, 12, 0.25);
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -12px 32px rgba(59, 19, 6, 0.28);
+}
+.am-sheet-bar {
+  width: 42px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(154, 52, 18, 0.24);
+  margin: 0 auto 12px;
+}
+
+/* ================= AUTO-SUMMARY RESULT MODAL (CẢ MOBILE & DESKTOP) ================= */
+.am-res-score-hero {
+  background: linear-gradient(135deg, #2D0E04 0%, #9A3412 58%, #EA580C 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.am-res-score-big {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #FDE68A;
+}
+.am-res-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.am-res-kpi {
+  border-radius: 13px;
+  padding: 10px 6px;
+  text-align: center;
+  font-weight: 800;
+}
+.am-res-dots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+  margin: 8px 0 12px;
+}
+.am-res-dot {
+  height: 34px;
+  border-radius: 9px;
+  border: 1.5px solid transparent;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.am-res-dot.ok { background: #ECFDF5; color: #059669; border-color: #6EE7B7; }
+.am-res-dot.bad { background: #FEF2F2; color: #DC2626; border-color: #FCA5A5; }
+.am-res-wrong-list {
+  max-height: 170px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.am-res-wrong-row {
+  background: #FFF7EE;
+  border: 1px solid rgba(220, 38, 38, 0.24);
+  border-radius: 11px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Responsive tinh chỉnh cho màn hình cực nhỏ 320px */
+@media (max-width: 350px) {
+  .am-stats-3 { grid-template-columns: repeat(2, 1fr); }
+  .am-ctrl-btn { font-size: 11.8px; padding: 9px 5px; }
+  .am-brand-name { font-size: 15px; }
+  .am-q-stem { font-size: 15.5px; }
+}
+</style>
+
+<!-- AETHERIA MOBILE AMBER LUXURY SHELL -->
+<div id="amShell" aria-label="AETHERIA Mobile"></div>
+
+<!-- BOTTOM SHEET CHUYÊN DỤNG CHO MOBILE -->
+<div class="am-sheet-bg" id="amSheetBg" onclick="if(event.target===this) amCloseSheet()">
+  <div class="am-sheet" id="amSheetBox"></div>
+</div>
+
+<script>
+/* =========================================================================
+ * AETHERIA MOBILE – AMBER LUXURY ENGINE + TỰ ĐỘNG THỐNG KÊ & CHẤM ĐIỂM
+ * ========================================================================= */
+(function () {
+  if (window.__AETHERIA_MOBILE_MASTER__) return;
+  window.__AETHERIA_MOBILE_MASTER__ = true;
+
+  let amTab = 'home'; // 'home' | 'study' | 'stats' | 'docs'
+  let amChartFilter = 'all';
+  let amStudySecStart = Date.now();
+  let amTimerInterval = null;
+  const amAutoShownSections = {};
+
+  function isMobileActive() {
+    return document.body.classList.contains('mobile-ui');
+  }
+
+  function amLogoSvg() {
+    return `
+      <svg class="am-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="amG1" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FEF08A"/>
+            <stop offset="0.5" stop-color="#F59E0B"/>
+            <stop offset="1" stop-color="#EA580C"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="32" cy="34" rx="27" ry="11" transform="rotate(-20 32 34)" stroke="url(#amG1)" stroke-width="2.6" stroke-opacity="0.9"/>
+        <path d="M32 10L15 52H23.5L27.2 42.5H36.8L40.5 52H49L32 10ZM29.7 35.5L32 29.2L34.3 35.5H29.7Z" fill="url(#amG1)"/>
+        <circle cx="52" cy="18" r="2.6" fill="#FEF08A"/>
+      </svg>
+    `;
+  }
+
+  function formatStudyTimeShort(sec) {
+    const mins = Math.max(0, Math.floor((sec || 0) / 60));
+    if (mins >= 60) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m ? `${h}h${m}p` : `${h}h`;
+    }
+    return `${mins}p`;
+  }
+
+  function getLessonTitleShort(lid) {
+    if (lid === 12) return 'Tin học 12';
+    return 'Lịch sử · Bài ' + lid;
+  }
+
+  function getFilteredStats(filterKey) {
+    if (filterKey === 'su') {
+      const mcqs = RAW_DATA.mcq.filter((q) => q.lesson === 6 || q.lesson === 7 || q.lesson === 8);
+      const dss = RAW_DATA.ds.filter((q) => q.lesson === 6 || q.lesson === 7 || q.lesson === 8);
+      return calcStatsSubset(mcqs, dss);
+    }
+    if (filterKey === 'tin') {
+      const mcqs = RAW_DATA.mcq.filter((q) => q.lesson === 12);
+      const dss = RAW_DATA.ds.filter((q) => q.lesson === 12);
+      return calcStatsSubset(mcqs, dss);
+    }
+    return computeStats(null);
+  }
+
+  function calcStatsSubset(mcqs, dss) {
+    let done = 0, right = 0, wrong = 0;
+    mcqs.forEach((q) => {
+      const st = getMcqStatus(q);
+      if (st !== 'unanswered') done++;
+      if (st === 'correct') right++;
+      if (st === 'wrong') wrong++;
+    });
+    dss.forEach((q) => {
+      const st = getDsStatus(q);
+      if (st !== 'unanswered') done++;
+      if (st === 'correct') right++;
+      if (st === 'wrong') wrong++;
+    });
+    const totalQ = mcqs.length + dss.length;
+    const completion = totalQ ? Math.round((done / totalQ) * 100) : 0;
+    const acc = (right + wrong) ? Math.round((right / (right + wrong)) * 100) : 0;
+    return { totalQ, doneQ: done, completion, acc };
+  }
+
+  // ==================== 1. RENDER BOTTOM NAV (5 TAB CHUẨN) ====================
+  function buildBottomNav(activeKey) {
+    const items = [
+      { id: 'home', ico: '🏠', lbl: 'Trang chủ', fn: "amSwitchTab('home')" },
+      { id: 'study', ico: '📖', lbl: 'Luyện tập', fn: "amSwitchTab('study')" },
+      { id: 'stats', ico: '📊', lbl: 'Thống kê', fn: "amSwitchTab('stats')" },
+      { id: 'docs', ico: '📁', lbl: 'Tài liệu', fn: "amSwitchTab('docs')" },
+      { id: 'settings', ico: '⚙️', lbl: 'Cài đặt', fn: "amOpenSettingsSheet()" }
+    ];
+    return `
+      <nav class="am-bottom-nav" aria-label="Điều hướng AETHERIA Mobile">
+        ${items.map((it) => `
+          <button class="am-bnav-btn ${activeKey === it.id ? 'active' : ''}" onclick="${it.fn}">
+            <span class="am-bi">${it.ico}</span>
+            <span>${it.lbl}</span>
+          </button>
+        `).join('')}
+      </nav>
+    `;
+  }
+
+  // ==================== 2. MÀN HÌNH TRANG CHỦ (AMBER LUXURY) ====================
+  function buildHomeView() {
+    const stAll = computeStats(null);
+    const stChart = getFilteredStats(amChartFilter);
+    const studyMin = Math.max(0, Math.floor((state.studySeconds || 0) / 60));
+    const wrongCount = stAll.wrongList ? stAll.wrongList.length : 0;
+    const checkedCount = (stAll.mcqCorrect || 0) + (stAll.mcqWrong || 0) + (stAll.dsCheckedQ || 0);
+    const flagCount = stAll.flagList ? stAll.flagList.length : 0;
+
+    const r = 38, circ = 2 * Math.PI * r;
+    const dash = circ * (1 - (stChart.completion || 0) / 100);
+
+    const curList = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    const curItem = curList[state.qIndex];
+    const resumeSub = curItem
+      ? `${getLessonTitleShort(state.lesson)} · Câu ${curItem.orig_num} (${state.part === 'I' ? state.level : 'Đúng – Sai'})`
+      : 'Bài 6 • Bài 7 • Bài 8 • Tin học 12';
+
+    const lofiPlaying = document.getElementById('lofiDot')?.classList.contains('playing');
+
+    return `
+      <header class="am-header-home">
+        <div class="am-brand" onclick="amSwitchTab('home')">
+          ${amLogoSvg()}
+          <div>
+            <div class="am-brand-name">AETHERIA</div>
+            <div class="am-brand-sub">HỮU NAM</div>
+          </div>
+        </div>
+        <div class="am-hdr-actions">
+          <button class="am-circle-btn" onclick="amOpenNotifSheet()" title="Thông báo & Đồng bộ">
+            🔔<span class="am-notif-dot"></span>
+          </button>
+          <button class="am-circle-btn" onclick="amOpenSettingsSheet()" title="Cài đặt">⚙️</button>
+        </div>
+      </header>
+
+      <div class="am-scroll" id="amScrollBody">
+        <!-- Thẻ chào mừng -->
+        <div class="am-card am-welcome">
+          <div class="am-avatar"><div class="am-avatar-in">HN</div></div>
+          <div style="flex:1;min-width:0">
+            <div class="am-welcome-title">Chào bạn, Hữu Nam! 👋</div>
+            <div class="am-welcome-sub">Cùng chinh phục kỳ thi THPT nhé!</div>
+            <span class="am-badge-pill">👑 2K9 · AETHERIA PRO</span>
+          </div>
+        </div>
+
+        <!-- Thẻ tiến độ học tập -->
+        <div class="am-card am-prog-card">
+          <div class="am-prog-ico">🎯</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px">
+              <div>
+                <div style="font-size:12px;color:var(--am-muted);font-weight:700">Tiến độ học tập</div>
+                <div style="font-size:21px;font-weight:800;color:var(--am-text);line-height:1.1">${stAll.completion}%</div>
+              </div>
+              <div style="font-size:12px;font-weight:700;color:var(--am-copper)">Cố gắng hơn nhé! 🚀</div>
+            </div>
+            <div class="am-prog-track"><div class="am-prog-fill" style="width:${stAll.completion}%"></div></div>
+          </div>
+        </div>
+
+        <!-- Lưới thống kê 3 cột -->
+        <div class="am-stats-3">
+          <div class="am-stat-box" onclick="amSwitchTab('study')">
+            <div class="am-stat-ico">✅</div>
+            <div class="am-stat-val"><span class="is-hi">${stAll.doneQ}</span>/${stAll.totalQ}</div>
+            <div class="am-stat-lbl">Câu đã hoàn thành</div>
+          </div>
+          <div class="am-stat-box" onclick="amSwitchTab('stats')">
+            <div class="am-stat-ico">🎯</div>
+            <div class="am-stat-val">${stAll.acc}%</div>
+            <div class="am-stat-lbl">Tỷ lệ chính xác</div>
+          </div>
+          <div class="am-stat-box" onclick="amSwitchTab('stats')">
+            <div class="am-stat-ico">🕒</div>
+            <div class="am-stat-val">${formatStudyTimeShort(state.studySeconds || 0)}</div>
+            <div class="am-stat-lbl">Ôn luyện</div>
+          </div>
+        </div>
+
+        <!-- Lưới thống kê 2 cột -->
+        <div class="am-stats-2">
+          <div class="am-stat-box is-row" onclick="amSwitchTab('stats')">
+            <div class="am-stat-ico">❌</div>
+            <div>
+              <div class="am-stat-val">${wrongCount} / ${checkedCount}</div>
+              <div class="am-stat-lbl">Câu sai</div>
+            </div>
+          </div>
+          <div class="am-stat-box is-row" onclick="amOpenFlaggedSheet()">
+            <div class="am-stat-ico">⭐</div>
+            <div>
+              <div class="am-stat-val">${flagCount}</div>
+              <div class="am-stat-lbl">Đánh dấu</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Biểu đồ tiến độ tổng khóa học -->
+        <div class="am-card">
+          <div class="am-chart-head">
+            <div class="am-chart-title">📊 Tiến độ tổng khóa học</div>
+            <select class="am-filter-sel" onchange="amSetChartFilter(this.value)">
+              <option value="all" ${amChartFilter==='all'?'selected':''}>Tất cả (${stAll.totalQ})</option>
+              <option value="su" ${amChartFilter==='su'?'selected':''}>Môn Sử</option>
+              <option value="tin" ${amChartFilter==='tin'?'selected':''}>Tin học 12</option>
+            </select>
+          </div>
+          <div class="am-chart-body">
+            <div class="am-donut-wrap">
+              <svg width="96" height="96" viewBox="0 0 96 96">
+                <defs>
+                  <linearGradient id="amDonutG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#F59E0B"/>
+                    <stop offset="100%" stop-color="#EA580C"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="48" cy="48" r="${r}" fill="none" stroke="rgba(234,88,12,0.14)" stroke-width="10"/>
+                <circle cx="48" cy="48" r="${r}" fill="none" stroke="url(#amDonutG)" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dash}"
+                  transform="rotate(-90 48 48)"/>
+              </svg>
+              <div class="am-donut-pct">${stChart.completion}%</div>
+            </div>
+            <div class="am-chart-list">
+              <div class="am-chart-row"><span>✅ Đã hoàn thành</span><b>${stChart.doneQ} câu</b></div>
+              <div class="am-chart-row"><span>📚 Tổng số câu</span><b>${stChart.totalQ} câu</b></div>
+              <div class="am-chart-row"><span>⏱️ Thời gian học</span><b>${studyMin} phút</b></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nút tiếp tục làm bài nổi bật -->
+        <button class="am-cta-btn" onclick="amSwitchTab('study')">
+          <div class="am-cta-left">
+            <div class="am-cta-play">▶</div>
+            <div style="min-width:0">
+              <div class="am-cta-title">Tiếp tục làm bài</div>
+              <div class="am-cta-sub">${esc(resumeSub)}</div>
+            </div>
+          </div>
+          <span style="font-size:18px;font-weight:800">›</span>
+        </button>
+
+        <!-- Trình phát nhạc Lofi nhỏ gọn -->
+        <div class="am-music-bar">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <div class="am-music-ico">🎵</div>
+            <div style="min-width:0">
+              <div style="font-size:13px;font-weight:800;color:var(--am-text)">Lofi Chill • Aetheria</div>
+              <div style="font-size:11px;color:var(--am-muted)">Học tập hiệu quả hơn</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <button class="am-music-mini" onclick="toggleLofiMute()" title="Tắt/Bật tiếng">🔊</button>
+            <button class="am-music-play" id="amLofiBtn" onclick="amToggleLofi()">${lofiPlaying ? '❚❚' : '▶'}</button>
+          </div>
+        </div>
+      </div>
+
+      ${buildBottomNav('home')}
+    `;
+  }
+
+  // ==================== 3. MÀN HÌNH LÀM BÀI (ZERO-JITTER IN-PLACE UPDATE) ====================
+  function buildStudyShellHtml() {
+    return `
+      <header class="am-header-study">
+        <div class="am-study-toprow">
+          <button class="am-circle-light" onclick="amSwitchTab('home')" title="Quay lại Trang chủ">‹</button>
+          <button class="am-study-pill" onclick="amOpenSubjectPickerSheet()" title="Chọn môn / bài / mức độ">
+            <span style="font-size:15px">⭐</span>
+            <div style="min-width:0">
+              <div class="am-study-pill-t" id="amStudyTitle">AETHERIA • HỮU NAM</div>
+              <div class="am-study-pill-s" id="amStudySub">Đang tải...</div>
+            </div>
+            <span style="font-size:14px;opacity:0.85">▾</span>
+          </button>
+          <button class="am-circle-light" id="amFlagBtn" onclick="amToggleFlagCurrent()" title="Đánh dấu câu">🔖</button>
+        </div>
+      </header>
+
+      <div class="am-study-progbar">
+        <div class="am-study-track"><div class="am-study-fill" id="amStudyProgFill" style="width:0%"></div></div>
+        <div class="am-study-cnt" id="amStudyProgTxt">0 / 0</div>
+      </div>
+
+      <div class="am-scroll" id="amScrollBody">
+        <div class="am-q-card">
+          <div class="am-q-meta">
+            <span class="am-q-tag" id="amQTag">✨ Câu hỏi</span>
+            <span class="am-q-timer" id="amQTimer">🕒 00:00</span>
+          </div>
+          <div id="amQCardBody"></div>
+        </div>
+
+        <div class="am-opts" id="amOptionsWrap"></div>
+
+        <div class="am-ai-card" id="amAiBanner" onclick="amOpenExplainSheet()">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:800;color:#C2410C">✨ Trợ lý AI</div>
+            <div id="amAiBannerTxt" style="font-size:12.5px;color:var(--am-text-2);margin-top:2px">Hãy chọn đáp án đúng nhất nhé!</div>
+          </div>
+          <div class="am-ai-bot">🤖</div>
+        </div>
+      </div>
+
+      <div class="am-study-controls">
+        <div class="am-ctrl-row" id="amCtrlRow">
+          <button class="am-ctrl-btn" id="amBtnPrev" onclick="amPrevQ()">◀ Trước</button>
+          <button class="am-ctrl-btn is-primary" id="amBtnCheck" onclick="amCheckOrExplain()">👁 Xem đáp án</button>
+          <button class="am-ctrl-btn is-primary" id="amBtnNext" onclick="amNextQ()">Tiếp theo ▶</button>
+        </div>
+        <div class="am-tool-row">
+          <button class="am-tool-tile" id="amToolExp" onclick="amOpenExplainSheet()">
+            <span class="am-tool-ico">💡</span><span>Giải thích</span>
+          </button>
+          <button class="am-tool-tile" id="amToolFlag" onclick="amToggleFlagCurrent()">
+            <span class="am-tool-ico">🔖</span><span>Đánh dấu</span>
+          </button>
+          <button class="am-tool-tile" id="amToolNote" onclick="amOpenNoteSheet()">
+            <span class="am-tool-ico">💬</span><span>Thảo luận</span>
+          </button>
+          <button class="am-tool-tile" id="amToolMode" onclick="amOpenModeSheet()">
+            <span class="am-tool-ico">⊞</span><span>Chế độ</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function patchStudyInPlace(resetScrollTop = false) {
+    const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    if (!list.length) return;
+    if (state.qIndex >= list.length) state.qIndex = 0;
+    if (state.qIndex < 0) state.qIndex = 0;
+    const q = list[state.qIndex];
+
+    const titleEl = document.getElementById('amStudyTitle');
+    const subEl = document.getElementById('amStudySub');
+    if (titleEl) titleEl.textContent = getLessonTitleShort(state.lesson);
+    if (subEl) subEl.textContent = `${state.part === 'I' ? state.level : 'Đúng – Sai'} (${list.length} câu)`;
+
+    const pct = Math.round(((state.qIndex + 1) / list.length) * 100);
+    const fillEl = document.getElementById('amStudyProgFill');
+    const cntEl = document.getElementById('amStudyProgTxt');
+    if (fillEl) fillEl.style.width = pct + '%';
+    if (cntEl) cntEl.textContent = `${state.qIndex + 1} / ${list.length}`;
+
+    const isFlag = !!state.flags[q.id];
+    const flagBtn = document.getElementById('amFlagBtn');
+    const toolFlag = document.getElementById('amToolFlag');
+    if (flagBtn) flagBtn.classList.toggle('is-flagged', isFlag);
+    if (toolFlag) toolFlag.classList.toggle('is-on', isFlag);
+
+    const tagEl = document.getElementById('amQTag');
+    if (tagEl) tagEl.textContent = `✨ Câu ${q.orig_num} · ${state.part === 'I' ? state.level : 'Đúng – Sai'}`;
+
+    // Nội dung câu hỏi (ảnh có aspect-ratio cố định chống nhảy)
+    let bodyHtml = '';
+    if (state.part === 'I') {
+      bodyHtml += `<div class="am-q-stem">${esc(q.stem)}</div>`;
+    } else {
+      bodyHtml += `<div class="am-q-stem">Câu ${q.orig_num}: Đọc tư liệu và chọn Đúng / Sai cho từng ý:</div>`;
+      if (q.passage) bodyHtml += `<div class="am-q-passage">${esc(q.passage)}</div>`;
+    }
+    if (q.image) {
+      bodyHtml += `<div class="am-q-img-frame"><img src="${esc(q.image)}" alt="Hình minh họa câu hỏi" loading="lazy" decoding="async" /></div>`;
+    }
+    if (Array.isArray(q.tables) && q.tables.length) {
+      q.tables.forEach((tbl) => {
+        bodyHtml += `<div class="am-q-table-wrap"><table>${tbl.map((row, ri) => `<tr>${row.map((cell) => ri === 0 ? `<th>${esc(cell)}</th>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+      });
+    }
+    const qBodyEl = document.getElementById('amQCardBody');
+    if (qBodyEl) qBodyEl.innerHTML = bodyHtml;
+
+    // Phương án trả lời
+    const optsEl = document.getElementById('amOptionsWrap');
+    const aiTxtEl = document.getElementById('amAiBannerTxt');
+    const btnCheck = document.getElementById('amBtnCheck');
+
+    if (state.part === 'I') {
+      const chosen = state.mcqAnswers[q.id];
+      const checked = !!state.mcqChecked[q.id];
+      if (optsEl) {
+        optsEl.innerHTML = ['A', 'B', 'C', 'D'].map((ltr) => {
+          const text = q.options[ltr];
+          if (typeof text === 'undefined') return '';
+          let cls = 'am-opt-btn';
+          if (checked) {
+            if (ltr === q.answer) cls += ' is-correct';
+            else if (ltr === chosen) cls += ' is-wrong';
+          } else if (ltr === chosen) {
+            cls += ' is-selected';
+          }
+          return `
+            <button class="${cls}" onclick="amPickMcq('${q.id}','${ltr}')">
+              <span class="am-opt-badge">${ltr}</span>
+              <span class="am-opt-text">${esc(text)}</span>
+              <span style="opacity:0.65;font-weight:800">›</span>
+            </button>
+          `;
+        }).join('');
+      }
+      if (aiTxtEl) {
+        if (checked) {
+          const ok = chosen === q.answer;
+          aiTxtEl.innerHTML = ok
+            ? `<b style="color:#059669">✓ Chính xác!</b> ${esc((q.exp && q.exp.key) || 'Nhấn để xem phân tích chi tiết.')}`
+            : `<b style="color:#DC2626">✗ Đáp án đúng là ${q.answer}.</b> ${esc((q.exp && q.exp.key) || 'Nhấn để xem giải thích chi tiết.')}`;
+        } else {
+          aiTxtEl.textContent = 'Hãy chọn đáp án đúng nhất nhé!';
+        }
+      }
+      if (btnCheck) {
+        btnCheck.textContent = checked ? '💡 Giải thích AI' : '👁 Xem đáp án';
+      }
+    } else {
+      const ansObj = state.dsAnswers[q.id] || {};
+      const checked = !!state.dsChecked[q.id];
+      if (optsEl) {
+        optsEl.innerHTML = q.statements.map((st) => {
+          const picked = ansObj[st.key];
+          let rowCls = 'am-ds-item';
+          let tCls = 'am-ds-btn', fCls = 'am-ds-btn';
+          if (checked) {
+            const ok = picked === st.answer;
+            rowCls += ok ? ' is-ok' : ' is-bad';
+            if (st.answer === true) tCls += ' is-ok';
+            else fCls += ' is-ok';
+            if (picked === true && !ok) tCls += ' is-bad';
+            if (picked === false && !ok) fCls += ' is-bad';
+          } else {
+            if (picked === true) tCls += ' is-picked';
+            if (picked === false) fCls += ' is-picked';
+          }
+          return `
+            <div class="${rowCls}">
+              <div style="font-size:14px;font-weight:600;line-height:1.45;color:var(--am-text)">
+                <b style="color:#EA580C">${st.key})</b> ${esc(st.text)}
+              </div>
+              <div class="am-ds-btns">
+                <button class="${tCls}" onclick="amPickDs('${q.id}','${st.key}',true)">✓ Đúng</button>
+                <button class="${fCls}" onclick="amPickDs('${q.id}','${st.key}',false)">✕ Sai</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (aiTxtEl) {
+        aiTxtEl.textContent = checked
+          ? 'Đã chấm Đúng – Sai! Chạm vào đây để xem phân tích từng ý.'
+          : 'Chọn Đúng hoặc Sai cho cả 4 ý rồi bấm Xem đáp án!';
+      }
+      if (btnCheck) {
+        btnCheck.textContent = checked ? '💡 Giải thích AI' : '✓ Chấm câu này';
+      }
+    }
+
+    const btnPrev = document.getElementById('amBtnPrev');
+    const btnNext = document.getElementById('amBtnNext');
+    if (btnPrev) btnPrev.disabled = state.qIndex <= 0;
+    if (btnNext) {
+      btnNext.textContent = (state.qIndex >= list.length - 1) ? '✓ Nộp bài' : 'Tiếp theo ▶';
+    }
+
+    if (resetScrollTop) {
+      const sc = document.getElementById('amScrollBody');
+      if (sc) sc.scrollTop = 0;
+    }
+  }
+
+  // ==================== 4. MÀN HÌNH THỐNG KÊ & TÀI LIỆU ====================
+  function buildStatsView() {
+    const st = computeStats(null);
+    const wrongItems = st.wrongList || [];
+    return `
+      <header class="am-header-home">
+        <div class="am-brand">
+          ${amLogoSvg()}
+          <div>
+            <div class="am-brand-name">THỐNG KÊ</div>
+            <div class="am-brand-sub">PHÂN TÍCH TIẾN ĐỘ</div>
+          </div>
+        </div>
+        <button class="am-circle-btn" onclick="amOpenSettingsSheet()">⚙️</button>
+      </header>
+      <div class="am-scroll" id="amScrollBody">
+        <div class="am-stats-3">
+          <div class="am-stat-box">
+            <div class="am-stat-ico">✅</div>
+            <div class="am-stat-val"><span class="is-hi">${st.doneQ}</span>/${st.totalQ}</div>
+            <div class="am-stat-lbl">Đã làm</div>
+          </div>
+          <div class="am-stat-box">
+            <div class="am-stat-ico">🎯</div>
+            <div class="am-stat-val">${st.acc}%</div>
+            <div class="am-stat-lbl">Chính xác</div>
+          </div>
+          <div class="am-stat-box">
+            <div class="am-stat-ico">❌</div>
+            <div class="am-stat-val">${wrongItems.length}</div>
+            <div class="am-stat-lbl">Câu sai</div>
+          </div>
+        </div>
+
+        <div class="am-card">
+          <div style="font-size:14.5px;font-weight:800;margin-bottom:10px">📈 Theo từng bài học</div>
+          ${LESSONS.map((l) => {
+            const ls = computeStats(l.id);
+            return `
+              <div style="margin-bottom:10px" onclick="openLessonSmart(${l.id});amSwitchTab('study')">
+                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+                  <span>${esc(l.short || l.title)}</span>
+                  <span style="color:#EA580C">${ls.doneQ}/${ls.totalQ} (${ls.acc}%)</span>
+                </div>
+                <div class="am-prog-track"><div class="am-prog-fill" style="width:${ls.completion}%"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="am-card">
+          <div style="font-size:14.5px;font-weight:800;margin-bottom:8px">🔍 Danh sách câu làm sai (${wrongItems.length})</div>
+          ${wrongItems.length === 0
+            ? `<div style="font-size:13px;color:var(--am-muted)">Tuyệt vời! Bạn chưa có câu sai nào.</div>`
+            : wrongItems.slice(0, 25).map((w) => `
+              <div class="am-res-wrong-row" style="margin-bottom:6px" onclick="amJumpToQuestion(${w.q.lesson},'${w.type}','${w.q.level || 'Nhận biết'}','${w.q.id}')">
+                <div style="min-width:0">
+                  <b>${getLessonTitleShort(w.q.lesson)} · Câu ${w.q.orig_num}</b>
+                  <div style="font-size:11.5px;color:var(--am-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px">
+                    ${esc((w.q.stem || w.q.passage || '').slice(0, 60))}
+                  </div>
+                </div>
+                <span style="color:#EA580C;font-weight:800">Xem ›</span>
+              </div>
+            `).join('')}
+        </div>
+      </div>
+      ${buildBottomNav('stats')}
+    `;
+  }
+
+  function buildDocsView() {
+    return `
+      <header class="am-header-home">
+        <div class="am-brand">
+          ${amLogoSvg()}
+          <div>
+            <div class="am-brand-name">TÀI LIỆU &amp; MÔN</div>
+            <div class="am-brand-sub">CHỌN BÀI ÔN TẬP</div>
+          </div>
+        </div>
+        <button class="am-circle-btn" onclick="openFolderManagerModal()" title="Gộp thư mục">📁</button>
+      </header>
+      <div class="am-scroll" id="amScrollBody">
+        <div class="am-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <b style="font-size:15px">🏛️ Môn Sử (Bài 6 • Bài 7 • Bài 8)</b>
+            <span class="am-badge-pill" style="margin:0">230 câu</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${LESSONS.filter((l) => l.id !== 12).map((l) => {
+              const ls = computeStats(l.id);
+              return `
+                <button class="am-opt-btn" style="min-height:48px" onclick="openLessonSmart(${l.id});amSwitchTab('study')">
+                  <span class="am-opt-badge">B${l.id}</span>
+                  <span class="am-opt-text"><b>${esc(l.short || l.title)}</b><br><small style="color:var(--am-muted)">${ls.doneQ}/${ls.totalQ} câu · ${ls.acc}% đúng</small></span>
+                  <span style="color:#EA580C;font-weight:800">›</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${LESSONS.some((l) => l.id === 12) ? `
+          <div class="am-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <b style="font-size:15px">💻 Tin học 12 (Ôn CK1 · Mã đề 118)</b>
+              <span class="am-badge-pill" style="margin:0">72 câu</span>
+            </div>
+            <button class="am-cta-btn" style="margin-top:0" onclick="openLessonSmart(12);amSwitchTab('study')">
+              <div class="am-cta-left">
+                <div class="am-cta-play">▶</div>
+                <div>
+                  <div class="am-cta-title">Vào ôn Tin học 12</div>
+                  <div class="am-cta-sub">Trắc nghiệm &amp; Đúng – Sai chuẩn đáp án</div>
+                </div>
+              </div>
+              <span style="font-size:18px;font-weight:800">›</span>
+            </button>
+          </div>
+        ` : ''}
+
+        <div class="am-card">
+          <div style="font-size:14.5px;font-weight:800;margin-bottom:8px">☁️ Đồng bộ Google Sheets &amp; Server</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="am-ctrl-btn is-primary" onclick="if(window.deviceServerPush) deviceServerPush(false)">⬆ Lưu Server</button>
+            <button class="am-ctrl-btn" onclick="if(window.deviceServerPull) deviceServerPull(false)">⬇ Tải Server</button>
+          </div>
+        </div>
+      </div>
+      ${buildBottomNav('docs')}
+    `;
+  }
+
+  // ==================== 5. TỰ ĐỘNG THỐNG KÊ ĐÚNG/SAI & TÍNH ĐIỂM KHI LÀM XONG ====================
+  function computeSectionResult(lesson, part, level) {
+    const list = getQuestions(lesson, part, part === 'I' ? level : null);
+    let right = 0, wrong = 0, unans = 0;
+    let score10 = 0;
+    const details = [];
+
+    if (part === 'I') {
+      list.forEach((q, idx) => {
+        const chosen = state.mcqAnswers[q.id];
+        if (!chosen) {
+          unans++;
+        } else {
+          state.mcqChecked[q.id] = true;
+          const ok = chosen === q.answer;
+          if (ok) right++; else wrong++;
+          details.push({ idx, num: q.orig_num, ok, chosen, answer: q.answer, qid: q.id });
+        }
+      });
+      score10 = list.length ? Math.round((right / list.length) * 1000) / 100 : 0;
+    } else {
+      let totalPts = 0;
+      list.forEach((q, idx) => {
+        const ansObj = state.dsAnswers[q.id] || {};
+        if (Object.keys(ansObj).length === 0) {
+          unans++;
+        } else {
+          state.dsChecked[q.id] = true;
+          let r = 0;
+          q.statements.forEach((st) => { if (ansObj[st.key] === st.answer) r++; });
+          const pts = r === 4 ? 1.0 : r === 3 ? 0.5 : r === 2 ? 0.25 : r === 1 ? 0.1 : 0;
+          totalPts += pts;
+          const ok = r === 4;
+          if (ok) right++; else wrong++;
+          details.push({ idx, num: q.orig_num, ok, chosen: `${r}/4 ý`, answer: `${pts}đ`, qid: q.id });
+        }
+      });
+      score10 = list.length ? Math.round((totalPts / list.length) * 1000) / 100 : 0;
+    }
+
+    const acc = (right + wrong) ? Math.round((right / (right + wrong)) * 100) : 0;
+    return { list, right, wrong, unans, score10, acc, details };
+  }
+
+  window.showAutoSectionSummary = function (forceOpen = false) {
+    const secKey = `${state.lesson}_${state.part}_${state.part === 'I' ? state.level : 'II'}`;
+    const res = computeSectionResult(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    if (!forceOpen && res.unans > 0) return false;
+    if (!forceOpen && amAutoShownSections[secKey]) return false;
+    amAutoShownSections[secKey] = true;
+
+    saveState(true);
+    if (typeof playSfx === 'function') playSfx('complete');
+
+    const wrongOnes = res.details.filter((d) => !d.ok);
+    const titleStr = `${getLessonTitleShort(state.lesson)} · ${state.part === 'I' ? state.level : 'Đúng – Sai'}`;
+
+    const contentHtml = `
+      <div class="am-res-score-hero">
+        <div style="font-size:12px;font-weight:700;opacity:0.9;margin-bottom:4px">🎉 HOÀN THÀNH PHẦN BÀI TẬP</div>
+        <div class="am-res-score-big">${res.score10.toFixed(2)} <span style="font-size:16px;color:#fff">/ 10 điểm</span></div>
+        <div style="font-size:12.5px;margin-top:4px;opacity:0.92">${esc(titleStr)}</div>
+      </div>
+
+      <div class="am-res-grid">
+        <div class="am-res-kpi" style="background:#ECFDF5;color:#059669;border:1px solid #6EE7B7">
+          <div style="font-size:20px">${res.right}</div>
+          <div style="font-size:11px">Câu đúng</div>
+        </div>
+        <div class="am-res-kpi" style="background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5">
+          <div style="font-size:20px">${res.wrong}</div>
+          <div style="font-size:11px">Câu sai</div>
+        </div>
+        <div class="am-res-kpi" style="background:#FFF7EE;color:#EA580C;border:1px solid #FDBA74">
+          <div style="font-size:20px">${res.acc}%</div>
+          <div style="font-size:11px">Chính xác</div>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;font-weight:800;margin-bottom:4px">📋 Chi tiết đúng / sai từng câu (bấm để xem lại):</div>
+      <div class="am-res-dots">
+        ${res.details.map((d) => `
+          <button class="am-res-dot ${d.ok ? 'ok' : 'bad'}" onclick="amCloseSummaryAndGoto(${d.idx})">
+            ${d.ok ? '✓' : '✗'}${d.num}
+          </button>
+        `).join('')}
+      </div>
+
+      ${wrongOnes.length ? `
+        <div style="font-size:12.5px;font-weight:800;color:#DC2626;margin-bottom:5px">❌ Các câu làm sai (${wrongOnes.length} câu):</div>
+        <div class="am-res-wrong-list">
+          ${wrongOnes.map((w) => `
+            <div class="am-res-wrong-row" onclick="amCloseSummaryAndGoto(${w.idx})">
+              <span><b>Câu ${w.num}</b> · Bạn chọn: <b style="color:#DC2626">${esc(w.chosen)}</b> → Đúng: <b style="color:#059669">${esc(w.answer)}</b></span>
+              <span style="color:#EA580C;font-weight:800">Xem ›</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : `<div style="padding:10px;border-radius:12px;background:#ECFDF5;color:#059669;font-weight:700;font-size:13px;text-align:center;margin-bottom:12px">🏆 Xuất sắc! Bạn trả lời đúng 100% phần này!</div>`}
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="am-ctrl-btn" onclick="amResetSecFromSummary()">↺ Làm lại phần này</button>
+        <button class="am-ctrl-btn is-primary" onclick="amCloseSummaryOnly()">✓ Xem lời giải</button>
+      </div>
+    `;
+
+    if (isMobileActive()) {
+      amOpenSheet(contentHtml);
+    } else if (typeof showModal === 'function') {
+      showModal(contentHtml);
+    }
+    return true;
+  };
+
+  window.amCloseSummaryOnly = function () {
+    amCloseSheet();
+    if (typeof closeModal === 'function') closeModal();
+  };
+
+  window.amCloseSummaryAndGoto = function (idx) {
+    amCloseSummaryOnly();
+    state.qIndex = idx;
+    if (isMobileActive()) {
+      amTab = 'study';
+      renderMobileShell(true);
+    } else {
+      gotoIndex(idx);
+    }
+  };
+
+  window.amResetSecFromSummary = function () {
+    const secKey = `${state.lesson}_${state.part}_${state.part === 'I' ? state.level : 'II'}`;
+    delete amAutoShownSections[secKey];
+    amCloseSummaryOnly();
+    if (typeof resetCurrentSection === 'function') resetCurrentSection();
+    if (isMobileActive()) patchStudyInPlace(true);
+  };
+
+  function checkAutoFinishSection() {
+    const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    if (!list.length) return;
+    let allDone = false;
+    if (state.part === 'I') {
+      allDone = list.every((q) => !!state.mcqAnswers[q.id]);
+    } else {
+      allDone = list.every((q) => {
+        const a = state.dsAnswers[q.id] || {};
+        return q.statements.every((st) => typeof a[st.key] === 'boolean');
+      });
+    }
+    if (allDone) {
+      setTimeout(() => { window.showAutoSectionSummary(false); }, 550);
+    }
+  }
+
+  // ==================== 6. CÁC HÀNH ĐỘNG MOBILE (KHÔNG REMOUNT) ====================
+  window.amSwitchTab = function (tab) {
+    amTab = tab;
+    if (tab === 'home') state.view = 'home';
+    else if (tab === 'study') state.view = 'study';
+    else if (tab === 'stats') state.view = 'stats';
+    renderMobileShell(true);
+  };
+
+  window.amSetChartFilter = function (val) {
+    amChartFilter = val;
+    renderMobileShell(false);
+  };
+
+  window.amToggleLofi = function () {
+    if (typeof toggleLofiPlay === 'function') toggleLofiPlay();
+    setTimeout(() => {
+      const playing = document.getElementById('lofiDot')?.classList.contains('playing');
+      const b = document.getElementById('amLofiBtn');
+      if (b) b.textContent = playing ? '❚❚' : '▶';
+    }, 80);
+  };
+
+  window.amPickMcq = function (qid, ltr) {
+    selectMcqOption(qid, ltr);
+    if (isMobileActive() && amTab === 'study') {
+      patchStudyInPlace(false);
+    }
+    checkAutoFinishSection();
+  };
+
+  window.amPickDs = function (qid, key, val) {
+    selectDsOption(qid, key, val);
+    if (isMobileActive() && amTab === 'study') {
+      patchStudyInPlace(false);
+    }
+    checkAutoFinishSection();
+  };
+
+  window.amPrevQ = function () {
+    if (state.qIndex <= 0) return;
+    state.qIndex--;
+    if (typeof saveCurrentPosition === 'function') saveCurrentPosition();
+    saveState(true);
+    patchStudyInPlace(false);
+  };
+
+  window.amNextQ = function () {
+    const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    if (state.qIndex >= list.length - 1) {
+      window.showAutoSectionSummary(true);
+      return;
+    }
+    state.qIndex++;
+    if (typeof saveCurrentPosition === 'function') saveCurrentPosition();
+    saveState(true);
+    patchStudyInPlace(false);
+  };
+
+  window.amCheckOrExplain = function () {
+    const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    const q = list[state.qIndex];
+    if (!q) return;
+    if (state.part === 'I') {
+      if (!state.mcqChecked[q.id]) {
+        if (!state.mcqAnswers[q.id]) {
+          state.mcqChecked[q.id] = true;
+          saveState(true);
+        } else {
+          checkCurrentMcq(q.id);
+        }
+        patchStudyInPlace(false);
+        return;
+      }
+      amOpenExplainSheet();
+    } else {
+      if (!state.dsChecked[q.id]) {
+        checkCurrentDs(q.id);
+        patchStudyInPlace(false);
+        return;
+      }
+      amOpenExplainSheet();
+    }
+  };
+
+  window.amToggleFlagCurrent = function () {
+    const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    const q = list[state.qIndex];
+    if (!q) return;
+    if (typeof toggleFlag === 'function') toggleFlag(q.id);
+    patchStudyInPlace(false);
+  };
+
+  window.amJumpToQuestion = function (lesson, part, level, qid) {
+    state.lesson = lesson;
+    state.part = part;
+    if (part === 'I' && level) state.level = level;
+    const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    const idx = list.findIndex((x) => x.id === qid);
+    state.qIndex = idx >= 0 ? idx : 0;
+    amTab = 'study';
+    state.view = 'study';
+    renderMobileShell(true);
+  };
+
+  // ==================== 7. BOTTOM SHEETS (GIẢI THÍCH, THẢO LUẬN, CHẾ ĐỘ, CÀI ĐẶT) ====================
+  window.amOpenSheet = function (html) {
+    const bg = document.getElementById('amSheetBg');
+    const box = document.getElementById('amSheetBox');
+    if (!bg || !box) return;
+    box.innerHTML = `<div class="am-sheet-bar"></div>${html}`;
+    bg.classList.add('show');
+  };
+
+  window.amCloseSheet = function () {
+    const bg = document.getElementById('amSheetBg');
+    if (bg) bg.classList.remove('show');
+  };
+
+  window.amOpenExplainSheet = function () {
+    const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    const q = list[state.qIndex];
+    if (!q) return;
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b style="font-size:16px;color:#C2410C">💡 Giải thích AI · Câu ${q.orig_num}</b>
+      <button class="am-ctrl-btn" style="padding:4px 10px" onclick="amCloseSheet()">✕</button>
+    </div>`;
+
+    if (state.part === 'I' && q.exp) {
+      html += ['A', 'B', 'C', 'D'].map((l) => q.exp[l] ? `
+        <div style="padding:9px 11px;border-radius:12px;margin-bottom:7px;font-size:13.5px;line-height:1.48;
+          background:${l===q.answer?'#ECFDF5':'#FFF7EE'};border:1px solid ${l===q.answer?'#6EE7B7':'rgba(234,88,12,0.16)'}">
+          <b>${l===q.answer?'✓ ':'• '}${l}:</b> ${esc(q.exp[l])}
+        </div>
+      ` : '').join('');
+      if (q.exp.trap) html += `<div style="padding:9px 11px;border-radius:12px;background:#FEF3C7;font-size:13px;margin-bottom:7px"><b>⚠️ Bẫy hay gặp:</b> ${esc(q.exp.trap)}</div>`;
+      if (q.exp.key) html += `<div style="padding:10px 12px;border-radius:12px;background:#FFEDD5;font-size:13.5px;font-weight:700"><b>🔑 Chốt kiến thức:</b> ${esc(q.exp.key)}</div>`;
+    } else if (state.part === 'II') {
+      html += q.statements.map((st) => `
+        <div style="padding:9px 11px;border-radius:12px;margin-bottom:7px;font-size:13.5px;background:#FFF7EE;border:1px solid rgba(234,88,12,0.16)">
+          <b>${st.key}) ${st.answer ? 'ĐÚNG' : 'SAI'}:</b> ${esc(st.exp || '')}
+        </div>
+      `).join('');
+    }
+    amOpenSheet(html);
+  };
+
+  window.amOpenNoteSheet = function () {
+    const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    const q = list[state.qIndex];
+    if (!q) return;
+    const curNote = (state.notes && state.notes[q.id]) || '';
+    amOpenSheet(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:16px">💬 Ghi chú &amp; Thảo luận · Câu ${q.orig_num}</b>
+        <button class="am-ctrl-btn" style="padding:4px 10px" onclick="amCloseSheet()">✕</button>
+      </div>
+      <textarea id="amNoteInput" style="width:100%;min-height:110px;border-radius:14px;border:1.5px solid rgba(234,88,12,0.28);padding:11px;font-size:14.5px;background:#FFFDF9;color:#27150C;outline:none"
+        placeholder="Ghi lại mẹo nhớ, từ khóa hoặc câu hỏi cần ôn lại...">${esc(curNote)}</textarea>
+      <button class="am-cta-btn" style="margin-top:10px;justify-content:center" onclick="amSaveNote('${q.id}')">💾 Lưu ghi chú</button>
+    `);
+  };
+
+  window.amSaveNote = function (qid) {
+    const el = document.getElementById('amNoteInput');
+    if (!state.notes) state.notes = {};
+    state.notes[qid] = (el ? el.value : '').trim();
+    saveState(true);
+    amCloseSheet();
+    showToast('💾 Đã lưu ghi chú câu hỏi!');
+  };
+
+  window.amOpenSubjectPickerSheet = function () {
+    amOpenSheet(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:16px">📚 Chọn Môn học &amp; Mức độ</b>
+        <button class="am-ctrl-btn" style="padding:4px 10px" onclick="amCloseSheet()">✕</button>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:var(--am-muted);margin-bottom:6px">🏛️ Môn Sử</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px">
+        ${[6, 7, 8].map((id) => `
+          <button class="am-ctrl-btn ${state.lesson===id?'is-primary':''}" onclick="state.lesson=${id};state.qIndex=0;amCloseSheet();patchStudyInPlace(true)">Bài ${id}</button>
+        `).join('')}
+      </div>
+      ${LESSONS.some((l) => l.id === 12) ? `
+        <div style="font-size:12px;font-weight:800;color:var(--am-muted);margin-bottom:6px">💻 Tin học 12</div>
+        <button class="am-ctrl-btn ${state.lesson===12?'is-primary':''}" style="width:100%;margin-bottom:10px" onclick="state.lesson=12;state.qIndex=0;amCloseSheet();patchStudyInPlace(true)">Tin học 12 (72 câu CK1)</button>
+      ` : ''}
+      <div style="font-size:12px;font-weight:800;color:var(--am-muted);margin-bottom:6px">🎯 Phần / Mức độ</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        ${['Nhận biết', 'Thông hiểu', 'Vận dụng'].map((lv) => `
+          <button class="am-ctrl-btn ${state.part==='I'&&state.level===lv?'is-primary':''}" onclick="state.part='I';state.level='${lv}';state.qIndex=0;amCloseSheet();patchStudyInPlace(true)">${lv}</button>
+        `).join('')}
+        <button class="am-ctrl-btn ${state.part==='II'?'is-primary':''}" onclick="state.part='II';state.qIndex=0;amCloseSheet();patchStudyInPlace(true)">Đúng – Sai</button>
+      </div>
+    `);
+  };
+
+  window.amOpenModeSheet = function () {
+    const list = getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null);
+    amOpenSheet(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:16px">⊞ Chế độ &amp; Bảng chọn câu (${list.length} câu)</b>
+        <button class="am-ctrl-btn" style="padding:4px 10px" onclick="amCloseSheet()">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <button class="am-ctrl-btn ${state.mode==='practice'?'is-primary':''}" onclick="state.mode='practice';saveState(false);amOpenModeSheet()">🎯 Luyện tập</button>
+        <button class="am-ctrl-btn ${state.mode==='exam'?'is-primary':''}" onclick="state.mode='exam';saveState(false);amOpenModeSheet()">📝 Làm bài thi</button>
+      </div>
+      <div class="am-res-dots" style="max-height:36dvh">
+        ${list.map((q, idx) => {
+          const st = state.part === 'I' ? getMcqStatus(q) : getDsStatus(q);
+          let cls = 'am-res-dot';
+          if (st === 'correct') cls += ' ok';
+          else if (st === 'wrong') cls += ' bad';
+          else cls += '';
+          const styleCur = idx === state.qIndex ? 'outline:2px solid #EA580C;' : '';
+          const bgDef = (st === 'unanswered' || st === 'answered') ? `background:${st==='answered'?'#FFEDD5':'#FFF7EE'};color:#27150C;border-color:rgba(234,88,12,0.2);` : '';
+          return `<button class="${cls}" style="${bgDef}${styleCur}" onclick="state.qIndex=${idx};amCloseSheet();patchStudyInPlace(true)">${q.orig_num}</button>`;
+        }).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <button class="am-ctrl-btn is-primary" onclick="amCloseSheet();showAutoSectionSummary(true)">✓ Chấm &amp; Xem điểm</button>
+        <button class="am-ctrl-btn" onclick="amResetSecFromSummary()">↺ Reset phần này</button>
+      </div>
+    `);
+  };
+
+  window.amOpenFlaggedSheet = function () {
+    const st = computeStats(null);
+    const list = st.flagList || [];
+    amOpenSheet(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:16px">⭐ Câu đã đánh dấu (${list.length})</b>
+        <button class="am-ctrl-btn" style="padding:4px 10px" onclick="amCloseSheet()">✕</button>
+      </div>
+      ${list.length === 0
+        ? `<div style="font-size:13.5px;color:var(--am-muted);padding:12px 0">Chưa có câu nào được đánh dấu.</div>`
+        : list.map((it) => `
+          <div class="am-res-wrong-row" style="margin-bottom:6px;border-color:rgba(245,158,11,0.35)"
+            onclick="amCloseSheet();amJumpToQuestion(${it.q.lesson},'${it.type}','${it.q.level || 'Nhận biết'}','${it.q.id}')">
+            <span><b>${getLessonTitleShort(it.q.lesson)} · Câu ${it.q.orig_num}</b></span>
+            <span style="color:#EA580C;font-weight:800">Mở ›</span>
+          </div>
+        `).join('')}
+    `);
+  };
+
+  window.amOpenNotifSheet = function () {
+    const srv = window.__DEV_SERVER_STATE__ && window.__DEV_SERVER_STATE__.server;
+    const err = window.__DEV_SERVER_STATE__ && window.__DEV_SERVER_STATE__.lastError;
+    amOpenSheet(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:16px">🔔 Trạng thái đồng bộ &amp; Server</b>
+        <button class="am-ctrl-btn" style="padding:4px 10px" onclick="amCloseSheet()">✕</button>
+      </div>
+      <div style="padding:11px;border-radius:14px;background:#FFF7EE;border:1px solid rgba(234,88,12,0.2);font-size:13px;margin-bottom:10px">
+        <div><b>Thiết bị:</b> ${esc((window.__DEV_SERVER_STATE__ && window.__DEV_SERVER_STATE__.deviceName) || 'Điện thoại')}</div>
+        <div style="margin-top:4px"><b>Trạng thái:</b> ${srv ? '🟢 Đã kết nối (' + esc(srv.sheetTabName) + ')' : (err ? '🔴 ' + esc(err) : '🟡 Đang lưu Local + chờ kết nối')}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="am-ctrl-btn is-primary" onclick="if(window.deviceServerPush) deviceServerPush(false);amCloseSheet()">⬆ Đồng bộ ngay</button>
+        <button class="am-ctrl-btn" onclick="if(window.deviceServerPull) deviceServerPull(false);amCloseSheet()">⬇ Tải từ Sheet</button>
+      </div>
+    `);
+  };
+
+  window.amOpenSettingsSheet = function () {
+    amOpenSheet(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <b style="font-size:16px">⚙️ Cài đặt AETHERIA Mobile</b>
+        <button class="am-ctrl-btn" style="padding:4px 10px" onclick="amCloseSheet()">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <button class="am-ctrl-btn ${state.autoNextOnCorrect?'is-primary':''}" onclick="state.autoNextOnCorrect=!state.autoNextOnCorrect;saveState(false);amOpenSettingsSheet()">
+          ⚡ Tự chuyển: ${state.autoNextOnCorrect ? 'BẬT' : 'TẮT'}
+        </button>
+        <button class="am-ctrl-btn ${state.sfxOn?'is-primary':''}" onclick="toggleSfx();amOpenSettingsSheet()">
+          ${state.sfxOn ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT'}
+        </button>
+        <button class="am-ctrl-btn" onclick="amCloseSheet();if(window.deviceServerPush) deviceServerPush(false)">☁️ Lưu Server</button>
+        <button class="am-ctrl-btn" onclick="amCloseSheet();if(window.setDeviceUiMode) setDeviceUiMode('desktop')">💻 Giao diện PC</button>
+      </div>
+      <div style="font-size:12px;color:var(--am-muted);text-align:center">AETHERIA · HỮU NAM — Amber Luxury Mobile</div>
+    `);
+  };
+
+  // ==================== 8. ĐIỀU PHỐI RENDER MOBILE & TIMER ====================
+  function renderMobileShell(forceRebuild = true) {
+    const shell = document.getElementById('amShell');
+    if (!shell || !isMobileActive()) return;
+
+    if (amTab === 'home') {
+      shell.dataset.mode = 'home';
+      shell.innerHTML = buildHomeView();
+    } else if (amTab === 'study') {
+      if (forceRebuild || shell.dataset.mode !== 'study') {
+        shell.dataset.mode = 'study';
+        shell.innerHTML = buildStudyShellHtml();
+        amStudySecStart = Date.now();
+      }
+      patchStudyInPlace(forceRebuild);
+    } else if (amTab === 'stats') {
+      shell.dataset.mode = 'stats';
+      shell.innerHTML = buildStatsView();
+    } else if (amTab === 'docs') {
+      shell.dataset.mode = 'docs';
+      shell.innerHTML = buildDocsView();
+    }
+  }
+
+  // Đồng hồ đếm nhẹ 1 giây/lần khi đang ở màn hình làm bài (không gây reflow)
+  amTimerInterval = setInterval(() => {
+    if (!isMobileActive() || amTab !== 'study' || document.hidden) return;
+    const tEl = document.getElementById('amQTimer');
+    if (!tEl) return;
+    const sec = Math.floor((Date.now() - amStudySecStart) / 1000);
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    tEl.textContent = `🕒 ${mm}:${ss}`;
+  }, 1000);
+
+  // Xử lý bàn phím ảo (visualViewport) để không che ô nhập ghi chú
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      const sh = document.getElementById('amShell');
+      if (sh && isMobileActive()) {
+        sh.style.height = window.visualViewport.height + 'px';
+      }
+    });
+  }
+
+  // Bọc các hàm gốc để tự động kích hoạt Auto-Summary trên cả Desktop và đồng bộ Mobile Shell
+  if (typeof selectMcqOption === 'function') {
+    const _origSelMcq = selectMcqOption;
+    selectMcqOption = function (qid, letter) {
+      _origSelMcq(qid, letter);
+      if (!isMobileActive()) checkAutoFinishSection();
+    };
+  }
+  if (typeof checkCurrentDs === 'function') {
+    const _origChkDs = checkCurrentDs;
+    checkCurrentDs = function (qid) {
+      _origChkDs(qid);
+      if (!isMobileActive()) checkAutoFinishSection();
+    };
+  }
+  if (typeof submitCurrentSection === 'function') {
+    submitCurrentSection = function () {
+      window.showAutoSectionSummary(true);
+      if (isMobileActive() && amTab === 'study') patchStudyInPlace(false);
+      else if (typeof renderStudy === 'function') renderStudy();
+    };
+  }
+
+  const _origRenderAllAM = renderAll;
+  renderAll = function () {
+    _origRenderAllAM();
+    if (isMobileActive()) renderMobileShell(false);
+  };
+
+  window.addEventListener('resize', () => {
+    setTimeout(() => {
+      if (isMobileActive()) renderMobileShell(true);
+    }, 60);
+  });
+
+  // Khởi chạy ngay lập tức
+  if (isMobileActive()) {
+    renderMobileShell(true);
+  }
+})();
+</script>
+<!-- AETHERIA_MOBILE_MASTER_END -->
 </body>
 </html>
