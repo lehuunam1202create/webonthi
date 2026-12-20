@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <!-- AETHERIA_BUILD_META_START -->
-<meta name="aetheria-build" content="2026.12.20-r14" />
+<meta name="aetheria-build" content="2026.12.20-r15" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -5649,7 +5649,7 @@ body.ex-immersive #aetheriaUpdateBar {
   if (window.__AETHERIA_AUTO_UPDATE_LOADED__) return;
   window.__AETHERIA_AUTO_UPDATE_LOADED__ = true;
 
-  const CURRENT_BUILD = "2026.12.20-r14";
+  const CURRENT_BUILD = "2026.12.20-r15";
   const BUILD_RE = /^\d{4}\.\d{2}\.\d{2}-r\d+[a-z0-9._-]*$/i;
   const RESTORE_KEY = "aetheria_auto_update_restore_v1";
   const CHECK_INTERVAL_MS = 90000;   // Kiểm tra định kỳ mỗi 90 giây
@@ -5938,21 +5938,22 @@ body.ex-immersive #aetheriaUpdateBar {
 </script>
 <!-- AETHERIA_AUTO_UPDATE_END -->
 
+
 <!-- SMOOTH_ADAPTIVE_STUDY_START -->
 <style>
 /* =========================================================================
- * MODULE: SMOOTH ADAPTIVE STUDY — MƯỢT MỌI THIẾT BỊ · GIỮ VỊ TRÍ CÂU HỎI
- * Không tự kéo giật lên đầu trang · Nhìn trọn câu hỏi tiếp theo · Chuẩn mọi màn hình
+ * MODULE: SMART AUTO-FRAMING & SMOOTH ADAPTIVE STUDY (PC & MOBILE)
+ * - Tự nhận diện khung nhìn câu hỏi (từ Câu X -> A/B/C/D -> nút điều hướng)
+ * - Giữ yên tuyệt đối nếu đã nhìn trọn; chỉ căn siêu nhẹ (220ms) khi bị lệch
+ * - Phần Đúng - Sai cuộn tự do hoàn toàn
  * ========================================================================= */
 
-/* Chống trình duyệt tự nhảy scroll-anchoring khi nội dung thay đổi */
 #mainView,
 .workspace-grid,
 #activeQuestionCard {
   overflow-anchor: none;
 }
 
-/* Loại bỏ độ trễ 300ms khi chạm trên Android / iOS */
 button,
 .opt-card,
 .ds-btn,
@@ -5964,7 +5965,6 @@ button,
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Tối ưu GPU / FPS cho máy cấu hình nhẹ & điện thoại */
 .q-card {
   contain: layout style;
   min-height: clamp(380px, 56vh, 520px);
@@ -5976,11 +5976,10 @@ button,
   padding-top: 16px;
 }
 
-/* Hiệu ứng chuyển câu siêu nhẹ 180ms (chỉ opacity + transform, không reflow) */
 @keyframes saFadeSlide {
   from {
-    opacity: 0.25;
-    transform: translateY(4px);
+    opacity: 0.35;
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -5996,9 +5995,7 @@ button,
   }
 }
 
-/* ================= CĂN CHỈNH CHUẨN ĐẸP MỌI KÍCH THƯỚC MÀN HÌNH ================= */
-
-/* 1. Desktop màn hình lớn (>= 1280px): cân đối, rộng rãi, nhìn trọn câu hỏi + 4 đáp án */
+/* Desktop (>= 1280px) */
 @media (min-width: 1280px) {
   .content-wrap {
     max-width: 1280px;
@@ -6023,7 +6020,7 @@ button,
   }
 }
 
-/* 2. Laptop (861px – 1279px): gọn gàng vừa khít 1 khung nhìn */
+/* Laptop (861px – 1279px) */
 @media (min-width: 861px) and (max-width: 1279px) {
   .content-wrap {
     padding: 16px 18px 92px;
@@ -6043,7 +6040,7 @@ button,
   }
 }
 
-/* 3. Điện thoại Android & iPhone (<= 860px): dễ đọc, dễ chạm, không tràn ngang */
+/* Mobile (<= 860px) — vừa khít từ đề bài -> A/B/C/D -> nút điều hướng như ảnh mẫu */
 @media (max-width: 860px) {
   .content-wrap {
     padding: 10px 10px calc(92px + env(safe-area-inset-bottom, 0px));
@@ -6060,7 +6057,7 @@ button,
   }
   .q-card {
     padding: 16px 14px 14px;
-    border-radius: 16px;
+    border-radius: 18px;
     min-height: 340px;
   }
   .q-card-top {
@@ -6069,7 +6066,7 @@ button,
   }
   .q-stem {
     font-size: clamp(16.5px, 4.3vw, 19.5px);
-    line-height: 1.5;
+    line-height: 1.48;
     margin-bottom: 14px;
   }
   .options-list {
@@ -6081,7 +6078,7 @@ button,
     gap: 10px;
     border-radius: 13px;
     font-size: clamp(15px, 3.8vw, 17px);
-    line-height: 1.45;
+    line-height: 1.44;
   }
   .opt-letter {
     width: 30px;
@@ -6109,48 +6106,180 @@ button,
   if (window.__SMOOTH_ADAPTIVE_STUDY_LOADED__) return;
   window.__SMOOTH_ADAPTIVE_STUDY_LOADED__ = true;
 
+  let scrollAnimRaf = null;
+  let userScrollDebounce = null;
+  let isProgrammaticScroll = false;
+
+  function prefersReducedMotion() {
+    if (typeof state !== 'undefined' && state.ecoMode) return true;
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   function getTopbarOffset() {
     const tb = document.querySelector('.topbar');
-    return tb ? Math.round(tb.getBoundingClientRect().height) + 10 : 68;
+    if (tb) {
+      const r = tb.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > 0) return Math.round(r.bottom) + 10;
+    }
+    return 14;
   }
 
-  // Giữ vị trí nhìn câu hỏi ổn định tuyệt đối:
-  // - Nếu đầu thẻ câu hỏi đang nằm gọn trong khung nhìn -> GIỮ NGUYÊN 100%, không kéo đi đâu cả.
-  // - Nếu người dùng vừa cuộn xuống sâu để xem giải thích -> chỉ căn vừa đủ để thấy trọn câu hỏi tiếp theo, KHÔNG kéo giật lên tít đầu trang.
-  function keepQuestionCardComfortablyInView(isSwitch) {
+  function getBottomSafeHeight() {
+    const bnav = document.querySelector('.m-bottom-nav');
+    if (bnav) {
+      const st = window.getComputedStyle(bnav);
+      if (st.display !== 'none') return Math.round(bnav.getBoundingClientRect().height) + 10;
+    }
+    return 14;
+  }
+
+  // Cuộn cực nhẹ & thẩm mỹ (220ms ease-out cubic), dừng ngay nếu người dùng chạm/lăn chuột
+  function gentleScrollTo(targetY, durationMs) {
+    if (scrollAnimRaf) {
+      cancelAnimationFrame(scrollAnimRaf);
+      scrollAnimRaf = null;
+    }
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const clampedY = Math.max(0, Math.min(Math.round(targetY), maxY));
+    const startY = window.scrollY;
+    const diff = clampedY - startY;
+
+    // Chênh lệch nhỏ dưới 18px -> đứng yên tuyệt đối, không nhúc nhích gây mỏi mắt
+    if (Math.abs(diff) < 18) return;
+
+    if (prefersReducedMotion() || durationMs <= 0) {
+      isProgrammaticScroll = true;
+      window.scrollTo({ top: clampedY, behavior: 'auto' });
+      setTimeout(() => { isProgrammaticScroll = false; }, 60);
+      return;
+    }
+
+    const startTime = performance.now();
+    isProgrammaticScroll = true;
+
+    function step(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
+      // Cubic ease-out mượt nhẹ, không giật
+      const eased = 1 - Math.pow(1 - t, 3);
+      window.scrollTo(0, Math.round(startY + diff * eased));
+      if (t < 1) {
+        scrollAnimRaf = requestAnimationFrame(step);
+      } else {
+        scrollAnimRaf = null;
+        setTimeout(() => { isProgrammaticScroll = false; }, 60);
+      }
+    }
+    scrollAnimRaf = requestAnimationFrame(step);
+  }
+
+  // Dừng ngay cuộn tự động nếu người dùng tự chạm hoặc lăn chuột
+  function cancelGentleScrollOnUserInput() {
+    if (scrollAnimRaf) {
+      cancelAnimationFrame(scrollAnimRaf);
+      scrollAnimRaf = null;
+      isProgrammaticScroll = false;
+    }
+  }
+  window.addEventListener('wheel', cancelGentleScrollOnUserInput, { passive: true });
+  window.addEventListener('touchstart', cancelGentleScrollOnUserInput, { passive: true });
+
+  /**
+   * Tính vị trí khung nhìn tối ưu cho câu hỏi hiện tại:
+   * - Phần I (Trắc nghiệm): ưu tiên nhìn trọn từ đầu đề bài (.q-stem) đến hết đáp án D + nút điều hướng.
+   *   KHÔNG bao giờ kéo tụt xuống tận đáy chữ D làm khuất đề bài.
+   * - Phần II (Đúng – Sai): chỉ căn nhẹ về đầu thẻ câu hỏi (đoạn tư liệu) khi chuyển câu, cho phép cuộn tự do.
+   */
+  function smartFrameQuestion(reason) {
+    if (typeof state === 'undefined' || state.view !== 'study') return;
     const card = document.getElementById('activeQuestionCard');
     if (!card) return;
-    if (isSwitch) {
-      card.classList.remove('sa-switch');
-      void card.offsetWidth;
-      card.classList.add('sa-switch');
-    }
-    const offset = getTopbarOffset();
-    const rect = card.getBoundingClientRect();
-    const vh = window.innerHeight || document.documentElement.clientHeight;
 
-    // Nếu đầu câu hỏi bị khuất lên trên hoặc tụt quá thấp dưới màn hình -> căn nhẹ đúng đầu thẻ câu hỏi
-    if (rect.top < offset - 4 || rect.top > vh * 0.55) {
-      const targetY = Math.max(0, Math.round(rect.top + window.scrollY - offset));
-      window.scrollTo({ top: targetY, behavior: 'auto' });
+    const topOffset = getTopbarOffset();
+    const bottomSafe = getBottomSafeHeight();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const usableH = Math.max(260, vh - topOffset - bottomSafe);
+
+    // Phần II (Đúng – Sai): cho phép kéo xuống tự do; chỉ căn nhẹ đầu thẻ khi đổi câu mới
+    if (state.part !== 'I') {
+      if (reason === 'switch') {
+        const cardTop = card.getBoundingClientRect().top + window.scrollY;
+        const curTop = card.getBoundingClientRect().top;
+        if (curTop < topOffset - 10 || curTop > vh * 0.45) {
+          gentleScrollTo(cardTop - topOffset, 220);
+        }
+      }
+      return;
     }
+
+    // Phần I (Trắc nghiệm): lấy mốc từ đầu đề bài (.q-stem) tới hết nút điều hướng (.q-footer)
+    const stem = card.querySelector('.q-stem') || card;
+    const opts = card.querySelector('.options-list');
+    const footer = card.querySelector('.q-footer');
+
+    const stemRect = stem.getBoundingClientRect();
+    const endEl = footer || opts || card;
+    const endRect = endEl.getBoundingClientRect();
+
+    const stemAbsTop = stemRect.top + window.scrollY;
+    const endAbsBottom = endRect.bottom + window.scrollY;
+    const blockHeight = endAbsBottom - stemAbsTop;
+
+    // Kiểm tra xem người dùng ĐÃ nhìn thấy trọn vẹn từ đề bài đến hết đáp án D chưa
+    const optsBottom = opts ? opts.getBoundingClientRect().bottom : endRect.bottom;
+    const stemVisible = stemRect.top >= (topOffset - 6) && stemRect.top <= (topOffset + 95);
+    const optsVisible = optsBottom <= (vh - bottomSafe + 8);
+
+    // Nếu đã nhìn trọn vẹn cả câu hỏi và 4 đáp án -> GIỮ YÊN TUYỆT ĐỐI
+    if (stemVisible && optsVisible) return;
+
+    // Tính vị trí căn lý tưởng:
+    // Nếu cả khối (đề + 4 đáp án + nút) vừa gọn trong màn hình -> căn giữa nhẹ theo chiều dọc (như ảnh mẫu)
+    // Nếu câu hỏi quá dài -> neo đúng đầu đề bài (.q-stem) ngay dưới topbar để đọc từ đầu, không kéo tụt xuống D
+    let targetY;
+    if (blockHeight <= usableH) {
+      const extraSpace = Math.max(0, usableH - blockHeight);
+      const topPad = Math.min(28, Math.round(extraSpace * 0.35));
+      targetY = stemAbsTop - topOffset - topPad;
+    } else {
+      targetY = stemAbsTop - topOffset - 6;
+    }
+
+    gentleScrollTo(targetY, reason === 'snap' ? 200 : 220);
   }
 
-  // Bọc gotoIndex: khóa chiều cao #mainView trong lúc đổi câu để trình duyệt không bao giờ bị co chiều cao & giật scrollbar
+  // Tự nhận diện nhẹ khi người dùng vừa lướt tới vùng câu hỏi (chỉ Phần I, không tranh giành khi đang xem giải thích)
+  window.addEventListener('scroll', function () {
+    if (isProgrammaticScroll) return;
+    if (typeof state === 'undefined' || state.view !== 'study' || state.part !== 'I') return;
+
+    clearTimeout(userScrollDebounce);
+    userScrollDebounce = setTimeout(function () {
+      const card = document.getElementById('activeQuestionCard');
+      if (!card) return;
+      // Nếu người dùng đang kéo xuống xem phần giải thích (.ai-box) -> tôn trọng, không kéo ngược lên
+      const aiBox = card.querySelector('.ai-box');
+      if (aiBox && aiBox.getBoundingClientRect().top < window.innerHeight * 0.85) return;
+
+      const stem = card.querySelector('.q-stem');
+      if (!stem) return;
+      const topOffset = getTopbarOffset();
+      const stemTop = stem.getBoundingClientRect().top;
+
+      // Chỉ căn hít nhẹ khi đầu đề bài vừa đi gần sát vùng đọc chuẩn (bị cắt lỡ cỡ 1 phần nhỏ)
+      if (stemTop > topOffset - 90 && stemTop < topOffset - 12) {
+        smartFrameQuestion('snap');
+      }
+    }, 180);
+  }, { passive: true });
+
+  // Bọc gotoIndex: đổi câu mượt, giữ ổn định chiều cao và tự căn thấy trọn câu hỏi tiếp theo
   if (typeof gotoIndex === 'function') {
-    const _origGotoIndexSA = gotoIndex;
     gotoIndex = function (idx) {
       const mv = document.getElementById('mainView');
-      const prevY = window.scrollY;
       const prevH = mv ? mv.offsetHeight : 0;
-      const prevCard = document.getElementById('activeQuestionCard');
-      const prevCardRect = prevCard ? prevCard.getBoundingClientRect() : null;
-      const offset = getTopbarOffset();
-      const wasCardVisibleAtTop = prevCardRect && prevCardRect.top >= (offset - 12) && prevCardRect.top <= (window.innerHeight * 0.5);
-
       if (mv && prevH > 0) mv.style.minHeight = prevH + 'px';
 
-      // Gọi logic gốc nhưng giữ nguyên vị trí nhìn mượt mà
       cancelAutoNext(false);
       const list = typeof getQuestions === 'function'
         ? getQuestions(state.lesson, state.part, state.part === 'I' ? state.level : null)
@@ -6167,19 +6296,29 @@ button,
       if (typeof saveState === 'function') saveState(true);
       if (typeof renderStudy === 'function') renderStudy();
 
-      if (wasCardVisibleAtTop) {
-        // Đang nhìn trọn câu hỏi -> giữ nguyên 100% vị trí cuộn hiện tại
-        window.scrollTo({ top: prevY, behavior: 'auto' });
-        const card = document.getElementById('activeQuestionCard');
-        if (card) card.classList.add('sa-switch');
-      } else {
-        // Đang cuộn sâu bên dưới -> căn vừa khít để thấy toàn bộ câu hỏi tiếp theo
-        keepQuestionCardComfortablyInView(true);
+      const card = document.getElementById('activeQuestionCard');
+      if (card) {
+        card.classList.remove('sa-switch');
+        void card.offsetWidth;
+        card.classList.add('sa-switch');
       }
 
       requestAnimationFrame(() => {
-        if (mv) mv.style.minHeight = '';
+        smartFrameQuestion('switch');
+        setTimeout(() => {
+          if (mv) mv.style.minHeight = '';
+        }, 240);
       });
+    };
+  }
+
+  // Khi vừa mở một phần học mới -> tự căn nhẹ vào trọn câu hỏi đầu tiên
+  if (typeof openSection === 'function') {
+    const _origOpenSectionSA = openSection;
+    openSection = function () {
+      const res = _origOpenSectionSA.apply(this, arguments);
+      setTimeout(() => smartFrameQuestion('switch'), 90);
+      return res;
     };
   }
 })();
