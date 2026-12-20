@@ -4075,5 +4075,244 @@ body.mobile-ui .wm-hero { font-size: clamp(42px, 14vw, 88px); }
   };
 })();
 </script>
+
+<style>
+/* =========================================================================
+ * MODULE NÂNG CẤP GIAO DIỆN: OBSIDIAN AURORA LIGHT PRO + HIGH FPS ENGINE
+ * Mặc định Sáng · Bảng màu Sứ/Lavender/Tím Obsidian · GPU 60-144Hz · Đồng bộ GitHub
+ * ========================================================================= */
+
+/* 1. BẢNG MÀU LIGHT MODE CAO CẤP (MẶC ĐỊNH) */
+body.light-mode {
+  --bg: #FAF9FE;
+  --bg-2: #F2EEFD;
+  --surface: rgba(255, 255, 255, 0.96);
+  --surface-solid: #FFFFFF;
+  --surface-elev: #F8F6FE;
+  --surface-hover: #EFEBFB;
+  --border: rgba(109, 40, 217, 0.16);
+  --border-soft: rgba(22, 20, 43, 0.08);
+  --border-glow: rgba(2, 132, 199, 0.42);
+
+  --aurora-purple: #7C3AED;
+  --aurora-violet: #6D28D9;
+  --aurora-electric: #0284C7;
+  --aurora-cyan: #0891B2;
+  --silver: #16142B;
+  --text: #1E1B3A;
+  --text-2: #3B4256;
+  --text-muted: #64748B;
+
+  --green: #059669;
+  --green-bg: #ECFDF5;
+  --green-border: #6EE7B7;
+  --red: #E11D48;
+  --red-bg: #FFF1F2;
+  --red-border: #FDA4AF;
+  --amber: #D97706;
+  --amber-bg: #FFFBEB;
+  --amber-border: #FCD34D;
+
+  --shadow: 0 4px 18px rgba(76, 29, 149, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-glow: 0 0 0 1px rgba(109, 40, 217, 0.12), 0 10px 28px rgba(76, 29, 149, 0.08);
+}
+
+/* Nền Aurora Sáng cực nhẹ, không lạm dụng blur/glow */
+body.light-mode .aurora-ambient {
+  background:
+    radial-gradient(ellipse 60% 45% at 8% 4%, rgba(124, 58, 237, 0.09), transparent 60%),
+    radial-gradient(ellipse 52% 42% at 92% 10%, rgba(14, 165, 233, 0.08), transparent 58%),
+    radial-gradient(ellipse 48% 40% at 50% 96%, rgba(168, 85, 247, 0.06), transparent 62%);
+}
+
+/* Hero Banner Gradient Tím Obsidian + Xanh Sapphire có chiều sâu */
+body.light-mode .hero-bento {
+  background: linear-gradient(132deg, #1E1348 0%, #3B1D82 48%, #0E4D7A 100%);
+  border: 1px solid rgba(124, 58, 237, 0.28);
+  box-shadow: 0 14px 34px rgba(59, 29, 130, 0.22);
+}
+.hero-bento::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 84% 22%, rgba(56, 189, 248, 0.22), transparent 46%);
+}
+
+/* Sidebar & Topbar thanh lịch hơn trên nền sáng */
+body.light-mode .sidebar {
+  background: #FFFFFF;
+  border-right: 1px solid rgba(109, 40, 217, 0.12);
+  box-shadow: 2px 0 16px rgba(30, 27, 58, 0.03);
+}
+body.light-mode .topbar {
+  background: rgba(250, 249, 254, 0.92);
+  border-bottom: 1px solid rgba(109, 40, 217, 0.12);
+}
+
+/* 2. TỐI ƯU HIỆU NĂNG — FPS CAO THỰC TẾ (GPU COMPOSITED, ZERO LAYOUT THRASH) */
+.bento-card,
+.lesson-card,
+.q-card,
+.nav-panel,
+.opt-card,
+.ds-row {
+  contain: layout style;
+}
+
+.bento-card,
+.lesson-card,
+.opt-card,
+.btn,
+.icon-btn,
+.nav-btn {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.16s ease,
+              background-color 0.16s ease,
+              box-shadow 0.16s ease;
+}
+
+.lesson-card:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow: 0 12px 28px rgba(109, 40, 217, 0.12);
+}
+.opt-card:hover {
+  transform: translate3d(3px, 0, 0);
+}
+.opt-card:active,
+.btn:active,
+.icon-btn:active {
+  transform: scale(0.985) translateZ(0);
+}
+
+/* Hiệu ứng chuyển trang mượt */
+@keyframes oaFadeSlide {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.oa-view-enter {
+  animation: oaFadeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Chỉ báo FPS màu sắc trực quan */
+.fps-chip.fps-high {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+body:not(.light-mode) .fps-chip.fps-high {
+  color: #4ADE80;
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.38);
+}
+
+/* Scrollbar tinh tế */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.24);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(124, 58, 237, 0.42); }
+
+/* Tôn trọng cài đặt giảm chuyển động của hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+  .oa-view-enter, .q-card.anim-enter, .opt-card.anim-right, .opt-card.anim-wrong {
+    animation: none !important;
+  }
+  * { transition-duration: 0.01ms !important; }
+}
+</style>
+
+<script>
+/* =========================================================================
+ * MODULE NÂNG CẤP UI/UX: MẶC ĐỊNH SÁNG · CÂU MỞ ĐẦU THPT · FPS CAO
+ * Hoạt động đồng bộ trên cả Google Apps Script và GitHub Pages
+ * ========================================================================= */
+(function () {
+  if (window.__UI_UPGRADE_V3_LOADED__) return;
+  window.__UI_UPGRADE_V3_LOADED__ = true;
+
+  const THEME_INIT_KEY = 'ls12_ui_light_default_v3';
+
+  // 1. Mặc định bật chế độ SÁNG (Light Mode) nếu người dùng chưa tự chuyển sang Tối sau bản nâng cấp này
+  try {
+    const userChoseTheme = localStorage.getItem(THEME_INIT_KEY);
+    if (!userChoseTheme && typeof state !== 'undefined') {
+      state.lightMode = true;
+      if (typeof applyAppearance === 'function') applyAppearance();
+      if (typeof saveState === 'function') saveState(false);
+    }
+  } catch (e) {}
+
+  // Ghi nhớ khi người dùng chủ động bấm nút chuyển Sáng/Tối
+  if (typeof toggleTheme === 'function') {
+    const _origToggleTheme = toggleTheme;
+    toggleTheme = function () {
+      try { localStorage.setItem(THEME_INIT_KEY, '1'); } catch (e) {}
+      _origToggleTheme();
+    };
+  }
+
+  // 2. Cập nhật câu mở đầu Hero Banner thành "Chào bạn! Sẵn sàng chinh phục kì thi THPT"
+  if (typeof renderHome === 'function') {
+    const _origRenderHomeUI = renderHome;
+    renderHome = function () {
+      _origRenderHomeUI();
+      const mv = document.getElementById('mainView');
+      if (!mv) return;
+      const h1 = mv.querySelector('.hero-title');
+      if (h1) {
+        h1.textContent = 'Chào bạn! Sẵn sàng chinh phục kì thi THPT';
+      }
+      mv.classList.remove('oa-view-enter');
+      void mv.offsetWidth;
+      mv.classList.add('oa-view-enter');
+    };
+  }
+
+  // 3. Hiệu ứng chuyển trang mượt cho các tab khác
+  ['renderStudy', 'renderStats', 'renderSearch', 'renderCloudSync'].forEach((fnName) => {
+    if (typeof window[fnName] === 'function') {
+      const orig = window[fnName];
+      window[fnName] = function () {
+        orig.apply(this, arguments);
+        const mv = document.getElementById('mainView');
+        if (mv) {
+          mv.classList.remove('oa-view-enter');
+          void mv.offsetWidth;
+          mv.classList.add('oa-view-enter');
+        }
+      };
+    }
+  });
+
+  // 4. Đồng hồ FPS thực tế (requestAnimationFrame) — không giả lập, hiển thị màu xanh khi >= 55 FPS
+  const fpsEl = document.getElementById('fpsBadge');
+  if (fpsEl) {
+    let frames = 0;
+    let lastT = performance.now();
+    function tickHighFps(now) {
+      frames++;
+      if (now - lastT >= 750) {
+        const fps = Math.round((frames * 1000) / (now - lastT));
+        if (!document.hidden && fpsEl) {
+          fpsEl.textContent = 'FPS: ' + fps;
+          fpsEl.classList.toggle('fps-high', fps >= 55);
+        }
+        frames = 0;
+        lastT = now;
+      }
+      requestAnimationFrame(tickHighFps);
+    }
+    requestAnimationFrame(tickHighFps);
+  }
+
+  // Render lại trang chủ ngay nếu đang ở trang tổng quan
+  if (typeof state !== 'undefined' && state.view === 'home' && typeof renderHome === 'function') {
+    renderHome();
+  }
+})();
+</script>
 </body>
 </html>
