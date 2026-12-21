@@ -1,0 +1,1252 @@
+[
+  {
+    "num": 51,
+    "stem": "Nếu viết theo tần suất \\(f_i = \\dfrac{n_i}{n}\\) của từng nhóm, công thức tính gọn của phương sai \\(S^2\\) là",
+    "correct": [
+      "\\(S^2 = \\sum_{i=1}^{k} f_i c_i^2 - (\\bar{x})^2\\)",
+      "Đúng vì từ \\(S^2 = \\dfrac{1}{n}\\sum n_i c_i^2 - (\\bar{x})^2\\) thay \\(\\dfrac{n_i}{n} = f_i\\) ta được \\(\\sum f_i c_i^2 - (\\bar{x})^2\\)."
+    ],
+    "wrongs": [
+      [
+        "\\(S^2 = \\sum_{i=1}^{k} f_i c_i^2 + (\\bar{x})^2\\)",
+        "Sai dấu: phải trừ đi \\((\\bar{x})^2\\), không phải cộng."
+      ],
+      [
+        "\\(S^2 = \\left(\\sum_{i=1}^{k} f_i c_i\\right)^2 - (\\bar{x})^2\\)",
+        "Sai vì \\(\\sum f_i c_i = \\bar{x}\\), nên hiệu này luôn bằng \\(0\\)."
+      ],
+      [
+        "\\(S^2 = \\dfrac{1}{n}\\sum_{i=1}^{k} f_i c_i^2 - (\\bar{x})^2\\)",
+        "Sai vì tần suất \\(f_i\\) đã chứa thừa số \\(\\dfrac{1}{n}\\) rồi, chia thêm \\(n\\) là sai."
+      ]
+    ],
+    "trap": "Đừng nhầm \\(\\sum f_i c_i^2\\) (bình phương từng \\(c_i\\) rồi nhân \\(f_i\\)) với \\(\\left(\\sum f_i c_i\\right)^2 = (\\bar{x})^2\\).",
+    "key": "Công thức gọn theo tần suất: \\(S^2 = \\sum_{i=1}^{k} f_i c_i^2 - (\\bar{x})^2\\).",
+    "tables": []
+  },
+  {
+    "num": 52,
+    "stem": "Khẳng định nào sau đây đúng về mối liên hệ giữa phương sai \\(S^2\\) và độ lệch chuẩn \\(S\\) của mẫu số liệu ghép nhóm?",
+    "correct": [
+      "Phương sai bằng bình phương của độ lệch chuẩn (\\(S^2 = (S)^2\\)).",
+      "Đúng theo định nghĩa: độ lệch chuẩn \\(S\\) là căn bậc hai số học của phương sai \\(S^2 \\ge 0\\), nên bình phương độ lệch chuẩn đúng bằng phương sai."
+    ],
+    "wrongs": [
+      [
+        "Phương sai là căn bậc hai số học của độ lệch chuẩn.",
+        "Sai vì đảo ngược quan hệ: độ lệch chuẩn mới là căn bậc hai số học của phương sai."
+      ],
+      [
+        "Phương sai luôn gấp đôi độ lệch chuẩn.",
+        "Sai vì bình phương không phải là nhân đôi (chỉ bằng nhau tại \\(S = 0\\) hoặc \\(S = 2\\))."
+      ],
+      [
+        "Phương sai luôn bằng một nửa độ lệch chuẩn.",
+        "Sai hoàn toàn về định nghĩa liên hệ giữa \\(S^2\\) và \\(S\\)."
+      ]
+    ],
+    "trap": "Cặp ngược hay gài bẫy: \\(S = \\sqrt{S^2}\\) (độ lệch chuẩn = căn phương sai) \\(\\Leftrightarrow S^2 = (S)^2\\) (phương sai = bình phương độ lệch chuẩn).",
+    "key": "Phương sai là bình phương của độ lệch chuẩn.",
+    "tables": []
+  },
+  {
+    "num": 53,
+    "stem": "Nếu các giá trị của một mẫu số liệu ghép nhóm có đơn vị đo là giây (s), thì đơn vị của phương sai \\(S^2\\) là",
+    "correct": [
+      "\\(\\text{s}^2\\).",
+      "Đúng vì trong công thức \\(S^2 = \\dfrac{1}{n}\\sum n_i(c_i - \\bar{x})^2\\), độ lệch \\((c_i - \\bar{x})\\) có đơn vị s nên khi bình phương cho đơn vị \\(\\text{s}^2\\)."
+    ],
+    "wrongs": [
+      [
+        "s.",
+        "Sai vì đơn vị s là của khoảng biến thiên \\(R\\), khoảng tứ phân vị \\(\\Delta_Q\\), số trung bình \\(\\bar{x}\\) và độ lệch chuẩn \\(S\\)."
+      ],
+      [
+        "\\(\\sqrt{\\text{s}}\\).",
+        "Sai vì phương sai là bình phương độ lệch chứ không phải căn bậc hai."
+      ],
+      [
+        "Không có đơn vị đo.",
+        "Sai vì phương sai luôn có đơn vị là bình phương đơn vị của mẫu số liệu gốc."
+      ]
+    ],
+    "trap": "Trong 4 số đặc trưng Chương III, chỉ DUY NHẤT phương sai \\(S^2\\) có đơn vị là bình phương đơn vị gốc.",
+    "key": "Đơn vị mẫu là s \\(\\Rightarrow\\) đơn vị phương sai \\(S^2\\) là \\(\\text{s}^2\\).",
+    "tables": []
+  },
+  {
+    "num": 54,
+    "stem": "Trong định nghĩa phương sai \\(S^2 = \\dfrac{1}{n}\\sum_{i=1}^{k} n_i(c_i - \\bar{x})^2\\), tại sao người ta lại bình phương các độ lệch \\((c_i - \\bar{x})\\)?",
+    "correct": [
+      "Để các độ lệch âm và dương không triệt tiêu lẫn nhau khi cộng lại, đồng thời phản ánh mạnh hơn các giá trị lệch xa số trung bình.",
+      "Đúng bản chất toán học: luôn có \\(\\sum n_i(c_i - \\bar{x}) = 0\\), nên phải bình phương để đo đúng mức độ lệch khỏi \\(\\bar{x}\\)."
+    ],
+    "wrongs": [
+      [
+        "Để làm cho phương sai có cùng đơn vị đo với mẫu số liệu gốc.",
+        "Sai vì việc bình phương lại làm đơn vị bị bình phương lên (khác đơn vị gốc); phải lấy căn ra \\(S\\) mới quay về đơn vị gốc."
+      ],
+      [
+        "Để làm cho phương sai hoàn toàn không bị ảnh hưởng bởi các giá trị ngoại lệ.",
+        "Sai ngược hẳn: bình phương làm độ lệch lớn tăng lên gấp bội nên càng nhạy cảm với ngoại lệ."
+      ],
+      [
+        "Để kết quả phương sai luôn bằng khoảng biến thiên \\(R\\).",
+        "Sai vì phương sai và khoảng biến thiên là hai đại lượng hoàn toàn khác nhau."
+      ]
+    ],
+    "trap": "Nhớ lí do dùng bình phương: (1) \\(\\sum n_i(c_i - \\bar{x}) = 0\\), (2) khuếch đại độ lệch lớn.",
+    "key": "Bình phương \\((c_i - \\bar{x})^2\\) giúp các độ lệch trái dấu không triệt tiêu nhau.",
+    "tables": []
+  },
+  {
+    "num": 55,
+    "stem": "Phương sai \\(S^2\\) của mẫu số liệu ghép nhóm dùng để đo mức độ phân tán của các số liệu xung quanh đại lượng nào sau đây?",
+    "correct": [
+      "Số trung bình \\(\\bar{x}\\).",
+      "Đúng theo định nghĩa \\(S^2 = \\dfrac{1}{n}\\sum n_i(c_i - \\bar{x})^2\\), trong đó độ lệch được tính trực tiếp so với số trung bình \\(\\bar{x}\\)."
+    ],
+    "wrongs": [
+      [
+        "Trung vị \\(M_e\\).",
+        "Sai vì công thức phương sai không chứa trung vị \\(M_e\\)."
+      ],
+      [
+        "Mốt \\(M_o\\).",
+        "Sai vì mốt là giá trị có tần số lớn nhất, không phải tâm đo của phương sai."
+      ],
+      [
+        "Tứ phân vị thứ nhất \\(Q_1\\).",
+        "Sai vì \\(Q_1\\) chỉ dùng để xác định nửa dưới và khoảng tứ phân vị \\(\\Delta_Q\\)."
+      ]
+    ],
+    "trap": "\\(S^2\\) và \\(S\\) luôn đo mức độ phân tán xung quanh SỐ TRUNG BÌNH \\(\\bar{x}\\).",
+    "key": "Phương sai \\(S^2\\) đo độ phân tán quanh số trung bình \\(\\bar{x}\\).",
+    "tables": []
+  },
+  {
+    "num": 56,
+    "stem": "Ý nghĩa độ lớn của phương sai \\(S^2\\) đối với mẫu số liệu ghép nhóm là",
+    "correct": [
+      "phương sai càng lớn thì các số liệu càng phân tán (càng lệch xa số trung bình), phương sai càng nhỏ thì các số liệu càng tập trung quanh số trung bình.",
+      "Đúng nguyên văn ý nghĩa trong SGK Toán 12."
+    ],
+    "wrongs": [
+      [
+        "phương sai càng lớn thì các số liệu càng tập trung sát số trung bình.",
+        "Sai ngược ý nghĩa: phân tán rộng mới cho phương sai lớn."
+      ],
+      [
+        "phương sai càng lớn thì số trung bình \\(\\bar{x}\\) của mẫu số liệu càng lớn.",
+        "Sai vì phương sai đo độ trải rộng quanh \\(\\bar{x}\\), độc lập với việc \\(\\bar{x}\\) lớn hay nhỏ."
+      ],
+      [
+        "phương sai càng nhỏ thì độ bất thường (ngoại lệ) của mẫu càng lớn.",
+        "Sai vì dữ liệu càng đồng đều thì phương sai càng nhỏ."
+      ]
+    ],
+    "trap": "\\(S^2\\) càng lớn \\(\\Leftrightarrow\\) càng phân tán; \\(S^2\\) càng nhỏ \\(\\Leftrightarrow\\) càng tập trung, ổn định.",
+    "key": "Phương sai càng lớn thì mẫu số liệu càng phân tán.",
+    "tables": []
+  },
+  {
+    "num": 57,
+    "stem": "Với mọi mẫu số liệu ghép nhóm hợp lệ, giá trị của phương sai \\(S^2\\) luôn thỏa mãn điều kiện nào sau đây?",
+    "correct": [
+      "\\(S^2 \\ge 0\\)",
+      "Đúng vì mỗi số hạng \\(n_i(c_i - \\bar{x})^2 \\ge 0\\) và cỡ mẫu \\(n > 0\\) nên \\(S^2 \\ge 0\\)."
+    ],
+    "wrongs": [
+      [
+        "\\(S^2 > 0\\)",
+        "Sai vì bỏ sót dấu bằng: nếu mọi số liệu nằm gọn trong một nhóm duy nhất thì \\(c_1 = \\bar{x}\\) nên \\(S^2 = 0\\)."
+      ],
+      [
+        "\\(S^2 \\ge 1\\)",
+        "Sai vì phương sai hoàn toàn có thể nằm trong khoảng \\([0; 1)\\), chẳng hạn \\(0{,}25\\)."
+      ],
+      [
+        "\\(0 < S^2 \\le R\\)",
+        "Sai cả hai phía: \\(S^2\\) có thể bằng \\(0\\) và có thể lớn hơn \\(R\\) (ví dụ \\(R = 10, S = 4 \\Rightarrow S^2 = 16 > 10\\))."
+      ]
+    ],
+    "trap": "Cẩn thận bẫy 'luôn dương' (\\(> 0\\)) thay vì 'luôn không âm' (\\(\\ge 0\\))!",
+    "key": "Phương sai luôn không âm: \\(S^2 \\ge 0\\).",
+    "tables": []
+  },
+  {
+    "num": 58,
+    "stem": "Phương sai \\(S^2\\) của một mẫu số liệu ghép nhóm bằng \\(0\\) khi và chỉ khi",
+    "correct": [
+      "tất cả các giá trị đại diện \\(c_i\\) của những nhóm có tần số dương (\\(n_i > 0\\)) đều bằng số trung bình \\(\\bar{x}\\).",
+      "Đúng vì \\(\\dfrac{1}{n}\\sum n_i(c_i-\\bar{x})^2 = 0 \\Leftrightarrow n_i(c_i-\\bar{x})^2 = 0\\ \\forall i \\Leftrightarrow c_i = \\bar{x}\\) với mọi nhóm có \\(n_i > 0\\) (khi các nhóm rời nhau thì toàn bộ dữ liệu nằm trong cùng \\(1\\) nhóm)."
+    ],
+    "wrongs": [
+      [
+        "số trung bình cộng \\(\\bar{x}\\) của mẫu số liệu bằng \\(0\\).",
+        "Sai vì dữ liệu đối xứng quanh \\(0\\) như \\(\\{-5; 5\\}\\) có \\(\\bar{x} = 0\\) nhưng \\(S^2 = 25 > 0\\)."
+      ],
+      [
+        "tần số của mọi nhóm trong bảng số liệu đều bằng nhau.",
+        "Sai vì phân bố đều qua nhiều nhóm thì các \\(c_i\\) khác nhau nên \\(S^2 > 0\\)."
+      ],
+      [
+        "tổng các độ lệch \\(\\sum n_i(c_i - \\bar{x})\\) bằng \\(0\\).",
+        "Sai vì \\(\\sum n_i(c_i - \\bar{x}) = 0\\) đúng với mọi mẫu số liệu bất kì, không kéo theo \\(S^2 = 0\\)."
+      ]
+    ],
+    "trap": "Với các nhóm rời nhau \\([u_i; u_{i+1})\\), các \\(c_i\\) phân biệt nên \\(S^2 = 0\\) khi toàn bộ số liệu dồn vào đúng 1 nhóm.",
+    "key": "\\(S^2 = 0 \\Leftrightarrow c_i = \\bar{x}\\) với mọi nhóm có \\(n_i > 0\\).",
+    "tables": []
+  },
+  {
+    "num": 59,
+    "stem": "Một ý nghĩa thống kê của phương sai của mẫu số liệu ghép nhóm là",
+    "correct": [
+      "Phương sai của mẫu số liệu ghép nhóm là giá trị xấp xỉ của phương sai của mẫu số liệu gốc, dùng để đo mức độ phân tán quanh số trung bình.",
+      "Đúng chuẩn định nghĩa ý nghĩa SGK Toán 12."
+    ],
+    "wrongs": [
+      [
+        "Phương sai của mẫu số liệu ghép nhóm luôn lớn hơn phương sai của mẫu số liệu gốc.",
+        "Sai vì phương sai ghép nhóm có thể lớn hơn, bằng hoặc nhỏ hơn phương sai mẫu gốc tùy cách phân bố trong từng nhóm."
+      ],
+      [
+        "Phương sai của mẫu số liệu ghép nhóm luôn nhỏ hơn phương sai của mẫu số liệu gốc.",
+        "Sai vì không có bất đẳng thức một chiều cố định giữa phương sai ghép nhóm và gốc."
+      ],
+      [
+        "Phương sai của mẫu số liệu ghép nhóm giúp xác định các giá trị không bất thường bằng quy tắc \\(1{,}5\\).",
+        "Sai vì quy tắc \\(1{,}5\\) gắn với khoảng tứ phân vị \\(\\Delta_Q\\), không phải phương sai \\(S^2\\)."
+      ]
+    ],
+    "trap": "Chỉ có \\(R_{\\text{ghép}} \\ge R_{\\text{gốc}}\\) là luôn đúng; còn \\(S^2\\) và \\(S\\) ghép nhóm chỉ XẤP XỈ mẫu gốc.",
+    "key": "\\(S^2_{\\text{ghép nhóm}}\\) xấp xỉ \\(S^2_{\\text{gốc}}\\).",
+    "tables": []
+  },
+  {
+    "num": 60,
+    "stem": "Tại sao phương sai của mẫu số liệu ghép nhóm chỉ là giá trị xấp xỉ cho phương sai của mẫu số liệu gốc?",
+    "correct": [
+      "Vì khi tính toán, ta thay thế mọi giá trị thuộc mỗi nhóm bằng giá trị đại diện \\(c_i\\) của nhóm đó nên làm mất thông tin chi tiết bên trong nhóm.",
+      "Đúng bản chất phép ghép nhóm trong SGK Toán 12."
+    ],
+    "wrongs": [
+      [
+        "Vì trong công thức SGK Toán 12 đã bỏ đi hệ số \\(2\\) phía trước dấu tổng.",
+        "Sai vì không hề có hệ số \\(2\\) nào bị lược bỏ."
+      ],
+      [
+        "Vì giá trị đại diện \\(c_i\\) chỉ được tính cho nhóm đầu và nhóm cuối.",
+        "Sai vì \\(c_i\\) được tính cho mọi nhóm có tần số dương trong bảng."
+      ],
+      [
+        "Vì số trung bình \\(\\bar{x}\\) của mẫu ghép nhóm luôn được làm tròn xuống số nguyên.",
+        "Sai vì không có quy tắc làm tròn xuống số nguyên nào khi tính \\(\\bar{x}\\) và \\(S^2\\)."
+      ]
+    ],
+    "trap": "Ghép nhóm thay các giá trị thực trong nhóm bằng trung điểm \\(c_i\\) nên \\(\\bar{x}, S^2, S\\) chỉ là xấp xỉ.",
+    "key": "\\(S^2\\) ghép nhóm xấp xỉ \\(S^2\\) gốc do dùng giá trị đại diện \\(c_i\\).",
+    "tables": []
+  },
+  {
+    "num": 61,
+    "stem": "Khẳng định nào sau đây đúng về mức độ nhạy cảm của phương sai \\(S^2\\) đối với các giá trị ngoại lệ (giá trị bất thường)?",
+    "correct": [
+      "Phương sai \\(S^2\\) bị ảnh hưởng mạnh bởi các giá trị ngoại lệ vì dùng mọi giá trị đại diện và bình phương độ lệch so với \\(\\bar{x}\\).",
+      "Đúng: một giá trị ngoại lệ vừa kéo lệch \\(\\bar{x}\\), vừa làm \\((c_i - \\bar{x})^2\\) tăng lên theo bình phương."
+    ],
+    "wrongs": [
+      [
+        "Phương sai \\(S^2\\) hoàn toàn không bị ảnh hưởng bởi các giá trị ngoại lệ.",
+        "Sai vì chỉ \\(\\Delta_Q\\) không bị ảnh hưởng ngoại lệ, còn \\(S^2\\) (và \\(S\\)) rất nhạy cảm."
+      ],
+      [
+        "Phương sai \\(S^2\\) chỉ bị ảnh hưởng bởi các nhóm có tần số lớn nhất ở giữa bảng.",
+        "Sai vì dù nhóm ngoại lệ có tần số nhỏ (thậm chí bằng \\(1\\)), bình phương khoảng cách rất lớn vẫn kéo vọt \\(S^2\\)."
+      ],
+      [
+        "Phương sai \\(S^2\\) tự động loại bỏ các giá trị nằm ngoài \\([Q_1 - 1{,}5\\Delta_Q; Q_3 + 1{,}5\\Delta_Q]\\).",
+        "Sai vì công thức \\(S^2\\) tính trên toàn bộ \\(n\\) quan sát."
+      ]
+    ],
+    "trap": "Trong 4 đại lượng Chương III: \\(R, S^2, S\\) đều nhạy cảm ngoại lệ; riêng \\(\\Delta_Q\\) không bị ảnh hưởng.",
+    "key": "\\(S^2\\) rất nhạy cảm với giá trị ngoại lệ.",
+    "tables": []
+  },
+  {
+    "num": 62,
+    "stem": "Hạn chế chủ yếu của phương sai \\(S^2\\) khi giải thích trực tiếp ý nghĩa trong thực tế là gì?",
+    "correct": [
+      "Phương sai có đơn vị là bình phương đơn vị đo của mẫu số liệu gốc nên khó hình dung và so sánh trực tiếp với số trung bình.",
+      "Đúng theo lí giải của SGK Toán 12 khi giới thiệu độ lệch chuẩn \\(S = \\sqrt{S^2}\\)."
+    ],
+    "wrongs": [
+      [
+        "Phương sai không sử dụng đến dữ liệu của các nhóm nằm ở giữa bảng.",
+        "Sai vì \\(S^2\\) sử dụng toàn bộ mọi nhóm, ngược với nhược điểm của \\(R\\)."
+      ],
+      [
+        "Phương sai luôn nhận giá trị nhỏ hơn \\(0\\) khi dữ liệu âm.",
+        "Sai vì \\((c_i - \\bar{x})^2 \\ge 0\\) nên \\(S^2 \\ge 0\\) dù dữ liệu âm hay dương."
+      ],
+      [
+        "Phương sai không thể dùng để so sánh độ ổn định của hai mẫu có cùng đơn vị đo và trung bình gần nhau.",
+        "Sai vì phương sai vẫn so sánh được bình thường; cùng chiều với độ lệch chuẩn."
+      ]
+    ],
+    "trap": "Hạn chế về đơn vị (bình phương đơn vị) của \\(S^2\\) chính là lí do ra đời độ lệch chuẩn \\(S\\).",
+    "key": "\\(S^2\\) khó diễn giải trực tiếp vì mang bình phương đơn vị gốc.",
+    "tables": []
+  },
+  {
+    "num": 63,
+    "stem": "Từ tính chất \\(S^2 = \\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2 - (\\bar{x})^2 \\ge 0\\), bất đẳng thức nào sau đây luôn đúng với mọi mẫu số liệu ghép nhóm?",
+    "correct": [
+      "\\(\\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2 \\ge (\\bar{x})^2\\)",
+      "Đúng vì chuyển vế \\((\\bar{x})^2\\) từ công thức \\(S^2 \\ge 0\\) (cũng là hệ quả của bất đẳng thức Cauchy–Schwarz)."
+    ],
+    "wrongs": [
+      [
+        "\\(\\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2 \\le (\\bar{x})^2\\)",
+        "Sai chiều bất đẳng thức: nếu xảy ra dấu \\(<\\) thì \\(S^2 < 0\\) (vô lí)."
+      ],
+      [
+        "\\(\\sum_{i=1}^{k} n_i c_i^2 = (\\bar{x})^2\\)",
+        "Sai vì còn thiếu chia cho \\(n\\) và chỉ xảy ra dấu bằng khi \\(S^2 = 0\\)."
+      ],
+      [
+        "\\(\\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2 \\ge \\bar{x}\\)",
+        "Sai vì không so sánh trực tiếp tổng bình phương với bậc nhất khi \\(0 < \\bar{x} < 1\\) (ví dụ \\(c_1 = 0{,}5 \\Rightarrow 0{,}25 < 0{,}5\\))."
+      ]
+    ],
+    "trap": "Khi \\(\\bar{x} \\in (0; 1)\\) thì \\((\\bar{x})^2 < \\bar{x}\\), nên chỉ chắc chắn \\(\\dfrac{1}{n}\\sum n_i c_i^2 \\ge (\\bar{x})^2\\).",
+    "key": "Luôn có \\(\\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2 \\ge (\\bar{x})^2\\).",
+    "tables": []
+  },
+  {
+    "num": 64,
+    "stem": "Hai mẫu số liệu ghép nhóm \\(A\\) và \\(B\\) cùng đơn vị đo có cùng số trung bình (\\(\\bar{x}_A = \\bar{x}_B\\)) và phương sai thỏa mãn \\(S_A^2 < S_B^2\\). Nhận xét nào sau đây đúng?",
+    "correct": [
+      "Số liệu ở mẫu \\(A\\) tập trung gần số trung bình hơn (đồng đều hơn) so với mẫu \\(B\\).",
+      "Đúng vì phương sai nhỏ hơn chứng tỏ độ lệch bình phương trung bình khỏi \\(\\bar{x}\\) nhỏ hơn."
+    ],
+    "wrongs": [
+      [
+        "Số liệu ở mẫu \\(A\\) phân tán hơn so với mẫu \\(B\\).",
+        "Sai ngược ý nghĩa: phương sai càng nhỏ thì càng tập trung."
+      ],
+      [
+        "Cỡ mẫu của \\(A\\) bắt buộc phải nhỏ hơn cỡ mẫu của \\(B\\).",
+        "Sai vì phương sai đã chia cho \\(n\\), không phản ánh việc cỡ mẫu lớn hay nhỏ."
+      ],
+      [
+        "Giá trị lớn nhất của mẫu \\(A\\) chắc chắn lớn hơn giá trị lớn nhất của mẫu \\(B\\).",
+        "Sai vì phương sai không quyết định giá trị cực đại."
+      ]
+    ],
+    "trap": "Nhớ câu thần chú: \\(S^2\\) nhỏ hơn \\(\\Leftrightarrow\\) đều hơn, tập trung hơn, ổn định hơn.",
+    "key": "Cùng đơn vị, \\(\\bar{x}_A = \\bar{x}_B\\), \\(S_A^2 < S_B^2 \\Rightarrow\\) mẫu \\(A\\) ổn định/đều hơn mẫu \\(B\\).",
+    "tables": []
+  },
+  {
+    "num": 65,
+    "stem": "Nếu cộng thêm cùng một hằng số \\(b\\) (khác \\(0\\)) vào tất cả các đầu mút của mọi nhóm trong mẫu số liệu ghép nhóm (giữ nguyên các tần số), thì số trung bình \\(\\bar{x}\\) và phương sai \\(S^2\\) thay đổi như thế nào?",
+    "correct": [
+      "\\(\\bar{x}\\) tăng thêm \\(b\\), còn phương sai \\(S^2\\) không thay đổi.",
+      "Đúng vì \\(c_{i,\\text{mới}} = c_i + b\\) và \\(\\bar{x}_{\\text{mới}} = \\bar{x} + b\\), nên độ lệch \\((c_{i,\\text{mới}} - \\bar{x}_{\\text{mới}}) = (c_i - \\bar{x})\\) giữ nguyên."
+    ],
+    "wrongs": [
+      [
+        "Cả \\(\\bar{x}\\) và phương sai \\(S^2\\) đều tăng thêm \\(b\\).",
+        "Sai vì phép cộng tịnh tiến không làm thay đổi độ phân tán \\(S^2\\)."
+      ],
+      [
+        "\\(\\bar{x}\\) tăng thêm \\(b\\), còn phương sai \\(S^2\\) tăng thêm \\(b^2\\).",
+        "Sai vì \\(b\\) chỉ cộng chứ không nhân; phép nhân với \\(b\\) mới làm \\(S^2\\) nhân \\(b^2\\)."
+      ],
+      [
+        "Cả \\(\\bar{x}\\) và phương sai \\(S^2\\) đều không thay đổi.",
+        "Sai vì số trung bình \\(\\bar{x}\\) bị dịch chuyển thêm \\(b\\) đơn vị."
+      ]
+    ],
+    "trap": "Cộng \\(+b\\) vào đầu mút: \\(\\bar{x} \\to \\bar{x} + b\\), còn \\(S^2 \\to S^2\\) (không đổi).",
+    "key": "Phép tịnh tiến giữ nguyên phương sai \\(S^2\\) và độ lệch chuẩn \\(S\\).",
+    "tables": []
+  },
+  {
+    "num": 66,
+    "stem": "Nếu nhân tất cả các đầu mút của các nhóm trong mẫu số liệu ghép nhóm với cùng một hằng số \\(a \\ne 0\\) (giữ nguyên tần số và sắp xếp lại nhóm tăng dần nếu \\(a < 0\\)), thì phương sai mới \\(S_{\\text{mới}}^2\\) bằng",
+    "correct": [
+      "\\(a^2 \\cdot S^2\\)",
+      "Đúng vì \\(c_{i,\\text{mới}} = a c_i\\) và \\(\\bar{x}_{\\text{mới}} = a \\bar{x}\\), suy ra \\((c_{i,\\text{mới}} - \\bar{x}_{\\text{mới}})^2 = a^2(c_i - \\bar{x})^2 \\Rightarrow S_{\\text{mới}}^2 = a^2 S^2\\)."
+    ],
+    "wrongs": [
+      [
+        "\\(|a| \\cdot S^2\\)",
+        "Sai vì nhân \\(|a|\\) là quy tắc của \\(R, \\Delta_Q\\) và \\(S\\), còn phương sai \\(S^2\\) phải nhân \\(a^2\\)."
+      ],
+      [
+        "\\(a \\cdot S^2\\)",
+        "Sai vì thiếu bình phương (và nếu \\(a < 0\\) sẽ làm phương sai âm, vô lí)."
+      ],
+      [
+        "\\(S^2\\) (không thay đổi).",
+        "Sai vì độ giãn cách giữa các nhóm đã bị phóng đại/thu nhỏ \\(|a|\\) lần."
+      ]
+    ],
+    "trap": "Quy tắc vàng phép nhân \\(a\\): \\(R, \\Delta_Q, S\\) nhân \\(|a|\\); riêng \\(S^2\\) nhân \\(a^2\\)!",
+    "key": "\\(y = ax + b \\Rightarrow S_y^2 = a^2 S_x^2\\).",
+    "tables": []
+  },
+  {
+    "num": 67,
+    "stem": "Khi sử dụng máy tính cầm tay (ví dụ dòng Casio fx-580VN X) ở chế độ thống kê ghép nhóm để tìm phương sai \\(S^2\\) theo đúng công thức SGK Toán 12 (chia cho \\(n\\)), ta cần đọc kí hiệu nào trên màn hình?",
+    "correct": [
+      "\\(\\sigma_x^2\\)",
+      "Đúng vì trên máy tính Casio, \\(\\sigma_x^2\\) là phương sai chia cho \\(n\\), trùng khớp hoàn toàn với công thức \\(S^2 = \\dfrac{1}{n}\\sum n_i(c_i - \\bar{x})^2\\) của SGK Toán 12."
+    ],
+    "wrongs": [
+      [
+        "\\(s_x^2\\)",
+        "Sai vì \\(s_x^2\\) trên máy tính Casio là phương sai mẫu hiệu chỉnh (chia cho \\(n - 1\\)), lớn hơn giá trị SGK yêu cầu."
+      ],
+      [
+        "\\(\\sigma_x\\)",
+        "Sai vì \\(\\sigma_x\\) là độ lệch chuẩn \\(S\\) (chưa bình phương lên thành \\(S^2\\))."
+      ],
+      [
+        "\\(s_x\\)",
+        "Sai vì \\(s_x\\) là độ lệch chuẩn mẫu hiệu chỉnh (chia cho \\(n - 1\\)), không phải phương sai SGK."
+      ]
+    ],
+    "trap": "CỰC KÌ DỄ NHẦM: SGK Toán 12 ghi \\(s^2 / S^2\\) nhưng lại CHIA \\(n\\) \\(\\Rightarrow\\) trên Casio phải chọn \\(\\sigma_x^2\\) (KHÔNG chọn \\(s_x^2\\))!",
+    "key": "Casio fx-580VN X: phương sai SGK (\\(S^2\\), chia \\(n\\)) \\(\\leftrightarrow \\sigma_x^2\\).",
+    "tables": []
+  },
+  {
+    "num": 68,
+    "stem": "Khẳng định nào sau đây sai khi nói về phương sai \\(S^2\\) của mẫu số liệu ghép nhóm?",
+    "correct": [
+      "Nếu nhân tất cả các tần số \\(n_i\\) với \\(3\\) (giữ nguyên các khoảng nhóm) thì phương sai \\(S^2\\) tăng gấp \\(3\\) lần.",
+      "Sai vì cả tử số \\(\\sum n_i(c_i-\\bar{x})^2\\) lẫn mẫu số \\(n = \\sum n_i\\) đều nhân \\(3\\) nên triệt tiêu hết, phương sai \\(S^2\\) không thay đổi."
+    ],
+    "wrongs": [
+      [
+        "Phương sai luôn không âm (\\(S^2 \\ge 0\\)).",
+        "Đúng theo định nghĩa tổng bình phương không âm chia cho \\(n > 0\\)."
+      ],
+      [
+        "Phương sai có thể được tính bằng công thức \\(S^2 = \\dfrac{1}{n}\\sum n_i c_i^2 - (\\bar{x})^2\\).",
+        "Đúng theo công thức khai triển rút gọn trong SGK."
+      ],
+      [
+        "Phương sai càng lớn thì mẫu số liệu càng phân tán xung quanh số trung bình.",
+        "Đúng theo ý nghĩa thống kê của phương sai."
+      ]
+    ],
+    "trap": "Nhân toàn bộ tần số với cùng số \\(m > 0\\) làm tử và mẫu cùng nhân \\(m\\) nên \\(S^2\\) KHÔNG ĐỔI.",
+    "key": "Nhân mọi tần số \\(n_i\\) với \\(m > 0\\): \\(\\bar{x}, S^2, S\\) đều không thay đổi.",
+    "tables": []
+  },
+  {
+    "num": 69,
+    "stem": "Khẳng định nào sau đây sai?",
+    "correct": [
+      "Phương sai của mẫu số liệu ghép nhóm là căn bậc hai số học của độ lệch chuẩn.",
+      "Sai vì đảo ngược định nghĩa: độ lệch chuẩn mới là căn bậc hai số học của phương sai (\\(S = \\sqrt{S^2}\\)), còn phương sai là bình phương của độ lệch chuẩn."
+    ],
+    "wrongs": [
+      [
+        "Độ lệch chuẩn càng lớn thì mẫu số liệu càng phân tán.",
+        "Đúng theo ý nghĩa thống kê của độ lệch chuẩn."
+      ],
+      [
+        "Độ lệch chuẩn của mẫu số liệu ghép nhóm là căn bậc hai số học của phương sai.",
+        "Đúng nguyên văn định nghĩa SGK Toán 12."
+      ],
+      [
+        "Phương sai càng lớn thì mẫu số liệu càng phân tán.",
+        "Đúng theo ý nghĩa thống kê của phương sai."
+      ]
+    ],
+    "trap": "Đọc rất kĩ chủ ngữ câu định nghĩa: 'Độ lệch chuẩn = căn bậc hai số học của phương sai', không viết ngược!",
+    "key": "Độ lệch chuẩn \\(S = \\sqrt{S^2}\\); phương sai \\(S^2 = (S)^2\\).",
+    "tables": []
+  },
+  {
+    "num": 70,
+    "stem": "Công thức định nghĩa độ lệch chuẩn \\(S\\) của mẫu số liệu ghép nhóm theo SGK Toán 12 là",
+    "correct": [
+      "\\(S = \\sqrt{\\dfrac{1}{n}\\sum_{i=1}^{k} n_i(c_i - \\bar{x})^2}\\)",
+      "Đúng vì độ lệch chuẩn là căn bậc hai số học của phương sai \\(S^2 = \\dfrac{1}{n}\\sum_{i=1}^{k} n_i(c_i - \\bar{x})^2\\)."
+    ],
+    "wrongs": [
+      [
+        "\\(S = \\dfrac{1}{n}\\sum_{i=1}^{k} n_i(c_i - \\bar{x})^2\\)",
+        "Sai vì thiếu dấu căn bậc hai: đây là công thức của phương sai \\(S^2\\)."
+      ],
+      [
+        "\\(S = -\\sqrt{\\dfrac{1}{n}\\sum_{i=1}^{k} n_i(c_i - \\bar{x})^2}\\)",
+        "Sai dấu vì độ lệch chuẩn là căn bậc hai SỐ HỌC nên luôn không âm (\\(S \\ge 0\\))."
+      ],
+      [
+        "\\(S = \\sqrt{\\dfrac{1}{n-1}\\sum_{i=1}^{k} n_i(c_i - \\bar{x})^2}\\)",
+        "Sai mẫu số: SGK Toán 12 dùng cỡ mẫu \\(n\\), không dùng \\(n - 1\\)."
+      ]
+    ],
+    "trap": "Ba bẫy quen thuộc: thiếu căn (\\(= S^2\\)), dấu âm (\\(S \\ge 0\\)), hoặc mẫu số \\(n-1\\).",
+    "key": "Độ lệch chuẩn: \\(S = \\sqrt{S^2} = \\sqrt{\\dfrac{1}{n}\\sum_{i=1}^{k} n_i(c_i - \\bar{x})^2}\\).",
+    "tables": []
+  },
+  {
+    "num": 71,
+    "stem": "Công thức tính gọn nào sau đây đúng cho độ lệch chuẩn \\(S\\) của mẫu số liệu ghép nhóm?",
+    "correct": [
+      "\\(S = \\sqrt{\\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2 - (\\bar{x})^2}\\)",
+      "Đúng vì lấy căn bậc hai số học của công thức tính gọn phương sai \\(S^2 = \\dfrac{1}{n}\\sum n_i c_i^2 - (\\bar{x})^2\\)."
+    ],
+    "wrongs": [
+      [
+        "\\(S = \\sqrt{\\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2} - \\bar{x}\\)",
+        "Sai vì tách căn của một hiệu (\\(\\sqrt{A - B} \\ne \\sqrt{A} - \\sqrt{B}\\))."
+      ],
+      [
+        "\\(S = \\sqrt{\\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2 - \\bar{x}}\\)",
+        "Sai vì quên bình phương số trung bình \\(\\bar{x}\\) bên trong căn."
+      ],
+      [
+        "\\(S = \\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2 - (\\bar{x})^2\\)",
+        "Sai vì quên dấu căn bậc hai; biểu thức này chính là \\(S^2\\)."
+      ]
+    ],
+    "trap": "Nhớ giữ trọn \\((\\bar{x})^2\\) nằm BÊN TRONG dấu căn: \\(\\sqrt{\\dfrac{1}{n}\\sum n_i c_i^2 - (\\bar{x})^2}\\).",
+    "key": "\\(S = \\sqrt{\\dfrac{1}{n}\\sum_{i=1}^{k} n_i c_i^2 - (\\bar{x})^2}\\).",
+    "tables": []
+  },
+  {
+    "num": 72,
+    "stem": "Trong định nghĩa 'Độ lệch chuẩn là căn bậc hai số học của phương sai', tại sao phải nhấn mạnh cụm từ 'số học'?",
+    "correct": [
+      "Vì phương sai không âm (\\(S^2 \\ge 0\\)) và độ lệch chuẩn phải là số không âm (\\(S \\ge 0\\)), không lấy giá trị căn bậc hai âm.",
+      "Đúng chuẩn khái niệm toán học: một số dương có hai căn bậc hai đối nhau, chỉ căn không âm mới gọi là căn bậc hai số học."
+    ],
+    "wrongs": [
+      [
+        "Vì độ lệch chuẩn luôn là một số nguyên dương đếm được.",
+        "Sai vì độ lệch chuẩn có thể là số thập phân, số vô tỉ hoặc bằng \\(0\\)."
+      ],
+      [
+        "Vì phương sai đôi khi nhận giá trị âm nên phải lấy giá trị tuyệt đối.",
+        "Sai vì phương sai luôn thỏa mãn \\(S^2 \\ge 0\\), không bao giờ âm."
+      ],
+      [
+        "Vì độ lệch chuẩn được tính bằng phép cộng các tần số không chia cho \\(n\\).",
+        "Sai vì không liên quan đến ý nghĩa của từ 'số học'."
+      ]
+    ],
+    "trap": "Mọi đại lượng đo mức độ phân tán đều không âm: \\(R \\ge 0, \\Delta_Q \\ge 0, S^2 \\ge 0, S \\ge 0\\).",
+    "key": "'Căn bậc hai số học' bảo đảm \\(S = \\sqrt{S^2} \\ge 0\\).",
+    "tables": []
+  },
+  {
+    "num": 73,
+    "stem": "Ưu điểm nổi bật của độ lệch chuẩn \\(S\\) so với phương sai \\(S^2\\) khi phân tích dữ liệu thực tế là gì?",
+    "correct": [
+      "Độ lệch chuẩn có cùng đơn vị đo với mẫu số liệu gốc (và số trung bình cộng), nên dễ hiểu và dễ so sánh hơn.",
+      "Đúng theo SGK Toán 12: việc lấy căn giúp đưa đơn vị từ bình phương quay về đúng đơn vị ban đầu."
+    ],
+    "wrongs": [
+      [
+        "Độ lệch chuẩn hoàn toàn không bị ảnh hưởng bởi các giá trị ngoại lệ.",
+        "Sai vì \\(S = \\sqrt{S^2}\\) vẫn chịu ảnh hưởng mạnh của giá trị ngoại lệ giống như \\(S^2\\)."
+      ],
+      [
+        "Độ lệch chuẩn dễ tính hơn khoảng biến thiên \\(R\\) trong mọi trường hợp.",
+        "Sai vì \\(R\\) chỉ cần làm \\(1\\) phép trừ hai đầu mút, đơn giản hơn nhiều so với tính \\(S\\)."
+      ],
+      [
+        "Độ lệch chuẩn luôn có giá trị nhỏ hơn phương sai với mọi mẫu số liệu.",
+        "Sai vì nếu \\(0 < S^2 < 1\\) thì \\(S = \\sqrt{S^2} > S^2\\)!"
+      ]
+    ],
+    "trap": "Cẩn thận câu D: \\(S < S^2\\) CHỈ đúng khi \\(S^2 > 1\\)!",
+    "key": "Ưu điểm của \\(S\\) so với \\(S^2\\): cùng đơn vị đo với mẫu số liệu gốc.",
+    "tables": []
+  },
+  {
+    "num": 74,
+    "stem": "Khẳng định nào sau đây đúng khi nói về ý nghĩa của độ lệch chuẩn \\(S\\) của mẫu số liệu ghép nhóm?",
+    "correct": [
+      "Độ lệch chuẩn của mẫu số liệu ghép nhóm xấp xỉ độ lệch chuẩn của mẫu số liệu gốc và cho biết mức độ phân tán của các số liệu quanh số trung bình.",
+      "Đúng nguyên văn ý nghĩa trong SGK Toán 12."
+    ],
+    "wrongs": [
+      [
+        "Độ lệch chuẩn càng nhỏ thì các số liệu trong mẫu càng phân tán xa số trung bình.",
+        "Sai ngược ý nghĩa: độ lệch chuẩn càng nhỏ thì số liệu càng tập trung gần \\(\\bar{x}\\)."
+      ],
+      [
+        "Độ lệch chuẩn đo mức độ phân tán của riêng \\(50\\%\\) số liệu ở giữa, bỏ qua các giá trị hai đầu.",
+        "Sai vì đó là ý nghĩa của khoảng tứ phân vị \\(\\Delta_Q\\)."
+      ],
+      [
+        "Độ lệch chuẩn bằng \\(0\\) khi số trung bình của mẫu bằng \\(0\\).",
+        "Sai vì \\(S = 0\\) khi mọi \\(c_i\\) có \\(n_i > 0\\) đều bằng nhau (bằng \\(\\bar{x}\\)), không đòi hỏi \\(\\bar{x} = 0\\)."
+      ]
+    ],
+    "trap": "Phân biệt rạch ròi ý nghĩa của \\(\\Delta_Q\\) (nửa giữa) và \\(S\\) (quanh số trung bình \\(\\bar{x}\\)).",
+    "key": "\\(S\\) xấp xỉ \\(S_{\\text{gốc}}\\) và đo độ phân tán quanh \\(\\bar{x}\\).",
+    "tables": []
+  },
+  {
+    "num": 75,
+    "stem": "Khẳng định nào sau đây sai khi so sánh giá trị số của độ lệch chuẩn \\(S\\) và phương sai \\(S^2\\) trên cùng một mẫu số liệu ghép nhóm?",
+    "correct": [
+      "Độ lệch chuẩn luôn nhỏ hơn hoặc bằng phương sai (\\(S \\le S^2\\)) với mọi mẫu số liệu ghép nhóm.",
+      "Sai vì nếu \\(0 < S^2 < 1\\) (ví dụ \\(S^2 = 0{,}25\\)) thì \\(S = 0{,}5 > 0{,}25 = S^2\\)!"
+    ],
+    "wrongs": [
+      [
+        "Nếu \\(S^2 > 1\\) thì độ lệch chuẩn nhỏ hơn phương sai (\\(S < S^2\\)).",
+        "Đúng vì với mọi số thực \\(t > 1\\) ta có \\(\\sqrt{t} < t\\)."
+      ],
+      [
+        "Nếu \\(0 < S^2 < 1\\) thì độ lệch chuẩn lớn hơn phương sai (\\(S > S^2\\)).",
+        "Đúng vì với mọi số thực \\(0 < t < 1\\) ta có \\(\\sqrt{t} > t\\)."
+      ],
+      [
+        "Nếu \\(S^2 = 1\\) thì độ lệch chuẩn bằng phương sai (\\(S = S^2 = 1\\)).",
+        "Đúng vì \\(\\sqrt{1} = 1\\)."
+      ]
+    ],
+    "trap": "Bẫy kinh điển học sinh rất hay mắc: tưởng lấy căn lúc nào cũng nhỏ hơn! Thực ra \\(0 < t < 1 \\Rightarrow \\sqrt{t} > t\\).",
+    "key": "Khi \\(0 < S^2 < 1\\) thì \\(S > S^2\\); khi \\(S^2 > 1\\) thì \\(S < S^2\\).",
+    "tables": []
+  },
+  {
+    "num": 76,
+    "stem": "Độ lệch chuẩn \\(S\\) và phương sai \\(S^2\\) của một mẫu số liệu ghép nhóm có cùng giá trị số (\\(S = S^2\\)) khi và chỉ khi",
+    "correct": [
+      "\\(S^2 = 0\\) hoặc \\(S^2 = 1\\).",
+      "Đúng vì giải phương trình \\(\\sqrt{t} = t\\) với \\(t = S^2 \\ge 0 \\Leftrightarrow t^2 - t = 0 \\Leftrightarrow t = 0\\) hoặc \\(t = 1\\)."
+    ],
+    "wrongs": [
+      [
+        "chỉ khi \\(S^2 = 0\\).",
+        "Sai vì bỏ sót trường hợp \\(S^2 = 1 \\Rightarrow S = \\sqrt{1} = 1 = S^2\\)."
+      ],
+      [
+        "chỉ khi \\(S^2 = 1\\).",
+        "Sai vì bỏ sót trường hợp \\(S^2 = 0 \\Rightarrow S = \\sqrt{0} = 0 = S^2\\)."
+      ],
+      [
+        "với mọi mẫu số liệu có cỡ mẫu \\(n = 1\\).",
+        "Sai vì với \\(n = 1\\) chỉ cho \\(S^2 = S = 0\\), còn trường hợp \\(S^2 = 1\\) cũng thỏa mãn khi \\(n > 1\\)."
+      ]
+    ],
+    "trap": "Giải phương trình \\(\\sqrt{t} = t\\) (\\(t \\ge 0\\)) có đúng \\(2\\) nghiệm: \\(t = 0\\) và \\(t = 1\\).",
+    "key": "\\(S = S^2 \\Leftrightarrow S^2 \\in \\{0; 1\\}\\).",
+    "tables": []
+  },
+  {
+    "num": 77,
+    "stem": "Trong lĩnh vực tài chính và đầu tư (theo ứng dụng thực tiễn của SGK Toán 12), khi so sánh tỉ suất sinh lời của hai quỹ đầu tư hoặc hai cổ phiếu có cùng mức lợi nhuận trung bình, độ lệch chuẩn dùng để đo đại lượng nào?",
+    "correct": [
+      "Mức độ rủi ro (mức độ biến động) của tỉ suất sinh lời.",
+      "Đúng theo ứng dụng thực tế SGK Toán 12: độ lệch chuẩn càng lớn thì lợi nhuận biến động càng mạnh, rủi ro càng cao."
+    ],
+    "wrongs": [
+      [
+        "Tổng số tiền lãi tuyệt đối thu được sau nhiều năm.",
+        "Sai vì độ lệch chuẩn đo độ dao động quanh mức trung bình, không đo tổng tiền lãi."
+      ],
+      [
+        "Mức lợi nhuận tối đa mà nhà đầu tư chắc chắn đạt được.",
+        "Sai vì không có sự đảm bảo đạt mức tối đa nào từ độ lệch chuẩn."
+      ],
+      [
+        "Số lượng cổ đông tham gia vào quỹ đầu tư đó.",
+        "Sai vì không liên quan đến cỡ số cổ đông."
+      ]
+    ],
+    "trap": "Ứng dụng tài chính: cùng lợi nhuận trung bình, \\(S\\) càng lớn \\(\\Rightarrow\\) biến động càng lớn \\(\\Rightarrow\\) RỦI RO càng cao.",
+    "key": "Trong tài chính, độ lệch chuẩn \\(S\\) đo mức độ rủi ro.",
+    "tables": []
+  },
+  {
+    "num": 78,
+    "stem": "Trong dây chuyền sản xuất công nghiệp, hai máy \\(A\\) và \\(B\\) sản xuất ra các thanh kim loại có cùng chiều dài trung bình \\(50\\text{ cm}\\). Nếu máy \\(A\\) có độ lệch chuẩn \\(S_A = 0{,}2\\text{ cm}\\) và máy \\(B\\) có \\(S_B = 0{,}8\\text{ cm}\\), ta kết luận",
+    "correct": [
+      "máy \\(A\\) hoạt động ổn định hơn, sản phẩm của máy \\(A\\) có kích thước đồng đều hơn máy \\(B\\).",
+      "Đúng vì cùng đơn vị đo và cùng trung bình, \\(S_A < S_B\\) chứng tỏ độ sai lệch quanh \\(50\\text{ cm}\\) của máy \\(A\\) nhỏ hơn."
+    ],
+    "wrongs": [
+      [
+        "máy \\(B\\) hoạt động ổn định hơn vì độ lệch chuẩn càng lớn thì sản phẩm càng tốt.",
+        "Sai ngược ý nghĩa thực tiễn: trong sản xuất, sai lệch lớn nghĩa là kém đồng đều, dễ phát sinh phế phẩm."
+      ],
+      [
+        "máy \\(A\\) sản xuất được tổng số thanh kim loại gấp \\(4\\) lần máy \\(B\\).",
+        "Sai vì độ lệch chuẩn không cho biết năng suất hay sản lượng."
+      ],
+      [
+        "mọi thanh kim loại do máy \\(A\\) sản xuất đều có chiều dài đúng bằng \\(50\\text{ cm}\\).",
+        "Sai vì \\(S_A = 0{,}2 > 0\\), vẫn có sự sai lệch nhỏ quanh \\(50\\text{ cm}\\)."
+      ]
+    ],
+    "trap": "Sản xuất, học tập, thể thao: cùng \\(\\bar{x}\\), \\(S\\) nhỏ hơn \\(\\Rightarrow\\) ổn định/đồng đều hơn.",
+    "key": "\\(S_A < S_B \\Rightarrow\\) máy \\(A\\) sản xuất đồng đều và ổn định hơn.",
+    "tables": []
+  },
+  {
+    "num": 79,
+    "stem": "Hai vận động viên bắn cung \\(M\\) và \\(N\\) có điểm trung bình sau nhiều lượt bắn bằng nhau. Nếu muốn chọn người có phong độ ổn định hơn cho giải đấu, ta nên ưu tiên chọn người có",
+    "correct": [
+      "độ lệch chuẩn điểm bắn nhỏ hơn.",
+      "Đúng vì độ lệch chuẩn nhỏ cho thấy điểm số các lượt bắn ổn định, sát quanh điểm trung bình hơn."
+    ],
+    "wrongs": [
+      [
+        "độ lệch chuẩn điểm bắn lớn hơn.",
+        "Sai vì độ lệch chuẩn lớn cho thấy phong độ thất thường, lúc quá cao lúc quá thấp."
+      ],
+      [
+        "phương sai điểm bắn lớn hơn.",
+        "Sai vì phương sai lớn cũng tương ứng với độ phân tán lớn, kém ổn định."
+      ],
+      [
+        "tổng số lượt bắn ít hơn.",
+        "Sai vì số lượt bắn không trực tiếp thể hiện phong độ ổn định bằng độ lệch chuẩn."
+      ]
+    ],
+    "trap": "Đề thi rất hay hỏi bài toán chọn vận động viên/học sinh ổn định nhất \\(\\Rightarrow\\) chọn \\(S\\) (hoặc \\(S^2\\)) NHỎ NHẤT.",
+    "key": "Phong độ ổn định hơn \\(\\Leftrightarrow\\) độ lệch chuẩn \\(S\\) nhỏ hơn.",
+    "tables": []
+  },
+  {
+    "num": 80,
+    "stem": "Khi so sánh độ lệch chuẩn của mẫu số liệu ghép nhóm (\\(S\\)) với độ lệch chuẩn của mẫu số liệu gốc (\\(S_{\\text{gốc}}\\)), phát biểu nào sau đây đúng?",
+    "correct": [
+      "\\(S\\) là giá trị xấp xỉ cho \\(S_{\\text{gốc}}\\) và thường càng gần \\(S_{\\text{gốc}}\\) hơn khi các nhóm có độ dài hợp lí, không quá thô.",
+      "Đúng vì khi ghép nhóm chi tiết hơn, giá trị đại diện \\(c_i\\) sát với từng giá trị thực hơn."
+    ],
+    "wrongs": [
+      [
+        "\\(S\\) luôn lớn hơn hoặc bằng \\(S_{\\text{gốc}}\\) với mọi cách ghép nhóm.",
+        "Sai vì không có bất đẳng thức cố định một chiều giữa \\(S\\) ghép nhóm và \\(S_{\\text{gốc}}\\)."
+      ],
+      [
+        "\\(S\\) luôn nhỏ hơn hoặc bằng \\(S_{\\text{gốc}}\\) với mọi cách ghép nhóm.",
+        "Sai vì tùy dữ liệu dồn sát tâm hay sát biên của từng nhóm mà \\(S\\) có thể lớn hơn hoặc nhỏ hơn \\(S_{\\text{gốc}}\\)."
+      ],
+      [
+        "\\(S\\) luôn bằng đúng \\(S_{\\text{gốc}}\\) miễn sao tổng tần số \\(n\\) lớn hơn \\(30\\).",
+        "Sai vì cỡ mẫu lớn không xóa bỏ sai số xấp xỉ do thay dữ liệu thực bằng giá trị đại diện \\(c_i\\)."
+      ]
+    ],
+    "trap": "Cỡ mẫu lớn không làm mất sai số ghép nhóm; chỉ khi độ dài nhóm nhỏ đi thì xấp xỉ mới sát hơn.",
+    "key": "\\(S_{\\text{ghép nhóm}}\\) xấp xỉ \\(S_{\\text{gốc}}\\).",
+    "tables": []
+  },
+  {
+    "num": 81,
+    "stem": "Độ lệch chuẩn \\(S\\) của mẫu số liệu ghép nhóm có bị ảnh hưởng bởi các giá trị ngoại lệ (bất thường) hay không?",
+    "correct": [
+      "Có, bị ảnh hưởng mạnh tương tự như phương sai \\(S^2\\).",
+      "Đúng vì \\(S = \\sqrt{S^2}\\); khi xuất hiện giá trị ngoại lệ thì cả \\(\\bar{x}\\) và \\(S^2\\) đều biến động mạnh, kéo theo \\(S\\) tăng mạnh."
+    ],
+    "wrongs": [
+      [
+        "Không, vì phép lấy căn bậc hai đã triệt tiêu hoàn toàn ảnh hưởng của ngoại lệ.",
+        "Sai vì căn bậc hai là hàm đồng biến trên \\([0; +\\infty)\\), \\(S^2\\) tăng lớn thì \\(\\sqrt{S^2}\\) vẫn tăng lớn."
+      ],
+      [
+        "Không, độ lệch chuẩn miễn nhiễm với ngoại lệ giống hệt khoảng tứ phân vị \\(\\Delta_Q\\).",
+        "Sai vì chỉ \\(\\Delta_Q\\) không bị ảnh hưởng bởi ngoại lệ ở hai đầu."
+      ],
+      [
+        "Chỉ bị ảnh hưởng khi giá trị ngoại lệ nằm ở đúng trung vị \\(Q_2\\).",
+        "Sai vì giá trị ở đúng \\(Q_2\\) thường không phải là ngoại lệ."
+      ]
+    ],
+    "trap": "Phép lấy căn chỉ đổi đơn vị đo chứ KHÔNG loại bỏ ảnh hưởng của giá trị ngoại lệ.",
+    "key": "\\(S\\) vẫn bị ảnh hưởng mạnh bởi giá trị ngoại lệ.",
+    "tables": []
+  },
+  {
+    "num": 82,
+    "stem": "Nếu trừ đi cùng một hằng số \\(b\\) từ tất cả các đầu mút của mọi nhóm trong mẫu số liệu ghép nhóm (giữ nguyên các tần số), độ lệch chuẩn \\(S\\) của mẫu mới sẽ",
+    "correct": [
+      "không thay đổi.",
+      "Đúng vì \\(c_{i,\\text{mới}} = c_i - b\\) và \\(\\bar{x}_{\\text{mới}} = \\bar{x} - b \\Rightarrow (c_{i,\\text{mới}} - \\bar{x}_{\\text{mới}}) = c_i - \\bar{x}\\), do đó \\(S_{\\text{mới}} = S\\)."
+    ],
+    "wrongs": [
+      [
+        "giảm đi \\(b\\) đơn vị.",
+        "Sai vì cả dữ liệu lẫn \\(\\bar{x}\\) đều giảm \\(b\\) nên khoảng cách quanh \\(\\bar{x}\\) không đổi."
+      ],
+      [
+        "tăng thêm \\(b\\) đơn vị.",
+        "Sai vì phép trừ tịnh tiến không làm giãn độ phân tán."
+      ],
+      [
+        "giảm đi \\(\\sqrt{b}\\) đơn vị (với \\(b > 0\\)).",
+        "Sai vì phép tịnh tiến không thay đổi độ lệch chuẩn."
+      ]
+    ],
+    "trap": "Mọi phép cộng/trừ cùng hằng số \\(b\\) đều giữ nguyên \\(R, \\Delta_Q, S^2, S\\).",
+    "key": "Trừ (hoặc cộng) \\(b\\) vào mọi đầu mút: \\(S\\) không đổi.",
+    "tables": []
+  },
+  {
+    "num": 83,
+    "stem": "Nếu nhân tất cả các đầu mút của mọi nhóm với hằng số \\(a = -3\\) (sắp xếp lại các nhóm tăng dần và giữ nguyên tần số tương ứng), độ lệch chuẩn mới \\(S_{\\text{mới}}\\) liên hệ với \\(S\\) cũ theo công thức nào?",
+    "correct": [
+      "\\(S_{\\text{mới}} = 3S\\)",
+      "Đúng vì \\(S_{\\text{mới}} = \\sqrt{a^2 S^2} = |a|S = |-3|S = 3S\\)."
+    ],
+    "wrongs": [
+      [
+        "\\(S_{\\text{mới}} = -3S\\)",
+        "Sai dấu vì độ lệch chuẩn luôn không âm (\\(S_{\\text{mới}} \\ge 0\\))."
+      ],
+      [
+        "\\(S_{\\text{mới}} = 9S\\)",
+        "Sai vì nhân \\(a^2 = 9\\) là quy tắc của phương sai \\(S^2\\), không phải độ lệch chuẩn \\(S\\)."
+      ],
+      [
+        "\\(S_{\\text{mới}} = S\\)",
+        "Sai vì nhân độ rộng các nhóm lên \\(3\\) lần làm độ phân tán tăng gấp \\(3\\) lần."
+      ]
+    ],
+    "trap": "Nhớ trị tuyệt đối: \\(\\sqrt{(-3)^2} = |-3| = 3\\), không phải \\(-3\\) và không phải \\(9\\)!",
+    "key": "\\(y = ax + b \\Rightarrow S_y = |a| S_x\\).",
+    "tables": []
+  },
+  {
+    "num": 84,
+    "stem": "Một mẫu số liệu ghép nhóm đo chiều dài bằng đơn vị cm có phương sai \\(S^2\\) và độ lệch chuẩn \\(S\\). Khi đổi toàn bộ số liệu sang đơn vị m (\\(1\\text{ m} = 100\\text{ cm}\\)), phát biểu nào sau đây đúng?",
+    "correct": [
+      "Độ lệch chuẩn giảm đi \\(100\\) lần, còn phương sai giảm đi \\(10\\,000\\) lần.",
+      "Đúng vì đổi cm sang m là nhân mọi số liệu với \\(a = \\dfrac{1}{100}\\), nên \\(S_{\\text{mới}} = \\dfrac{S}{100}\\) và \\(S_{\\text{mới}}^2 = \\dfrac{S^2}{100^2} = \\dfrac{S^2}{10\\,000}\\)."
+    ],
+    "wrongs": [
+      [
+        "Cả độ lệch chuẩn và phương sai đều giảm đi \\(100\\) lần.",
+        "Sai vì phương sai có đơn vị bình phương nên phải chia \\(100^2 = 10\\,000\\)."
+      ],
+      [
+        "Độ lệch chuẩn giảm đi \\(10\\,000\\) lần, còn phương sai giảm đi \\(100\\) lần.",
+        "Sai ngược giữa bậc \\(1\\) (\\(S\\)) và bậc \\(2\\) (\\(S^2\\))."
+      ],
+      [
+        "Cả độ lệch chuẩn và phương sai đều không thay đổi vì cùng mô tả một tập hợp vật thể.",
+        "Sai vì giá trị con số phụ thuộc trực tiếp vào đơn vị đo (\\(S\\) theo m nhỏ hơn \\(100\\) lần con số theo cm)."
+      ]
+    ],
+    "trap": "Đổi đơn vị chia \\(100\\): đại lượng bậc \\(1\\) (\\(R, \\Delta_Q, S\\)) chia \\(100\\); riêng \\(S^2\\) chia \\(100^2 = 10\\,000\\).",
+    "key": "cm \\(\\to\\) m: \\(S\\) chia \\(100\\), \\(S^2\\) chia \\(10\\,000\\).",
+    "tables": []
+  },
+  {
+    "num": 85,
+    "stem": "Khi tính độ lệch chuẩn \\(S\\) của mẫu số liệu ghép nhóm bằng máy tính cầm tay (ví dụ Casio fx-580VN X), kí hiệu đúng cần đọc theo công thức SGK Toán 12 là",
+    "correct": [
+      "\\(\\sigma_x\\)",
+      "Đúng vì trên Casio, \\(\\sigma_x = \\sqrt{\\dfrac{1}{n}\\sum n_i(c_i - \\bar{x})^2}\\), khớp hoàn toàn với SGK Toán 12."
+    ],
+    "wrongs": [
+      [
+        "\\(s_x\\)",
+        "Sai vì \\(s_x\\) trên Casio chia cho \\(n - 1\\) (độ lệch chuẩn mẫu hiệu chỉnh), không phải chia \\(n\\)."
+      ],
+      [
+        "\\(\\sigma_x^2\\)",
+        "Sai vì \\(\\sigma_x^2\\) là phương sai \\(S^2\\), chưa lấy căn bậc hai."
+      ],
+      [
+        "\\(\\bar{x}\\)",
+        "Sai vì \\(\\bar{x}\\) là số trung bình cộng, không phải độ lệch chuẩn."
+      ]
+    ],
+    "trap": "Trên Casio: \\(\\sigma_x\\) là độ lệch chuẩn \\(S\\), \\(\\sigma_x^2\\) là phương sai \\(S^2\\) (đều chia \\(n\\)).",
+    "key": "Casio fx-580VN X: độ lệch chuẩn SGK (\\(S\\), chia \\(n\\)) \\(\\leftrightarrow \\sigma_x\\).",
+    "tables": []
+  },
+  {
+    "num": 86,
+    "stem": "Cho hai mẫu số liệu ghép nhóm \\(A\\) và \\(B\\) cùng đơn vị đo có độ lệch chuẩn lần lượt là \\(S_A, S_B\\) và phương sai lần lượt là \\(S_A^2, S_B^2\\). Khẳng định nào sau đây luôn đúng?",
+    "correct": [
+      "\\(S_A = S_B\\) khi và chỉ khi \\(S_A^2 = S_B^2\\).",
+      "Đúng vì \\(S_A, S_B \\ge 0\\) và hàm bình phương song ánh (đồng biến chặt) trên \\([0; +\\infty)\\)."
+    ],
+    "wrongs": [
+      [
+        "Nếu \\(S_A = S_B\\) thì chắc chắn \\(\\bar{x}_A = \\bar{x}_B\\).",
+        "Sai vì hai mẫu có thể cùng độ phân tán nhưng nằm quanh hai trung bình hoàn toàn khác nhau."
+      ],
+      [
+        "Nếu \\(S_A = S_B\\) thì chắc chắn khoảng biến thiên \\(R_A = R_B\\).",
+        "Sai vì các phân bố khác nhau có thể cho cùng \\(S\\) nhưng khác \\(R\\)."
+      ],
+      [
+        "Nếu \\(S_A = S_B\\) thì chắc chắn hai bảng tần số ghép nhóm giống hệt nhau.",
+        "Sai vì tịnh tiến một mẫu đi \\(+10\\) tạo bảng khác hẳn nhưng độ lệch chuẩn không đổi."
+      ]
+    ],
+    "trap": "Cùng \\(S \\Leftrightarrow\\) cùng \\(S^2\\), nhưng KHÔNG suy ra cùng \\(\\bar{x}, R, \\Delta_Q\\) hay cùng bảng số liệu!",
+    "key": "Vì \\(S \\ge 0\\), ta luôn có \\(S_A = S_B \\Leftrightarrow S_A^2 = S_B^2\\).",
+    "tables": []
+  },
+  {
+    "num": 87,
+    "stem": "Trong các số đặc trưng sau của mẫu số liệu ghép nhóm, nhóm nào chỉ gồm các số đặc trưng đo mức độ phân tán (Chương III Toán 12)?",
+    "correct": [
+      "Khoảng biến thiên (\\(R\\)), khoảng tứ phân vị (\\(\\Delta_Q\\)), phương sai (\\(S^2\\)), độ lệch chuẩn (\\(S\\)).",
+      "Đúng trọn vẹn \\(4\\) số đặc trưng đo mức độ phân tán học trong Chương III Toán 12."
+    ],
+    "wrongs": [
+      [
+        "Số trung bình (\\(\\bar{x}\\)), trung vị (\\(M_e\\)), tứ phân vị (\\(Q_1, Q_2, Q_3\\)), mốt (\\(M_o\\)).",
+        "Sai vì đây là các số đặc trưng đo xu thế trung tâm (đã học ở lớp 10 và lớp 11)."
+      ],
+      [
+        "Khoảng biến thiên (\\(R\\)), tứ phân vị thứ nhất (\\(Q_1\\)), phương sai (\\(S^2\\)), độ lệch chuẩn (\\(S\\)).",
+        "Sai vì \\(Q_1\\) là số đặc trưng đo xu thế trung tâm (vị trí), không phải khoảng tứ phân vị \\(\\Delta_Q\\)."
+      ],
+      [
+        "Mốt (\\(M_o\\)), khoảng tứ phân vị (\\(\\Delta_Q\\)), phương sai (\\(S^2\\)), độ lệch chuẩn (\\(S\\)).",
+        "Sai vì mốt \\(M_o\\) đo xu thế trung tâm, không đo mức độ phân tán."
+      ]
+    ],
+    "trap": "Bẫy siêu phổ biến: \\(Q_1, Q_2, Q_3\\) đo XU THẾ TRUNG TÂM; chỉ hiệu \\(\\Delta_Q = Q_3 - Q_1\\) mới đo ĐỘ PHÂN TÁN!",
+    "key": "4 số đo phân tán: \\(R, \\Delta_Q, S^2, S\\).",
+    "tables": []
+  },
+  {
+    "num": 88,
+    "stem": "Trong bốn số đặc trưng đo mức độ phân tán \\(R, \\Delta_Q, S^2, S\\) của mẫu số liệu ghép nhóm, đại lượng nào không có cùng đơn vị đo với mẫu số liệu gốc?",
+    "correct": [
+      "Chỉ duy nhất phương sai \\(S^2\\).",
+      "Đúng vì \\(S^2\\) có đơn vị là bình phương đơn vị gốc, còn \\(R, \\Delta_Q, S\\) đều có cùng đơn vị với dữ liệu gốc."
+    ],
+    "wrongs": [
+      [
+        "Cả phương sai \\(S^2\\) và độ lệch chuẩn \\(S\\).",
+        "Sai vì độ lệch chuẩn \\(S = \\sqrt{S^2}\\) đã được lấy căn nên có cùng đơn vị với mẫu gốc."
+      ],
+      [
+        "Cả khoảng biến thiên \\(R\\) và khoảng tứ phân vị \\(\\Delta_Q\\).",
+        "Sai vì cả \\(R\\) và \\(\\Delta_Q\\) đều là hiệu hai giá trị cùng đơn vị gốc."
+      ],
+      [
+        "Không có đại lượng nào (cả bốn đều cùng đơn vị với mẫu gốc).",
+        "Sai vì phương sai \\(S^2\\) mang bình phương đơn vị gốc."
+      ]
+    ],
+    "trap": "Câu hỏi kinh điển: \\(R, \\Delta_Q, S\\) cùng đơn vị gốc; chỉ riêng \\(S^2\\) là đơn vị bình phương.",
+    "key": "Duy nhất \\(S^2\\) không cùng đơn vị với mẫu số liệu gốc.",
+    "tables": []
+  },
+  {
+    "num": 89,
+    "stem": "Trong bốn số đặc trưng đo mức độ phân tán \\(R, \\Delta_Q, S^2, S\\), cặp đại lượng nào không phụ thuộc trực tiếp vào số trung bình cộng \\(\\bar{x}\\)?",
+    "correct": [
+      "Khoảng biến thiên \\(R\\) và khoảng tứ phân vị \\(\\Delta_Q\\).",
+      "Đúng vì \\(R = u_{k+1} - u_1\\) chỉ dùng hai đầu mút và \\(\\Delta_Q = Q_3 - Q_1\\) chỉ dùng tần số tích lũy và đầu mút nhóm chứa \\(Q_1, Q_3\\), đều không chứa \\(\\bar{x}\\)."
+    ],
+    "wrongs": [
+      [
+        "Phương sai \\(S^2\\) và độ lệch chuẩn \\(S\\).",
+        "Sai vì công thức của cả \\(S^2\\) và \\(S\\) đều chứa trực tiếp \\(\\bar{x}\\)."
+      ],
+      [
+        "Khoảng tứ phân vị \\(\\Delta_Q\\) và phương sai \\(S^2\\).",
+        "Sai vì phương sai \\(S^2\\) phụ thuộc trực tiếp vào \\(\\bar{x}\\)."
+      ],
+      [
+        "Khoảng biến thiên \\(R\\) và độ lệch chuẩn \\(S\\).",
+        "Sai vì độ lệch chuẩn \\(S = \\sqrt{S^2}\\) phụ thuộc trực tiếp vào \\(\\bar{x}\\)."
+      ]
+    ],
+    "trap": "Phân đôi rạch ròi 2 bài: Bài 1 (\\(R, \\Delta_Q\\)) không dùng \\(\\bar{x}\\); Bài 2 (\\(S^2, S\\)) đo quanh \\(\\bar{x}\\).",
+    "key": "\\(R, \\Delta_Q\\) không phụ thuộc \\(\\bar{x}\\); \\(S^2, S\\) phụ thuộc trực tiếp \\(\\bar{x}\\).",
+    "tables": []
+  },
+  {
+    "num": 90,
+    "stem": "Khẳng định nào sau đây đúng khi phân loại các số đặc trưng theo việc sử dụng tất cả các nhóm dữ liệu có tần số dương trong bảng ghép nhóm?",
+    "correct": [
+      "Phương sai \\(S^2\\) và độ lệch chuẩn \\(S\\) sử dụng thông tin của tất cả các nhóm có tần số dương thông qua giá trị đại diện \\(c_i\\) và tần số \\(n_i\\).",
+      "Đúng vì công thức \\(S^2, S\\) lấy tổng qua mọi chỉ số \\(i = 1, 2, \\ldots, k\\) có \\(n_i > 0\\)."
+    ],
+    "wrongs": [
+      [
+        "Khoảng biến thiên \\(R\\) sử dụng đầy đủ thông tin tần số của tất cả các nhóm ở giữa.",
+        "Sai vì \\(R\\) bỏ qua toàn bộ phân bố ở các nhóm giữa."
+      ],
+      [
+        "Khoảng tứ phân vị \\(\\Delta_Q\\) sử dụng giá trị đại diện \\(c_i\\) của mọi nhóm trong bảng.",
+        "Sai vì \\(\\Delta_Q\\) không dùng giá trị đại diện \\(c_i\\) và chỉ phụ thuộc tần số tích lũy đến \\(Q_1, Q_3\\)."
+      ],
+      [
+        "Cả bốn số đặc trưng \\(R, \\Delta_Q, S^2, S\\) đều chỉ sử dụng nhóm đầu tiên và nhóm cuối cùng.",
+        "Sai vì chỉ khoảng biến thiên \\(R\\) mới chỉ nhìn hai đầu mút ngoài cùng."
+      ]
+    ],
+    "trap": "Nhớ mức độ dùng dữ liệu: \\(R\\) (2 đầu mút) < \\(\\Delta_Q\\) (vị trí \\(25\\%, 75\\%\\)) < \\(S^2, S\\) (mọi \\(c_i, n_i\\)).",
+    "key": "\\(S^2\\) và \\(S\\) khai thác toàn bộ các nhóm có tần số dương.",
+    "tables": []
+  },
+  {
+    "num": 91,
+    "stem": "Trong các số đặc trưng đo mức độ phân tán sau đây, số đặc trưng nào KHÔNG bị ảnh hưởng bởi các giá trị bất thường (ngoại lệ) ở hai đầu mẫu số liệu?",
+    "correct": [
+      "Khoảng tứ phân vị \\(\\Delta_Q\\).",
+      "Đúng vì \\(\\Delta_Q\\) loại bỏ \\(25\\%\\) số liệu nhỏ nhất và \\(25\\%\\) số liệu lớn nhất, chỉ đo nửa giữa nên ổn định trước ngoại lệ."
+    ],
+    "wrongs": [
+      [
+        "Khoảng biến thiên \\(R\\).",
+        "Sai vì \\(R\\) phụ thuộc trực tiếp vào hai cực biên nên dễ bị kéo giãn nhất khi có ngoại lệ."
+      ],
+      [
+        "Phương sai \\(S^2\\).",
+        "Sai vì \\(S^2\\) bình phương độ lệch nên rất nhạy cảm với các giá trị ngoại lệ."
+      ],
+      [
+        "Độ lệch chuẩn \\(S\\).",
+        "Sai vì \\(S = \\sqrt{S^2}\\) vẫn chịu tác động mạnh bởi các giá trị ngoại lệ."
+      ]
+    ],
+    "trap": "Chỉ duy nhất \\(\\Delta_Q\\) bền vững (không bị ảnh hưởng) trước giá trị ngoại lệ hai đầu!",
+    "key": "Có giá trị bất thường \\(\\Rightarrow\\) chọn \\(\\Delta_Q\\) để đo mức độ phân tán.",
+    "tables": []
+  },
+  {
+    "num": 92,
+    "stem": "Một bảng số liệu ghép nhóm có nhóm đầu ghi 'dưới \\(10\\)' và nhóm cuối ghi 'từ \\(80\\) trở lên' (biết \\(Q_1\\) và \\(Q_3\\) đều nằm ở các nhóm hữu hạn ở giữa). Khi đó, số đặc trưng đo mức độ phân tán nào vẫn tính được chính xác theo công thức?",
+    "correct": [
+      "Khoảng tứ phân vị \\(\\Delta_Q\\).",
+      "Đúng vì công thức \\(Q_1, Q_3\\) chỉ cần đầu mút của nhóm chứa \\(Q_1, Q_3\\) và tần số tích lũy trước đó (không cần đầu mút của hai nhóm mở ở hai đầu)."
+    ],
+    "wrongs": [
+      [
+        "Khoảng biến thiên \\(R\\).",
+        "Sai vì thiếu đầu mút trái \\(u_1\\) và đầu mút phải \\(u_{k+1}\\) hữu hạn nên không tính được \\(R = u_{k+1} - u_1\\)."
+      ],
+      [
+        "Phương sai \\(S^2\\).",
+        "Sai vì không có giá trị đại diện \\(c_i\\) hữu hạn cho hai nhóm mở nên không tính được \\(\\bar{x}\\) và \\(S^2\\)."
+      ],
+      [
+        "Độ lệch chuẩn \\(S\\).",
+        "Sai vì không tính được phương sai \\(S^2\\) nên không suy ra được độ lệch chuẩn \\(S\\)."
+      ]
+    ],
+    "trap": "Với bảng tần số có khoảng mở ở hai đầu: \\(R, \\bar{x}, S^2, S\\) đều 'bó tay', nhưng \\(\\Delta_Q\\) vẫn tính được!",
+    "key": "Bảng có nhóm mở ở hai đầu (không chứa \\(Q_1, Q_3\\)) \\(\\Rightarrow\\) vẫn tính được \\(\\Delta_Q\\).",
+    "tables": []
+  },
+  {
+    "num": 93,
+    "stem": "Giả sử toàn bộ \\(n\\) số liệu của một mẫu ghép nhóm đều rơi vào cùng một nhóm duy nhất \\([u_1; u_2)\\) (với \\(u_1 < u_2\\)). Phát biểu nào sau đây đúng?",
+    "correct": [
+      "Phương sai \\(S^2 = 0\\), độ lệch chuẩn \\(S = 0\\), còn khoảng biến thiên \\(R = u_2 - u_1 > 0\\) và \\(\\Delta_Q = \\dfrac{u_2 - u_1}{2} > 0\\).",
+      "Đúng vì \\(c_1 = \\bar{x} \\Rightarrow S^2 = S = 0\\); \\(R = u_2 - u_1\\); còn \\(Q_1 = u_1 + \\dfrac{1}{4}(u_2-u_1)\\), \\(Q_3 = u_1 + \\dfrac{3}{4}(u_2-u_1) \\Rightarrow \\Delta_Q = \\dfrac{u_2-u_1}{2} > 0\\)."
+    ],
+    "wrongs": [
+      [
+        "Cả bốn đại lượng \\(R, \\Delta_Q, S^2, S\\) đều đồng thời bằng \\(0\\).",
+        "Sai vì theo công thức nhóm \\([u_1; u_2)\\) có độ dài dương nên \\(R = u_2 - u_1 > 0\\) và \\(\\Delta_Q = \\dfrac{u_2 - u_1}{2} > 0\\)."
+      ],
+      [
+        "\\(R = 0\\) và \\(\\Delta_Q = 0\\), còn \\(S^2 > 0\\) và \\(S > 0\\).",
+        "Sai ngược hoàn toàn: khi chỉ có \\(1\\) nhóm thì \\(S^2 = S = 0\\) chứ không dương."
+      ],
+      [
+        "\\(R = \\Delta_Q = S^2 = S = u_2 - u_1\\).",
+        "Sai hoàn toàn về giá trị lẫn đơn vị đo."
+      ]
+    ],
+    "trap": "Trường hợp cực đặc biệt rất dễ làm sập bẫy: \\(1\\) nhóm duy nhất \\(\\Rightarrow S^2 = S = 0\\) NHƯNG \\(R > 0\\) và \\(\\Delta_Q = \\dfrac{R}{2} > 0\\)!",
+    "key": "Toàn bộ dữ liệu ở 1 nhóm \\([u_1; u_2)\\): \\(S^2 = S = 0\\); \\(R = u_2 - u_1\\); \\(\\Delta_Q = \\dfrac{R}{2}\\).",
+    "tables": []
+  },
+  {
+    "num": 94,
+    "stem": "Khẳng định nào sau đây sai về ảnh hưởng của cách chia nhóm đối với các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm?",
+    "correct": [
+      "Nếu gộp các nhóm lại thành ít nhóm hơn với độ dài nhóm rất lớn thì các số đặc trưng ghép nhóm sẽ luôn xấp xỉ chính xác hơn so với khi chia nhiều nhóm hợp lí.",
+      "Sai vì nhóm càng rộng (gộp quá thô) thì càng mất thông tin chi tiết về phân bố bên trong, làm sai số xấp xỉ so với mẫu gốc tăng lên."
+    ],
+    "wrongs": [
+      [
+        "Cùng một mẫu số liệu gốc nhưng ghép nhóm theo các cách khác nhau có thể cho các giá trị \\(R, \\Delta_Q, S^2, S\\) khác nhau.",
+        "Đúng vì hai đầu mút, \\(Q_1, Q_3\\) và giá trị đại diện \\(c_i\\) đều thay đổi theo cách chia nhóm."
+      ],
+      [
+        "Mọi số đặc trưng ghép nhóm \\(R, \\Delta_Q, S^2, S\\) đều nhằm ước lượng/xấp xỉ các số đặc trưng tương ứng của mẫu gốc.",
+        "Đúng theo bản chất thống kê mẫu ghép nhóm."
+      ],
+      [
+        "Độ dài nhóm càng hợp lí (không quá rộng) thì thông tin mất mát do ghép nhóm càng ít.",
+        "Đúng vì khi độ dài nhóm nhỏ dần, giá trị đại diện \\(c_i\\) càng sát với từng số liệu thật."
+      ]
+    ],
+    "trap": "Chia nhóm quá thô làm MẤT thông tin và TĂNG sai số xấp xỉ, không phải chính xác hơn!",
+    "key": "Các số đặc trưng ghép nhóm phụ thuộc vào cách chọn các nhóm dữ liệu.",
+    "tables": []
+  },
+  {
+    "num": 95,
+    "stem": "Khi so sánh mức độ phân tán của hai mẫu số liệu ghép nhóm có đơn vị đo khác nhau hoặc có số trung bình khác nhau rất xa (ví dụ cân nặng voi và cân nặng chuột), phát biểu nào sau đây đúng?",
+    "correct": [
+      "Không nên chỉ dựa trực tiếp vào giá trị tuyệt đối của \\(R\\), \\(\\Delta_Q\\) hay \\(S\\) để kết luận mẫu nào phân tán hơn.",
+      "Đúng vì các đại lượng tuyệt đối chịu ảnh hưởng mạnh của đơn vị đo và quy mô độ lớn trung bình (với dữ liệu lớn hơn nhiều lần thì \\(R\\) và \\(S\\) tự nhiên lớn hơn dù biến động tương đối có thể nhỏ)."
+    ],
+    "wrongs": [
+      [
+        "Mẫu nào có \\(S^2\\) lớn hơn thì chắc chắn biến động tương đối mạnh hơn bất kể đơn vị đo.",
+        "Sai vì không so sánh trực tiếp \\(S^2\\) khi khác đơn vị đo hoặc quy mô quá lệch."
+      ],
+      [
+        "Chỉ cần lấy \\(R\\) chia cho \\(S\\) là có thể so sánh trực tiếp hai mẫu khác đơn vị đo.",
+        "Sai vì SGK không định nghĩa tỉ số \\(R/S\\) để so sánh phân tán giữa hai mẫu khác thang đo."
+      ],
+      [
+        "Hai mẫu có số trung bình khác nhau thì chắc chắn có cùng độ lệch chuẩn.",
+        "Sai hoàn toàn: độ lệch chuẩn không cố định bằng nhau."
+      ]
+    ],
+    "trap": "So sánh trực tiếp độ phân tán bằng \\(R, \\Delta_Q, S\\) đòi hỏi CÙNG ĐƠN VỊ ĐO (và quy mô trung bình tương đương).",
+    "key": "Cẩn trọng khi so sánh \\(R, \\Delta_Q, S\\) nếu khác đơn vị hoặc \\(\\bar{x}\\) chênh lệch quá lớn.",
+    "tables": []
+  },
+  {
+    "num": 96,
+    "stem": "Nếu nhân tất cả các tần số \\(n_i\\) của mọi nhóm trong bảng tần số ghép nhóm với cùng một số nguyên dương \\(m > 1\\) (giữ nguyên các khoảng nhóm), phát biểu nào sau đây đúng về bốn số đặc trưng \\(R, \\Delta_Q, S^2, S\\)?",
+    "correct": [
+      "Cả bốn số đặc trưng \\(R, \\Delta_Q, S^2, S\\) đều không thay đổi.",
+      "Đúng vì hai đầu mút giữ nguyên (\\(R\\) không đổi); tỉ lệ tần số tích lũy không đổi (\\(Q_1, Q_3, \\Delta_Q\\) không đổi); tử và mẫu của \\(\\bar{x}\\) và \\(S^2\\) cùng nhân \\(m\\) nên triệt tiêu (\\(\\bar{x}, S^2, S\\) không đổi)."
+    ],
+    "wrongs": [
+      [
+        "Cả bốn số đặc trưng đều tăng gấp \\(m\\) lần.",
+        "Sai vì nhân tần số chỉ lặp lại cùng một phân bố gấp \\(m\\) lần chứ không làm giãn phạm vi hay độ phân tán."
+      ],
+      [
+        "\\(R\\) và \\(\\Delta_Q\\) không đổi, còn \\(S^2\\) và \\(S\\) tăng gấp \\(m\\) lần.",
+        "Sai vì \\(S^2\\) chia cho cỡ mẫu \\(n\\) (cũng tăng gấp \\(m\\) lần) nên \\(m\\) rút gọn mất."
+      ],
+      [
+        "\\(S^2\\) tăng gấp \\(m^2\\) lần, còn \\(R, \\Delta_Q, S\\) tăng gấp \\(m\\) lần.",
+        "Sai vì đang nhân TẦN SỐ \\(n_i\\), không phải nhân các ĐẦU MÚT nhóm \\(u_i\\)."
+      ]
+    ],
+    "trap": "Đọc cực kĩ đề bài nói 'nhân tần số \\(n_i\\)' hay 'nhân đầu mút \\(u_i\\)'!",
+    "key": "Nhân toàn bộ tần số \\(n_i\\) với \\(m > 0\\): cả \\(R, \\Delta_Q, S^2, S\\) đều KHÔNG ĐỔI.",
+    "tables": []
+  },
+  {
+    "num": 97,
+    "stem": "Nếu cộng thêm cùng một số \\(b\\) (khác \\(0\\)) vào tất cả các đầu mút của các nhóm (giữ nguyên tần số), phát biểu nào sau đây đúng?",
+    "correct": [
+      "Các số đặc trưng đo xu thế trung tâm (\\(\\bar{x}, Q_1, Q_2, Q_3\\)) đều tăng thêm \\(b\\), còn cả bốn số đo độ phân tán (\\(R, \\Delta_Q, S^2, S\\)) đều không đổi.",
+      "Đúng vì phép tịnh tiến chỉ dịch toàn bộ phân bố đi \\(b\\) đơn vị chứ không làm co giãn khoảng cách giữa các số liệu."
+    ],
+    "wrongs": [
+      [
+        "Tất cả các số đặc trưng (cả xu thế trung tâm lẫn độ phân tán) đều tăng thêm \\(b\\).",
+        "Sai vì độ phân tán không đổi khi tịnh tiến."
+      ],
+      [
+        "Chỉ có \\(R\\) và \\(\\Delta_Q\\) không đổi, còn \\(S^2\\) và \\(S\\) tăng thêm \\(b\\).",
+        "Sai vì \\(S^2\\) và \\(S\\) cũng bất biến qua phép tịnh tiến."
+      ],
+      [
+        "Số trung bình \\(\\bar{x}\\) không đổi, còn \\(R, \\Delta_Q, S^2, S\\) tăng thêm \\(b\\).",
+        "Sai ngược hẳn giữa nhóm vị trí (\\(\\bar{x}, Q_r\\)) và nhóm độ phân tán (\\(R, \\Delta_Q, S^2, S\\))."
+      ]
+    ],
+    "trap": "Tịnh tiến (\\(+b\\)): vị trí cộng \\(b\\), phân tán giữ nguyên!",
+    "key": "Cộng \\(+b\\) vào mọi đầu mút: \\(\\bar{x}, Q_r\\) tăng \\(b\\); \\(R, \\Delta_Q, S^2, S\\) không đổi.",
+    "tables": []
+  },
+  {
+    "num": 98,
+    "stem": "Đối với một mẫu số liệu ghép nhóm có khoảng biến thiên \\(R\\) và độ lệch chuẩn \\(S\\) (tính trên cùng một bảng không có nhóm rỗng ở hai đầu), bất đẳng thức nào sau đây luôn đúng?",
+    "correct": [
+      "\\(0 \\le S \\le \\dfrac{R}{2}\\)",
+      "Đúng vì mọi giá trị đại diện \\(c_i\\) đều nằm trong \\([u_1; u_{k+1}]\\) có độ dài \\(R\\); theo bất đẳng thức Popoviciu, \\(S^2 \\le \\dfrac{R^2}{4}\\) nên \\(0 \\le S \\le \\dfrac{R}{2}\\) (thực tế \\(S < \\dfrac{R}{2}\\))."
+    ],
+    "wrongs": [
+      [
+        "\\(S \\ge R\\)",
+        "Sai vì độ lệch chuẩn đo độ lệch trung bình quanh tâm, không bao giờ vượt quá toàn bộ chiều dài \\(R\\) của khoảng dữ liệu."
+      ],
+      [
+        "\\(S = \\dfrac{R}{4}\\) với mọi mẫu số liệu.",
+        "Sai vì \\(\\dfrac{R}{4}\\) chỉ là một quy tắc ước lượng thô trong thống kê thực nghiệm, không phải đẳng thức đúng với mọi mẫu."
+      ],
+      [
+        "\\(\\dfrac{R}{2} \\le S \\le R\\)",
+        "Sai hoàn toàn (chẳng hạn khi dữ liệu ở 1 nhóm thì \\(S = 0 < \\dfrac{R}{2}\\))."
+      ]
+    ],
+    "trap": "Mọi số liệu đều nằm trong \\([u_1; u_{k+1}]\\) dài \\(R\\), nên \\(S^2 \\le \\dfrac{R^2}{4} \\Rightarrow S \\le \\dfrac{R}{2}\\) luôn đúng.",
+    "key": "Luôn có \\(0 \\le S \\le \\dfrac{R}{2}\\) (tức \\(0 \\le S^2 \\le \\dfrac{R^2}{4}\\)).",
+    "tables": []
+  },
+  {
+    "num": 99,
+    "stem": "Một công ty khảo sát thu nhập hằng tháng của toàn bộ nhân viên, trong đó đa số nhận từ \\(8\\) đến \\(15\\) triệu đồng nhưng có \\(2\\) lãnh đạo nhận \\(300\\) triệu đồng. Cặp số đặc trưng nào phản ánh hợp lí nhất xu thế trung tâm và mức độ phân tán của thu nhập công ty?",
+    "correct": [
+      "Trung vị (\\(M_e\\)) và khoảng tứ phân vị (\\(\\Delta_Q\\)).",
+      "Đúng vì mẫu có hai giá trị ngoại lệ rất lớn (\\(300\\) triệu) làm kéo lệch mạnh \\(\\bar{x}, R, S^2, S\\); trong khi \\(M_e\\) và \\(\\Delta_Q\\) không bị ảnh hưởng bởi ngoại lệ."
+    ],
+    "wrongs": [
+      [
+        "Số trung bình (\\(\\bar{x}\\)) và khoảng biến thiên (\\(R\\)).",
+        "Sai vì cả \\(\\bar{x}\\) và \\(R\\) đều bị hai mức lương \\(300\\) triệu kéo vọt lên sai lệch bức tranh chung."
+      ],
+      [
+        "Số trung bình (\\(\\bar{x}\\)) và phương sai (\\(S^2\\)).",
+        "Sai vì phương sai \\(S^2\\) khuếch đại độ lệch \\(300\\) triệu theo bình phương nên cực kì sai lệch."
+      ],
+      [
+        "Mốt (\\(M_o\\)) và độ lệch chuẩn (\\(S\\)).",
+        "Sai vì độ lệch chuẩn \\(S\\) vẫn bị ảnh hưởng rất mạnh bởi giá trị ngoại lệ \\(300\\) triệu."
+      ]
+    ],
+    "trap": "Khi dữ liệu lệch mạnh / có giá trị ngoại lệ (lương, giá nhà), luôn đi đôi: Trung vị \\(M_e\\) + Khoảng tứ phân vị \\(\\Delta_Q\\).",
+    "key": "Mẫu có ngoại lệ \\(\\Rightarrow\\) dùng \\(M_e\\) (xu thế trung tâm) và \\(\\Delta_Q\\) (mức độ phân tán).",
+    "tables": []
+  },
+  {
+    "num": 100,
+    "stem": "Khẳng định nào sau đây là đúng khi tổng kết lý thuyết Chương III Toán 12 (Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm)?",
+    "correct": [
+      "Độ lệch chuẩn là căn bậc hai số học của phương sai, có cùng đơn vị với mẫu số liệu gốc và dùng để đo mức độ phân tán quanh số trung bình.",
+      "Đúng trọn vẹn cả ba ý cốt lõi về độ lệch chuẩn trong SGK Toán 12."
+    ],
+    "wrongs": [
+      [
+        "Khoảng tứ phân vị không xác định được giá trị bất thường và bị ảnh hưởng mạnh bởi các giá trị ngoại lệ.",
+        "Sai cả hai vế: \\(\\Delta_Q\\) giúp xác định giá trị bất thường và không bị ảnh hưởng bởi ngoại lệ."
+      ],
+      [
+        "Phương sai có cùng đơn vị đo với mẫu số liệu gốc và luôn lớn hơn độ lệch chuẩn.",
+        "Sai cả hai vế: \\(S^2\\) có đơn vị bình phương đơn vị gốc, và khi \\(0 < S^2 < 1\\) thì \\(S^2 < S\\)."
+      ],
+      [
+        "Khoảng biến thiên của mẫu số liệu ghép nhóm luôn nhỏ hơn khoảng biến thiên của mẫu gốc và không dùng đầu mút của bảng.",
+        "Sai cả hai vế: \\(R_{\\text{ghép}} \\ge R_{\\text{gốc}}\\) và \\(R\\) tính trực tiếp từ hai đầu mút ngoài cùng chứa dữ liệu."
+      ]
+    ],
+    "trap": "Kiểm tra từng vế một trong các câu tổng hợp có nhiều mệnh đề nối nhau bằng chữ 'và'!",
+    "key": "Ghi nhớ bộ tứ Chương III: \\(R = u_{k+1}-u_1\\), \\(\\Delta_Q = Q_3 - Q_1\\), \\(S^2 = \\dfrac{1}{n}\\sum n_i(c_i-\\bar{x})^2\\), \\(S = \\sqrt{S^2}\\).",
+    "tables": []
+  }
+]
