@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <!-- AETHERIA_BUILD_META_START -->
-<meta name="aetheria-build" content="2026.12.21-r16" />
+<meta name="aetheria-build" content="2026.12.21-r17" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -5650,7 +5650,7 @@ body.ex-immersive #aetheriaUpdateBar {
   if (window.__AETHERIA_AUTO_UPDATE_LOADED__) return;
   window.__AETHERIA_AUTO_UPDATE_LOADED__ = true;
 
-  const CURRENT_BUILD = "2026.12.21-r16";
+  const CURRENT_BUILD = "2026.12.21-r17";
   const BUILD_RE = /^\d{4}\.\d{2}\.\d{2}-r\d+[a-z0-9._-]*$/i;
   const RESTORE_KEY = "aetheria_auto_update_restore_v1";
   const CHECK_INTERVAL_MS = 90000;   // Kiểm tra định kỳ mỗi 90 giây
@@ -6486,5 +6486,580 @@ button,
 })();
 </script>
 <!-- TOAN12_PHAN_TAN_100_END -->
+
+<!-- AETHERIA_ADMIN_CONSOLE_START -->
+<style>
+/* =========================================================================
+ * MODULE: AETHERIA ADMIN CONSOLE (DESKTOP OWNER ONLY)
+ * - Sidebar Device Monitor (chỉ hiện trên máy tính Admin đã mở khóa)
+ * - Remote Pack Loader + GitHub 1-Click Direct Push (không cần up tay lên GitHub)
+ * ========================================================================= */
+#aetheriaAdminSidebarBox {
+  margin: 10px 0 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(124, 58, 237, 0.14), rgba(14, 165, 233, 0.08));
+  border: 1px solid rgba(168, 85, 247, 0.35);
+}
+body.sidebar-collapsed #aetheriaAdminSidebarBox {
+  display: none !important;
+}
+.adm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.adm-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--aurora-electric);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.adm-mini-btns {
+  display: flex;
+  gap: 4px;
+}
+.adm-mini-btn {
+  border: 1px solid var(--border-soft);
+  background: var(--surface-elev);
+  color: var(--text-2);
+  border-radius: 7px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adm-mini-btn:hover {
+  border-color: var(--aurora-electric);
+  color: var(--silver);
+}
+.adm-dev-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 195px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.adm-dev-item {
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid var(--border-soft);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+body.light-mode .adm-dev-item {
+  background: rgba(255, 255, 255, 0.85);
+}
+.adm-dev-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-weight: 700;
+  color: var(--silver);
+}
+.adm-dev-meta {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.adm-tag-me {
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: rgba(34, 197, 94, 0.18);
+  color: var(--green);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+}
+.adm-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+.adm-action-btn {
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--silver);
+  border-radius: 9px;
+  padding: 6px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+.adm-action-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+}
+.adm-code-box {
+  width: 100%;
+  min-height: 130px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-2);
+  color: var(--text);
+  resize: vertical;
+}
+</style>
+
+<script>
+(function () {
+  if (window.__AETHERIA_ADMIN_CONSOLE_LOADED__) return;
+  window.__AETHERIA_ADMIN_CONSOLE_LOADED__ = true;
+
+  const ADMIN_KEY = 'aetheria_admin_pc_v1';
+  const DEVICE_ID_KEY = 'aetheria_device_uid_v1';
+  const LOCAL_LOG_KEY = 'aetheria_device_log_local_v1';
+  const GH_TOKEN_KEY = 'aetheria_gh_pat_local_v1';
+  const REMOTE_PACK_URL_KEY = 'aetheria_remote_pack_url_v1';
+
+  function isDesktopOnly() {
+    const ua = navigator.userAgent || '';
+    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
+    const hasCoarseOnly = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    return !isMobileUA && !hasCoarseOnly && (window.innerWidth || screen.width || 0) >= 861;
+  }
+
+  // Xử lý mở/khóa Admin qua URL (?admin=nam hoặc ?admin=off)
+  let adminToast = '';
+  try {
+    const u = new URL(window.location.href);
+    const ap = (u.searchParams.get('admin') || '').toLowerCase();
+    if (ap === 'nam' && isDesktopOnly()) {
+      localStorage.setItem(ADMIN_KEY, '1');
+      adminToast = '👑 Đã kích hoạt quyền Admin trên máy tính này';
+    } else if (ap === 'off' || ap === '0' || ap === 'lock') {
+      localStorage.removeItem(ADMIN_KEY);
+      adminToast = '🔒 Đã ẩn chế độ Admin trên máy tính này';
+    }
+    if (ap) {
+      u.searchParams.delete('admin');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+  } catch (e) {}
+
+  function isAdminPC() {
+    try {
+      return isDesktopOnly() && localStorage.getItem(ADMIN_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ==================== 1. THU THẬP THÔNG TIN THIẾT BỊ TRUY CẬP ====================
+  function getOrCreateDeviceId() {
+    try {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        id = 'DEV-' + Math.random().toString(36).slice(2, 7).toUpperCase() + '-' + Date.now().toString(36).slice(-4).toUpperCase();
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    } catch (e) {
+      return 'DEV-GUEST';
+    }
+  }
+
+  function detectDeviceInfo() {
+    const ua = navigator.userAgent || '';
+    let os = 'Khác';
+    if (/Windows NT/i.test(ua)) os = 'Windows';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/iPhone/i.test(ua)) os = 'iPhone (iOS)';
+    else if (/iPad/i.test(ua)) os = 'iPad (iPadOS)';
+    else if (/Mac OS X/i.test(ua)) os = 'macOS';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+
+    let browser = 'Trình duyệt';
+    if (/coc_coc_browser/i.test(ua)) browser = 'Cốc Cốc';
+    else if (/Edg\//i.test(ua)) browser = 'Edge';
+    else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+    else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = 'Chrome';
+    else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+
+    const type = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ? 'Mobile' : 'Desktop';
+    const screenStr = `${window.screen ? screen.width : window.innerWidth}×${window.screen ? screen.height : window.innerHeight}`;
+    const build = window.AETHERIA_BUILD_ID || 'unknown';
+    return {
+      deviceId: getOrCreateDeviceId(),
+      type,
+      os,
+      browser,
+      screen: screenStr,
+      build,
+      lastSeen: new Date().toISOString()
+    };
+  }
+
+  let cachedDevices = [];
+
+  function saveLocalDeviceEntry(info) {
+    try {
+      const raw = localStorage.getItem(LOCAL_LOG_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(arr) ? arr : [];
+      const idx = list.findIndex((x) => x.deviceId === info.deviceId);
+      if (idx >= 0) list[idx] = info;
+      else list.unshift(info);
+      localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify(list.slice(0, 30)));
+      return list;
+    } catch (e) {
+      return [info];
+    }
+  }
+
+  // Gửi tín hiệu thiết bị truy cập lên Google Apps Script (nhẹ, chạy nền, không ảnh hưởng UI)
+  function sendDeviceBeacon() {
+    const info = detectDeviceInfo();
+    cachedDevices = saveLocalDeviceEntry(info);
+    try {
+      if (typeof getGasApiUrl === 'function') {
+        const apiUrl = getGasApiUrl();
+        if (apiUrl && apiUrl.startsWith('https://')) {
+          fetch(apiUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'device_ping', device: info })
+          }).catch(() => {});
+        }
+      }
+    } catch (e) {}
+  }
+
+  // ==================== 2. HIỂN THỊ DANH SÁCH THIẾT BỊ TRÊN SIDEBAR (CHỈ ADMIN PC) ====================
+  function formatTimeAgo(iso) {
+    try {
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diffSec < 60) return 'Vừa xong';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
+      return new Date(iso).toLocaleDateString('vi-VN');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  window.aetheriaRefreshAdminDevices = async function (silent) {
+    if (!isAdminPC()) return;
+    const myId = getOrCreateDeviceId();
+    const localList = saveLocalDeviceEntry(detectDeviceInfo());
+    let merged = [...localList];
+
+    try {
+      if (typeof getGasApiUrl === 'function') {
+        const apiUrl = getGasApiUrl();
+        if (apiUrl && apiUrl.startsWith('https://')) {
+          const u = new URL(apiUrl);
+          u.searchParams.set('action', 'list_devices');
+          u.searchParams.set('_t', String(Date.now()));
+          const res = await fetch(u.toString(), { method: 'GET', cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.devices)) {
+              const map = new Map();
+              [...data.devices, ...localList].forEach((d) => {
+                if (d && d.deviceId) map.set(d.deviceId, d);
+              });
+              merged = Array.from(map.values()).sort((a, b) =>
+                new Date(b.lastSeen || 0).getTime() - new Date(a.lastSeen || 0).getTime()
+              );
+            }
+          }
+        }
+      }
+    } catch (e) {}
+
+    cachedDevices = merged;
+    renderAdminSidebarBox(myId);
+    if (!silent && typeof showToast === 'function') {
+      showToast(`👑 Đã cập nhật danh sách (${cachedDevices.length} thiết bị)`);
+    }
+  };
+
+  function renderAdminSidebarBox(myId) {
+    if (!isAdminPC()) return;
+    const nav = document.getElementById('sidebarNav');
+    if (!nav) return;
+
+    let box = document.getElementById('aetheriaAdminSidebarBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'aetheriaAdminSidebarBox';
+      nav.appendChild(box);
+    }
+
+    const me = myId || getOrCreateDeviceId();
+    const itemsHtml = (cachedDevices.length ? cachedDevices : [detectDeviceInfo()]).map((d) => {
+      const icon = d.type === 'Mobile' ? '📱' : '💻';
+      const isMe = d.deviceId === me;
+      return `
+        <div class="adm-dev-item">
+          <div class="adm-dev-top">
+            <span>${icon} ${d.os || 'Thiết bị'} · ${d.browser || ''}</span>
+            ${isMe ? '<span class="adm-tag-me">Máy này</span>' : ''}
+          </div>
+          <div class="adm-dev-meta">
+            ID: <b>${d.deviceId}</b> · ${d.screen || ''}<br/>
+            Build: ${d.build || '—'} · ${formatTimeAgo(d.lastSeen)}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    box.innerHTML = `
+      <div class="adm-head">
+        <span class="adm-title">👑 Admin · Thiết bị (${cachedDevices.length || 1})</span>
+        <div class="adm-mini-btns">
+          <button class="adm-mini-btn" onclick="aetheriaRefreshAdminDevices(false)" title="Tải lại danh sách thiết bị">🔄</button>
+          <button class="adm-mini-btn" onclick="aetheriaLockAdmin()" title="Ẩn bảng Admin">🔒</button>
+        </div>
+      </div>
+      <div class="adm-dev-list">${itemsHtml}</div>
+      <div class="adm-actions-row">
+        <button class="adm-action-btn" onclick="aetheriaOpenDirectUpdateModal()">🚀 Đẩy Update</button>
+        <button class="adm-action-btn" onclick="aetheriaOpenAppsScriptGuide()">📋 Code Sheet</button>
+      </div>
+    `;
+  }
+
+  window.aetheriaLockAdmin = function () {
+    try { localStorage.removeItem(ADMIN_KEY); } catch (e) {}
+    const box = document.getElementById('aetheriaAdminSidebarBox');
+    if (box) box.remove();
+    if (typeof showToast === 'function') showToast('🔒 Đã ẩn chế độ Admin trên máy tính này');
+  };
+
+  // ==================== 3. ĐẨY UPDATE TRỰC TIẾP KHÔNG CẦN MỞ GITHUB ====================
+  window.aetheriaOpenDirectUpdateModal = function () {
+    if (!isAdminPC() || typeof showModal !== 'function') return;
+    const savedPat = localStorage.getItem(GH_TOKEN_KEY) || '';
+    const savedRemoteUrl = localStorage.getItem(REMOTE_PACK_URL_KEY) || '';
+
+    showModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <h3 style="margin:0;color:var(--silver);font-size:18px;font-weight:800">🚀 Cập nhật Web không cần mở GitHub</h3>
+        <button class="icon-btn" style="padding:4px 9px" onclick="closeModal()">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px">
+        <b>Cách 1 (Đẩy thẳng index.html qua GitHub API):</b> Nhập GitHub Token 1 lần trên máy Admin → chọn file <code>index.html</code> mới → bấm Đẩy lên là GitHub Pages tự cập nhật.
+      </div>
+      <div class="form-group">
+        <label>GitHub Personal Access Token (chỉ lưu riêng trên máy tính này)</label>
+        <input type="password" id="admGhPat" class="input-field" placeholder="ghp_xxxxxxxxxxxx hoặc github_pat_..." value="${savedPat.replace(/"/g, '&quot;')}" />
+      </div>
+      <div class="form-group">
+        <label>Chọn file <code>index.html</code> mới cần đẩy lên <code>lehuunam1202create/webonthi</code></label>
+        <input type="file" id="admHtmlFile" accept=".html,text/html" class="input-field" style="padding:8px" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <button class="btn btn-aurora btn-sm" id="admBtnPushGh" onclick="aetheriaPushHtmlToGitHub()">🚀 Đẩy trực tiếp lên GitHub Pages</button>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border-soft);margin:14px 0" />
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">
+        <b>Cách 2 (Nạp bộ câu hỏi JSON từ xa — không cần sửa index.html):</b> Dán link JSON câu hỏi (Google Drive / GitHub Raw / Apps Script) để nạp nóng.
+      </div>
+      <div class="form-group">
+        <input type="text" id="admRemoteJsonUrl" class="input-field" placeholder="https://..." value="${savedRemoteUrl.replace(/"/g, '&quot;')}" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-electric btn-sm" onclick="aetheriaLoadRemoteJsonNow()">⚡ Nạp đề từ link JSON</button>
+        <button class="btn btn-glass btn-sm" onclick="closeModal()">Đóng</button>
+      </div>
+    `);
+  };
+
+  window.aetheriaPushHtmlToGitHub = async function () {
+    const pat = (document.getElementById('admGhPat')?.value || '').trim();
+    const fileInput = document.getElementById('admHtmlFile');
+    const btn = document.getElementById('admBtnPushGh');
+    if (!pat) {
+      if (typeof showToast === 'function') showToast('⚠️ Vui lòng nhập GitHub Personal Access Token');
+      return;
+    }
+    if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+      if (typeof showToast === 'function') showToast('⚠️ Vui lòng chọn file index.html mới');
+      return;
+    }
+    try { localStorage.setItem(GH_TOKEN_KEY, pat); } catch (e) {}
+
+    const repoApi = 'https://api.github.com/repos/lehuunam1202create/webonthi/contents/index.html';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang đẩy lên GitHub...'; }
+
+    try {
+      const contentText = await fileInput.files[0].text();
+      // Lấy SHA hiện tại của index.html trên repo
+      const getRes = await fetch(repoApi, {
+        headers: { 'Authorization': 'Bearer ' + pat, 'Accept': 'application/vnd.github+json' }
+      });
+      let sha = undefined;
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      }
+
+      // Encode UTF-8 sang Base64 chuẩn
+      const bytes = new TextEncoder().encode(contentText);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      const b64 = btoa(binary);
+
+      const putRes = await fetch(repoApi, {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'Bearer ' + pat,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: 'Direct Admin Update from AETHERIA (' + new Date().toLocaleString('vi-VN') + ')',
+          content: b64,
+          sha: sha
+        })
+      });
+
+      if (putRes.ok) {
+        if (typeof showToast === 'function') showToast('✅ Đã đẩy index.html lên GitHub thành công! Đợi ~45s để mọi máy tự cập nhật.');
+        if (typeof closeModal === 'function') closeModal();
+      } else {
+        const err = await putRes.json().catch(() => ({}));
+        if (typeof showToast === 'function') showToast('❌ Lỗi GitHub API: ' + (err.message || putRes.status));
+      }
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ Không kết nối được GitHub API');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🚀 Đẩy trực tiếp lên GitHub Pages'; }
+    }
+  };
+
+  window.aetheriaLoadRemoteJsonNow = async function () {
+    const url = (document.getElementById('admRemoteJsonUrl')?.value || '').trim();
+    if (!url) return;
+    try { localStorage.setItem(REMOTE_PACK_URL_KEY, url); } catch (e) {}
+    try {
+      const res = await fetch(url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now(), { cache: 'no-store' });
+      const data = await res.json();
+      let added = 0;
+      if (data && Array.isArray(data.mcq)) {
+        data.mcq.forEach((q) => {
+          if (q && q.id && typeof MCQ_MAP !== 'undefined' && !MCQ_MAP.has(q.id)) {
+            RAW_DATA.mcq.push(q);
+            MCQ_MAP.set(q.id, q);
+            added++;
+          }
+        });
+      }
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof showToast === 'function') showToast(`⚡ Đã nạp thành công ${added} câu hỏi mới từ JSON!`);
+      if (typeof closeModal === 'function') closeModal();
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ Link JSON không hợp lệ hoặc bị chặn CORS');
+    }
+  };
+
+  // ==================== 4. MÃ GOOGLE APPS SCRIPT ĐỂ THEO DÕI MỌI THIẾT BỊ ====================
+  window.aetheriaOpenAppsScriptGuide = function () {
+    if (!isAdminPC() || typeof showModal !== 'function') return;
+    const snippet = `// Thêm vào doPost(e) trong Google Apps Script hiện tại của bạn:
+if (body.action === 'device_ping' && body.device) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName('Devices') || ss.insertSheet('Devices');
+  if (sh.getLastRow() === 0) sh.appendRow(['deviceId','type','os','browser','screen','build','lastSeen']);
+  const d = body.device;
+  const rows = sh.getDataRange().getValues();
+  let found = -1;
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i][0] === d.deviceId) { found = i + 1; break; }
+  }
+  const vals = [d.deviceId, d.type, d.os, d.browser, d.screen, d.build, d.lastSeen];
+  if (found > 0) sh.getRange(found, 1, 1, 7).setValues([vals]);
+  else sh.appendRow(vals);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Thêm vào doGet(e) trong Google Apps Script hiện tại của bạn:
+if (e.parameter && e.parameter.action === 'list_devices') {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName('Devices');
+  const devices = [];
+  if (sh && sh.getLastRow() > 1) {
+    const rows = sh.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      devices.push({ deviceId: rows[i][0], type: rows[i][1], os: rows[i][2], browser: rows[i][3], screen: rows[i][4], build: rows[i][5], lastSeen: rows[i][6] });
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, devices })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    showModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0;color:var(--silver);font-size:17px;font-weight:800">📋 Mã Google Apps Script theo dõi mọi thiết bị</h3>
+        <button class="icon-btn" style="padding:4px 9px" onclick="closeModal()">✕</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px">
+        Dán đoạn mã ngắn này vào dự án Google Apps Script đang đồng bộ với AETHERIA → bấm <b>Triển khai (Deploy)</b> để thanh Sidebar Admin tự hiện <b>tất cả điện thoại/máy tính</b> đã vào web.
+      </div>
+      <textarea class="adm-code-box" readonly onclick="this.select()">${snippet.replace(/</g, '&lt;')}</textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px">
+        <button class="btn btn-glass btn-sm" onclick="closeModal()">Đóng</button>
+      </div>
+    `);
+  };
+
+  // Giữ bảng Admin luôn xuất hiện sau mỗi lần renderSidebar
+  if (typeof renderSidebar === 'function') {
+    const _origRenderSidebarAdm = renderSidebar;
+    renderSidebar = function () {
+      const r = _origRenderSidebarAdm.apply(this, arguments);
+      if (isAdminPC()) renderAdminSidebarBox();
+      return r;
+    };
+  }
+
+  // Phím tắt bí mật chỉ trên Desktop: Ctrl + Shift + A để bật/tắt Admin Panel
+  document.addEventListener('keydown', function (e) {
+    if (!isDesktopOnly()) return;
+    if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+      e.preventDefault();
+      try {
+        if (localStorage.getItem(ADMIN_KEY) === '1') {
+          window.aetheriaLockAdmin();
+        } else {
+          localStorage.setItem(ADMIN_KEY, '1');
+          renderAdminSidebarBox();
+          window.aetheriaRefreshAdminDevices(true);
+          if (typeof showToast === 'function') showToast('👑 Đã bật chế độ Admin trên máy tính này');
+        }
+      } catch (err) {}
+    }
+  });
+
+  // Khởi chạy
+  sendDeviceBeacon();
+  if (isAdminPC()) {
+    setTimeout(() => {
+      renderAdminSidebarBox();
+      window.aetheriaRefreshAdminDevices(true);
+      if (adminToast && typeof showToast === 'function') showToast(adminToast);
+    }, 350);
+  } else if (adminToast && typeof showToast === 'function') {
+    setTimeout(() => showToast(adminToast), 350);
+  }
+})();
+</script>
+<!-- AETHERIA_ADMIN_CONSOLE_END -->
 </body>
 </html>
