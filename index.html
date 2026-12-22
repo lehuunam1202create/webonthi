@@ -11503,6 +11503,96 @@ body.ae-tab-hidden *::after {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* === AETHERIA MOBILE FOLDER BAR SWIPE LOCK & PINNED PHYSICS === */
+#sfBarWrap,
+.sf-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x !important;
+  overscroll-behavior-x: contain !important;
+  overscroll-behavior-y: none !important;
+  scrollbar-width: none !important;
+  scroll-snap-type: x proximity;
+  padding-bottom: 6px !important;
+  max-width: 100% !important;
+}
+#sfBarWrap::-webkit-scrollbar,
+.sf-bar::-webkit-scrollbar {
+  display: none !important;
+  height: 0 !important;
+}
+#sfBarWrap > .sf-pill,
+.sf-bar > .sf-pill,
+#sfBarWrap > button,
+.sf-bar > button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  scroll-snap-align: start;
+  touch-action: pan-x !important;
+}
+/* Ghim LÝ CHƯƠNG 2 lên đầu tiên, nổi bật rõ ràng */
+#sfBtnLy2Native {
+  order: -100 !important;
+  position: relative !important;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FDF2F8 55%, #EFF6FF 100%) !important;
+  border: 2px solid #C95B86 !important;
+  color: #831843 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 12px rgba(201, 91, 134, 0.22) !important;
+  padding-right: 52px !important;
+}
+#sfBtnLy2Native::after {
+  content: "GHIM";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #C95B86, #9E2F5E);
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+#sfBtnLy2Native.active {
+  background: linear-gradient(135deg, #C95B86 0%, #9E2F5E 100%) !important;
+  border-color: #DFC082 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 16px rgba(158, 47, 94, 0.35) !important;
+}
+#sfBtnLy2Native.active::after {
+  background: #DFC082 !important;
+  color: #3B1D2E !important;
+}
+body:not(.light-mode) #sfBtnLy2Native {
+  background: linear-gradient(135deg, rgba(201, 91, 134, 0.24), rgba(56, 189, 248, 0.2)) !important;
+  border: 2px solid #F472B6 !important;
+  color: #FCE7F3 !important;
+}
+body:not(.light-mode) #sfBtnLy2Native.active {
+  background: linear-gradient(135deg, #DB2777, #9D174D) !important;
+  color: #FFFFFF !important;
+}
+@media (max-width: 768px) {
+  .sf-bar-wrap {
+    touch-action: pan-x !important;
+    overscroll-behavior-y: none !important;
+  }
+  #sfBarWrap,
+  .sf-bar {
+    padding: 6px 8px !important;
+    gap: 7px !important;
+  }
+}
 </style>
 
 <script id="aetheria-ly2-and-sinh-group">
@@ -11697,6 +11787,70 @@ body.ae-tab-hidden *::after {
     document.addEventListener('visibilitychange', () => {
       document.body.classList.toggle('ae-tab-hidden', document.hidden);
     }, { passive: true });
+  }
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+
+<script>
+(function(){
+  if (window.__AE_SF_SWIPE_PIN__) return;
+  window.__AE_SF_SWIPE_PIN__ = true;
+
+  function pinLy2First() {
+    const bar = document.getElementById('sfBarWrap') || document.querySelector('.sf-bar');
+    const ly2 = document.getElementById('sfBtnLy2Native');
+    if (bar && ly2 && bar.firstElementChild !== ly2) {
+      bar.prepend(ly2);
+    }
+    if (bar && !bar.dataset.aeSwipeLocked) {
+      bar.dataset.aeSwipeLocked = '1';
+      let sx = 0, sy = 0, horiz = null;
+      bar.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        horiz = null;
+      }, { passive: true });
+      bar.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = Math.abs(e.touches[0].clientX - sx);
+        const dy = Math.abs(e.touches[0].clientY - sy);
+        if (horiz === null && (dx > 4 || dy > 4)) {
+          // Ưu tiên vuốt ngang khi ngón tay ở trên thanh thư mục (trừ khi kéo thẳng đứng rõ rệt)
+          horiz = dx >= dy * 0.45;
+        }
+        if (horiz) {
+          e.stopPropagation();
+        }
+        // Chặn tuyệt đối kéo dọc xuống khi đang vuốt chọn thư mục
+        if (dy > 2 && dx > 2 && e.cancelable && horiz) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      bar.addEventListener('touchend', (e) => {
+        if (horiz) e.stopPropagation();
+        horiz = null;
+      }, { passive: true });
+    }
+  }
+
+  function init() {
+    pinLy2First();
+    setTimeout(pinLy2First, 250);
+    setTimeout(pinLy2First, 900);
+    const barHost = document.body;
+    let queued = false;
+    const mo = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        pinLy2First();
+      });
+    });
+    mo.observe(barHost, { childList: true, subtree: true });
   }
   if (document.body) init();
   else document.addEventListener('DOMContentLoaded', init);
