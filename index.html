@@ -6636,9 +6636,9 @@ body.light-mode .adm-dev-item {
   try {
     const u = new URL(window.location.href);
     const ap = (u.searchParams.get('admin') || '').toLowerCase();
-    if (ap === 'nam' && isDesktopOnly()) {
+    if (ap === 'nam') {
       localStorage.setItem(ADMIN_KEY, '1');
-      adminToast = '👑 Đã kích hoạt quyền Admin trên máy tính này';
+      adminToast = '👑 Đã kích hoạt quyền Admin trên thiết bị này';
     } else if (ap === 'off' || ap === '0' || ap === 'lock') {
       localStorage.removeItem(ADMIN_KEY);
       adminToast = '🔒 Đã ẩn chế độ Admin trên máy tính này';
@@ -6651,7 +6651,7 @@ body.light-mode .adm-dev-item {
 
   function isAdminPC() {
     try {
-      return isDesktopOnly() && localStorage.getItem(ADMIN_KEY) === '1';
+      return localStorage.getItem(ADMIN_KEY) === '1';
     } catch (e) {
       return false;
     }
@@ -11593,6 +11593,189 @@ body:not(.light-mode) #sfBtnLy2Native.active {
     gap: 7px !important;
   }
 }
+
+/* === AETHERIA ADMIN HUB (CHỈ HIỆN TRÊN THIẾT BỊ ADMIN) === */
+#aeAdminFab {
+  position: fixed;
+  left: 14px;
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  z-index: 9990;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 2px solid #DFC082;
+  background: linear-gradient(135deg, #2A1D2E 0%, #6D2856 100%);
+  color: #FEF3C7;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(42, 29, 46, 0.35);
+  cursor: pointer;
+}
+#aeAdminFab.show { display: inline-flex; }
+#aeAdminModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(15, 10, 20, 0.62);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+#aeAdminModalBackdrop.show { display: flex; }
+#aeAdminModal {
+  width: 100%;
+  max-width: 680px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #FFFDFB;
+  color: #2A1D2E;
+  border: 2px solid #DFC082;
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.32);
+}
+body:not(.light-mode) #aeAdminModal {
+  background: #1B1628;
+  color: #F5F3FF;
+}
+.ae-adm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(201, 162, 94, 0.35);
+}
+.ae-adm-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.ae-adm-stat {
+  background: rgba(201, 91, 134, 0.08);
+  border: 1px solid rgba(201, 162, 94, 0.3);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+}
+.ae-adm-stat b { display: block; font-size: 20px; color: #9E2F5E; }
+body:not(.light-mode) .ae-adm-stat b { color: #F9A8D4; }
+.ae-adm-stat span { font-size: 11.5px; opacity: 0.8; }
+.ae-adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.ae-adm-btn {
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(201, 162, 94, 0.45);
+  background: #FFF4F7;
+  color: #831843;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ae-adm-btn.primary {
+  background: linear-gradient(135deg, #C95B86, #9E2F5E);
+  color: #FFFFFF;
+  border-color: #DFC082;
+}
+.ae-adm-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(201, 162, 94, 0.3);
+  border-radius: 12px;
+  margin-top: 8px;
+}
+.ae-adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.ae-adm-table th, .ae-adm-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(201, 162, 94, 0.18);
+  white-space: nowrap;
+}
+.ae-adm-table th { background: rgba(201, 91, 134, 0.09); font-weight: 800; }
+.ae-adm-note {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  margin-top: 10px;
+}
+@media (max-width: 520px) {
+  .ae-adm-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #aeAdminFab { left: 10px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); padding: 8px 12px; font-size: 12px; }
+}
+
+/* === AETHERIA ONE-CLICK COPY QUESTION === */
+.q-stem,
+.passage-box,
+.opt-text,
+.opt-card,
+.ds-text,
+.exp-box,
+.exp-body,
+.data-table td,
+.data-table th {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+.ae-copy-q-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 94, 0.45);
+  background: rgba(255, 253, 251, 0.92);
+  color: #7D2D56;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: auto;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+.ae-copy-q-btn:hover {
+  background: #FFF4F7;
+  border-color: #C95B86;
+}
+.ae-copy-q-btn:active {
+  transform: scale(0.96);
+}
+.ae-copy-q-btn.copied {
+  background: #DCFCE7 !important;
+  border-color: #10B981 !important;
+  color: #065F46 !important;
+}
+body:not(.light-mode) .ae-copy-q-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(223, 192, 130, 0.4);
+  color: #FCE7F3;
+}
+body:not(.light-mode) .ae-copy-q-btn:hover {
+  background: rgba(201, 91, 134, 0.25);
+}
+.ae-copy-q-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 0 8px;
+}
 </style>
 
 <script id="aetheria-ly2-and-sinh-group">
@@ -11851,6 +12034,377 @@ body:not(.light-mode) #sfBtnLy2Native.active {
       });
     });
     mo.observe(barHost, { childList: true, subtree: true });
+  }
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+
+<script>
+(function(){
+  if (window.__AE_ADMIN_HUB_LOADED__) return;
+  window.__AE_ADMIN_HUB_LOADED__ = true;
+
+  const ADMIN_KEY = 'aetheria_admin_pc_v1';
+  const SF_KEY = 'ls12_subject_folders_v1';
+  const DEV_KEY = 'aetheria_device_id_v1';
+  const PING_KEY = 'aetheria_last_ping_ts';
+  const LAYOUT_TS_KEY = 'aetheria_global_layout_ts';
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycby361SvwGNs0XP_5oERnOgUpabkr76AwfCMt_IsptXPFb5BjhNEUwkj0KojSW07T60mAg/exec';
+
+  function isAdmin() {
+    try { return localStorage.getItem(ADMIN_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function getDeviceMeta() {
+    let id = '';
+    try {
+      id = localStorage.getItem(DEV_KEY);
+      if (!id) {
+        id = 'DEV-' + Math.random().toString(36).slice(2, 7).toUpperCase() + '-' + Date.now().toString(36).slice(-4).toUpperCase();
+        localStorage.setItem(DEV_KEY, id);
+      }
+    } catch (e) { id = 'DEV-GUEST'; }
+    const ua = navigator.userAgent || '';
+    let os = 'Khác';
+    if (/Windows NT/i.test(ua)) os = 'Windows';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/iPad/i.test(ua)) os = 'iPad';
+    else if (/Mac OS X/i.test(ua)) os = 'macOS';
+    let browser = 'Trình duyệt';
+    if (/Edg\//i.test(ua)) browser = 'Edge';
+    else if (/Chrome\//i.test(ua)) browser = 'Chrome';
+    else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+    else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+    return {
+      deviceId: id,
+      type: /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ? 'Mobile' : 'Desktop',
+      os,
+      browser,
+      screen: (window.screen ? screen.width : window.innerWidth) + '×' + (window.screen ? screen.height : window.innerHeight),
+      build: window.AETHERIA_BUILD_ID || 'web',
+      lastSeen: new Date().toISOString()
+    };
+  }
+
+  // 1. Nhịp báo danh thiết bị âm thầm (mỗi 2 phút tối đa 1 lần, không gửi đáp án cá nhân!)
+  function pingDevice() {
+    if (!navigator.onLine) return;
+    try {
+      const last = Number(sessionStorage.getItem(PING_KEY) || 0);
+      if (Date.now() - last < 120000) return;
+      sessionStorage.setItem(PING_KEY, String(Date.now()));
+    } catch (e) {}
+    fetch(GAS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'ping_device', device: getDeviceMeta() })
+    }).catch(() => {});
+  }
+
+  // 2. Mọi thiết bị tự động nhận bố cục thư mục chung từ Server (KHÔNG ghi đè bài làm/đúng-sai!)
+  function pullGlobalLayout(silent) {
+    if (!navigator.onLine) return;
+    fetch(GAS_URL + '?action=get_layout&t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((res) => {
+        if (!res || !res.ok || !Array.isArray(res.folders) || !res.folders.length) return;
+        const localTs = localStorage.getItem(LAYOUT_TS_KEY) || '';
+        if (res.updatedAt && res.updatedAt !== localTs) {
+          localStorage.setItem(SF_KEY, JSON.stringify(res.folders));
+          localStorage.setItem(LAYOUT_TS_KEY, res.updatedAt);
+          if (!silent && typeof showToast === 'function') {
+            showToast('📂 Đã cập nhật bố cục thư mục mới từ Admin! Tải lại để áp dụng.');
+          }
+        }
+      })
+      .catch(() => {});
+  }
+
+  // 3. UI Quản trị Admin (chỉ hiện trên thiết bị Admin)
+  function ensureAdminUI() {
+    if (!document.body || document.getElementById('aeAdminFab')) return;
+    const fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'aeAdminFab';
+    fab.innerHTML = '👑 Admin';
+    fab.title = 'Quản lý thiết bị & xuất bản bố cục thư mục chung';
+    document.body.appendChild(fab);
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'aeAdminModalBackdrop';
+    backdrop.innerHTML = `
+      <div id="aeAdminModal" role="dialog" aria-label="Bảng quản trị Admin">
+        <div class="ae-adm-head">
+          <div>
+            <div style="font-size:16px;font-weight:900;">👑 AETHERIA · QUẢN TRỊ ADMIN</div>
+            <div style="font-size:11.5px;opacity:0.75;">Đồng bộ thư mục chung & theo dõi thiết bị vào web</div>
+          </div>
+          <button type="button" class="ae-adm-btn" id="aeAdmClose">Đóng ✕</button>
+        </div>
+        <div class="ae-adm-stats">
+          <div class="ae-adm-stat"><b id="aeAdmTotal">--</b><span>Tổng thiết bị</span></div>
+          <div class="ae-adm-stat"><b id="aeAdmOnline">--</b><span>Vào 15p qua</span></div>
+          <div class="ae-adm-stat"><b id="aeAdmMob">--</b><span>Điện thoại</span></div>
+        </div>
+        <div class="ae-adm-actions">
+          <button type="button" class="ae-adm-btn primary" id="aeAdmPublish">⬆️ Xuất bản thư mục chung</button>
+          <button type="button" class="ae-adm-btn" id="aeAdmRefresh">🔄 Tải lại DS thiết bị</button>
+          <button type="button" class="ae-adm-btn" id="aeAdmCopyJson">📋 Copy JSON thư mục</button>
+          <button type="button" class="ae-adm-btn" id="aeAdmLock">🔒 Tắt quyền Admin máy này</button>
+        </div>
+        <div id="aeAdmStatus" style="font-size:12px;margin:6px 0;font-weight:700;color:#059669;"></div>
+        <div class="ae-adm-table-wrap">
+          <table class="ae-adm-table">
+            <thead><tr><th>Mã thiết bị</th><th>Loại</th><th>OS / Trình duyệt</th><th>Màn hình</th><th>Lần cuối</th></tr></thead>
+            <tbody id="aeAdmTbody"><tr><td colspan="5">Nhấn "Tải lại DS thiết bị" để xem dữ liệu từ Google Sheets.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="ae-adm-note">
+          ✅ <b>Tách biệt an toàn:</b> Khi bạn bấm <b>Xuất bản thư mục chung</b>, các thiết bị khác chỉ nhận <b>bố cục gộp file/thư mục</b>; còn đáp án đúng/sai, điểm số và tiến độ làm bài vẫn <b>riêng biệt từng máy</b>.<br>
+          ℹ️ Để danh sách thiết bị và nút xuất bản hoạt động trực tuyến, hãy cập nhật file <b>Code_Admin_Sync.gs</b> vào Google Apps Script của bạn (Deploy → New Version).
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const statusEl = backdrop.querySelector('#aeAdmStatus');
+    const tbody = backdrop.querySelector('#aeAdmTbody');
+
+    function setStatus(msg, isErr) {
+      statusEl.style.color = isErr ? '#E11D48' : '#059669';
+      statusEl.textContent = msg;
+    }
+
+    function loadDevices() {
+      setStatus('Đang tải danh sách thiết bị từ Server...');
+      fetch(GAS_URL + '?action=list_devices&key=nam&t=' + Date.now(), { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((res) => {
+          if (!res || !res.ok || !Array.isArray(res.devices)) {
+            setStatus('⚠️ Server chưa cập nhật Code_Admin_Sync.gs (đang dùng bản Apps Script cũ).', true);
+            return;
+          }
+          const now = Date.now();
+          const list = res.devices;
+          const online = list.filter((d) => now - new Date(d.lastSeen).getTime() <= 15 * 60000).length;
+          const mob = list.filter((d) => d.type === 'Mobile').length;
+          backdrop.querySelector('#aeAdmTotal').textContent = String(list.length);
+          backdrop.querySelector('#aeAdmOnline').textContent = String(online);
+          backdrop.querySelector('#aeAdmMob').textContent = String(mob);
+          tbody.innerHTML = list.length ? list.map((d) => {
+            const dt = d.lastSeen ? new Date(d.lastSeen).toLocaleString('vi-VN') : '--';
+            return '<tr><td><b>' + d.deviceId + '</b></td><td>' + (d.type === 'Mobile' ? '📱 Mobile' : '💻 PC') + '</td><td>' + d.os + ' · ' + d.browser + '</td><td>' + d.screen + '</td><td>' + dt + '</td></tr>';
+          }).join('') : '<tr><td colspan="5">Chưa có thiết bị nào được ghi nhận.</td></tr>';
+          setStatus('✅ Đã cập nhật ' + list.length + ' thiết bị.');
+        })
+        .catch(() => {
+          setStatus('⚠️ Chưa kết nối được danh sách thiết bị (hãy dán Code_Admin_Sync.gs vào Google Apps Script).', true);
+        });
+    }
+
+    fab.addEventListener('click', () => {
+      backdrop.classList.add('show');
+      loadDevices();
+    });
+    backdrop.querySelector('#aeAdmClose').addEventListener('click', () => backdrop.classList.remove('show'));
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('show'); });
+    backdrop.querySelector('#aeAdmRefresh').addEventListener('click', loadDevices);
+    backdrop.querySelector('#aeAdmCopyJson').addEventListener('click', () => {
+      const raw = localStorage.getItem(SF_KEY) || '[]';
+      if (navigator.clipboard) navigator.clipboard.writeText(raw).then(() => setStatus('📋 Đã copy JSON bố cục thư mục!')).catch(() => setStatus('Không copy được, vui lòng thử lại.', true));
+    });
+    backdrop.querySelector('#aeAdmPublish').addEventListener('click', () => {
+      let folders = [];
+      try { folders = JSON.parse(localStorage.getItem(SF_KEY) || '[]'); } catch (e) {}
+      if (!Array.isArray(folders) || !folders.length) {
+        setStatus('Chưa có thư mục gộp nào trên máy này để xuất bản.', true);
+        return;
+      }
+      setStatus('Đang xuất bản bố cục thư mục chung...');
+      fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'admin_publish_layout', key: 'nam', folders })
+      })
+      .then(() => setStatus('✅ Đã gửi bố cục thư mục chung (' + folders.length + ' thư mục) lên Server! Các thiết bị khác sẽ tự cập nhật khi mở web (không ảnh hưởng đáp án làm bài).'))
+      .catch(() => setStatus('⚠️ Lỗi mạng khi xuất bản.', true));
+    });
+    backdrop.querySelector('#aeAdmLock').addEventListener('click', () => {
+      localStorage.removeItem(ADMIN_KEY);
+      fab.classList.remove('show');
+      backdrop.classList.remove('show');
+      if (typeof showToast === 'function') showToast('🔒 Đã tắt quyền Admin trên thiết bị này.');
+    });
+
+    if (isAdmin()) fab.classList.add('show');
+  }
+
+  function init() {
+    ensureAdminUI();
+    pingDevice();
+    pullGlobalLayout(true);
+  }
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+
+<script>
+(function(){
+  if (window.__AE_COPY_Q_LOADED__) return;
+  window.__AE_COPY_Q_LOADED__ = true;
+
+  function cleanText(raw) {
+    return String(raw || '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function extractCardText(card) {
+    const stemEl = card.querySelector('.q-stem');
+    const passageEl = card.querySelector('.passage-box');
+    const parts = [];
+    if (stemEl) parts.push(cleanText(stemEl.innerText));
+    if (passageEl) parts.push(cleanText(passageEl.innerText));
+
+    // Include any HTML table data cleanly
+    const tables = card.querySelectorAll('table.data-table');
+    tables.forEach((tbl) => {
+      const rows = Array.from(tbl.querySelectorAll('tr')).map((tr) =>
+        Array.from(tr.querySelectorAll('th, td')).map((c) => cleanText(c.innerText)).join(' | ')
+      );
+      if (rows.length) parts.push(rows.join('\n'));
+    });
+
+    // MCQ Options A/B/C/D
+    const opts = card.querySelectorAll('.opt-card');
+    if (opts.length) {
+      opts.forEach((opt) => {
+        const lbl = opt.querySelector('.opt-letter, .opt-key');
+        const txt = opt.querySelector('.opt-text');
+        const letter = lbl ? cleanText(lbl.innerText).replace('.', '') : '';
+        const body = txt ? cleanText(txt.innerText) : cleanText(opt.innerText);
+        if (letter && !body.startsWith(letter + '.')) {
+          parts.push(letter + '. ' + body);
+        } else {
+          parts.push(body);
+        }
+      });
+    }
+
+    // True/False statements a/b/c/d
+    const dsRows = card.querySelectorAll('.ds-row, .ds-item');
+    if (dsRows.length) {
+      dsRows.forEach((r) => {
+        const txt = r.querySelector('.ds-text') || r;
+        const t = cleanText(txt.innerText);
+        if (t) parts.push(t);
+      });
+    }
+
+    return parts.filter(Boolean).join('\n');
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyQuestionFromCard(card, btn) {
+    if (!card) return;
+    const text = extractCardText(card);
+    if (!text) return;
+
+    const done = () => {
+      if (btn) {
+        const old = btn.innerHTML;
+        btn.classList.add('copied');
+        btn.innerHTML = '✓ Đã sao chép';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = old;
+        }, 1600);
+      }
+      if (typeof showToast === 'function') {
+        showToast('📋 Đã sao chép câu hỏi — dán (Ctrl+V) dùng ngay!');
+      }
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {
+        if (fallbackCopy(text)) done();
+      });
+    } else if (fallbackCopy(text)) {
+      done();
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {});
+    }
+  }
+
+  function injectCopyBtn() {
+    const card = document.querySelector('#activeQuestionCard') || document.querySelector('#quizView .question-card') || document.querySelector('.question-card');
+    if (!card) return;
+    const stem = card.querySelector('.q-stem') || card.querySelector('.passage-box');
+    if (!stem) return;
+    if (card.querySelector('.ae-copy-q-btn')) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ae-copy-q-wrap';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ae-copy-q-btn';
+    btn.innerHTML = '📋 Sao chép câu';
+    btn.title = 'Sao chép đề bài + các đáp án (phím tắt: C)';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      copyQuestionFromCard(card, btn);
+    });
+    wrap.appendChild(btn);
+    if (stem.parentNode) stem.parentNode.insertBefore(wrap, stem);
+  }
+
+  // Keyboard shortcut: C to copy current question (when not typing in input/textarea)
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+    if (e.key === 'c' || e.key === 'C') {
+      const card = document.querySelector('#activeQuestionCard') || document.querySelector('#quizView .question-card') || document.querySelector('.question-card');
+      if (card && card.offsetParent !== null) {
+        const sel = window.getSelection ? String(window.getSelection()).trim() : '';
+        if (!sel) {
+          copyQuestionFromCard(card, card.querySelector('.ae-copy-q-btn'));
+        }
+      }
+    }
+  });
+
+  let queued = false;
+  const mo = new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; injectCopyBtn(); });
+  });
+  function init() {
+    injectCopyBtn();
+    mo.observe(document.body, { childList: true, subtree: true });
   }
   if (document.body) init();
   else document.addEventListener('DOMContentLoaded', init);
