@@ -18752,5 +18752,208 @@ body.light-mode .fp2-navmap { background: #ECE6F6; }
 })();
 </script>
 <!-- AETHERIA_EN2026_BOTH_END -->
+<!-- AETHERIA_DOCK_HIDE_MOBILE_VIP_START -->
+<style id="aetheria-dock-hide-mobile-vip-css">
+/* 1. Hide floating corner widgets completely inside ANY FERVID exam overlay */
+body.ae-exam-active #aeQuickDock,
+body.ae-exam-active #aeStudioBtn,
+body.ae-exam-active #aeStudioMenu,
+body.ae-exam-active .lofi-widget,
+body.ae-exam-active #ytLofiRestoreBtn,
+body.ae-exam-active #aeAdminFab,
+body.ae-exam-active #aeQdRestoreBtn {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* 2. Manual hide toggle for #aeQuickDock during normal study */
+body.ae-qd-hidden #aeQuickDock {
+  display: none !important;
+}
+#aeQdCloseBtn {
+  width: 24px; height: 24px; min-width: 24px;
+  border-radius: 999px; border: 1px solid rgba(148,163,184,.32);
+  background: transparent; color: inherit;
+  font-size: 12px; font-weight: 900; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; opacity: .75; margin-left: 2px;
+}
+#aeQdCloseBtn:hover { opacity: 1; border-color: #D8B572; color: #FB7185; }
+#aeQdRestoreBtn {
+  position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 95; width: 36px; height: 36px; border-radius: 999px;
+  display: none; align-items: center; justify-content: center;
+  border: 1px solid rgba(216,181,114,.45);
+  background: #171124; color: #D8B572;
+  font-size: 15px; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+body.ae-qd-hidden:not(.ae-exam-active) #aeQdRestoreBtn {
+  display: inline-flex;
+}
+
+/* 3. VIP Desktop-like Mobile Layout (<= 768px) — See passage + questions cleanly together */
+@media (max-width: 768px) {
+  /* Split-Pane becomes clean top/bottom overview on phones so both passage & options are visible */
+  .fv10-split-wrap {
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .fv10-left {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 35vh !important;
+    min-height: 150px !important;
+    max-height: 40vh !important;
+    flex: 0 0 auto !important;
+    padding: 10px 13px 16px !important;
+    border-right: 0 !important;
+    border-bottom: 1.5px solid rgba(216, 181, 114, 0.35) !important;
+    overflow-y: auto !important;
+  }
+  .fv10-divider { display: none !important; }
+  .fv10-right {
+    width: 100% !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    padding: 10px 11px 78px !important;
+    overflow-y: auto !important;
+  }
+  .fv10-left-head {
+    padding-bottom: 6px !important;
+    margin-bottom: 8px !important;
+    font-size: 11.5px !important;
+  }
+  .fv10-left-card {
+    font-size: 13.4px !important;
+    line-height: 1.58 !important;
+  }
+  .fv5-qcard {
+    padding: 12px 13px !important;
+    margin-bottom: 10px !important;
+    border-radius: 12px !important;
+  }
+  .fv5-opt {
+    padding: 9px 11px !important;
+    font-size: 13.2px !important;
+    border-radius: 10px !important;
+  }
+  /* Compact VIP Exam Bottom Navigation Dock — full clear view of question numbers */
+  .fv5-dock {
+    padding: 7px 10px max(9px, env(safe-area-inset-bottom)) !important;
+    gap: 6px !important;
+    z-index: 360 !important;
+  }
+  .fv5-n {
+    min-width: 28px !important;
+    height: 27px !important;
+    font-size: 11.5px !important;
+    border-radius: 7px !important;
+  }
+  /* Compact Main Hub Topbar for phone overview */
+  .topbar {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 6px !important;
+  }
+  .topbar-right {
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+  }
+  .topbar-right::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 430px) {
+  .fv10-left { height: 32vh !important; min-height: 130px !important; }
+  .fv5-title { font-size: 12.2px !important; line-height: 1.2 !important; }
+  .fv5-sub { font-size: 10px !important; }
+  .fv5-header { gap: 6px !important; }
+  .fv5-subbar { gap: 5px !important; padding: 5px 9px !important; }
+  .fv5-subbar .fv5-ic { min-width: 28px !important; height: 28px !important; font-size: 11px !important; padding: 0 5px !important; }
+}
+</style>
+
+<script id="aetheria-dock-hide-mobile-vip-js">
+(function () {
+  if (window.__AE_DOCK_HIDE_MOBILE_VIP__) return;
+  window.__AE_DOCK_HIDE_MOBILE_VIP__ = true;
+
+  const HIDE_KEY = 'aetheria_quickdock_hidden_v1';
+  const EXAM_IDS = ['fv5Ov', 'en26Ov', 'nbOv', 'enOv', 'fp2Ov'];
+
+  function syncExamActive() {
+    const active = EXAM_IDS.some(id => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains('open');
+    });
+    document.body.classList.toggle('ae-exam-active', !!active);
+  }
+
+  function applyHiddenState(hid) {
+    document.body.classList.toggle('ae-qd-hidden', !!hid);
+    try { localStorage.setItem(HIDE_KEY, hid ? '1' : '0'); } catch (_) {}
+  }
+
+  function mountDockClose() {
+    const dock = document.getElementById('aeQuickDock');
+    if (dock && !document.getElementById('aeQdCloseBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'aeQdCloseBtn';
+      btn.type = 'button';
+      btn.title = 'Ẩn thanh công cụ nhanh';
+      btn.textContent = '✕';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyHiddenState(true);
+      });
+      dock.appendChild(btn);
+    }
+    if (!document.getElementById('aeQdRestoreBtn')) {
+      const rb = document.createElement('button');
+      rb.id = 'aeQdRestoreBtn';
+      rb.type = 'button';
+      rb.title = 'Hiện thanh công cụ nhanh';
+      rb.textContent = '⚡';
+      rb.addEventListener('click', () => applyHiddenState(false));
+      document.body.appendChild(rb);
+    }
+  }
+
+  function watchExamOverlays() {
+    const mo = new MutationObserver(syncExamActive);
+    EXAM_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+    // Also watch body direct children in case an exam overlay is created lazily
+    const bmo = new MutationObserver(() => {
+      EXAM_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el._aeWatched) {
+          el._aeWatched = true;
+          mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+        }
+      });
+      mountDockClose();
+      syncExamActive();
+    });
+    bmo.observe(document.body, { childList: true, subtree: false });
+  }
+
+  function init() {
+    try {
+      if (localStorage.getItem(HIDE_KEY) === '1') document.body.classList.add('ae-qd-hidden');
+    } catch (_) {}
+    mountDockClose();
+    watchExamOverlays();
+    syncExamActive();
+  }
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init, { once: true });
+})();
+</script>
+<!-- AETHERIA_DOCK_HIDE_MOBILE_VIP_END -->
 </body>
 </html>
