@@ -21073,10 +21073,43 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
   padding: 8px 10px; border-radius: 10px; background: #F8FAFC;
   border: 1px solid #E2E8F0; margin-bottom: 9px; font-size: 11.4px;
 }
+/* Dark / Light Theme toggle support for Direct PDF Exam Room */
+.dpdf-ov.light { background: #F7F5FA; color: #292438; }
+.dpdf-ov.light .dpdf-head { background: #FFFFFF; color: #292438; border-bottom-color: #EAE4F1; }
+.dpdf-ov.light .dpdf-back { background: #F2EDFB; color: #4A2FA8; }
+.dpdf-ov.light .dpdf-hsub { color: #5F5873; }
+.dpdf-ov.light .dpdf-timer { background: #F2EDFB; color: #4A2FA8; border-color: #DCD2EE; }
+.dpdf-ov.light .dpdf-hbtn { background: #F7F5FA; color: #292438; border-color: #DCD2EE; }
+.dpdf-ov.light .dpdf-left { background: #ECEAF2; border-right-color: #EAE4F1; }
+.dpdf-ov.dark-sheet .dpdf-right { background: #1B1826; color: #F2EEF8; }
+.dpdf-ov.dark-sheet .dpdf-matrix { background: #1B1826; border-bottom-color: #363047; }
+.dpdf-ov.dark-sheet .dpdf-m-lbl { color: #B8B0C8; }
+.dpdf-ov.dark-sheet .dpdf-m-dot { background: #2A2537; border-color: #363047; color: #F2EEF8; }
+.dpdf-ov.dark-sheet .dpdf-tools { background: #211D2B; border-color: #363047; color: #F2EEF8; }
+.dpdf-ov.dark-sheet .dpdf-inp { background: #15131E; border-color: #463E5B; color: #F2EEF8; }
+.dpdf-ov.dark-sheet .dpdf-qrow { background: #211D2B; border-color: #363047; }
+.dpdf-ov.dark-sheet .dpdf-qlbl { color: #F2EEF8; }
+.dpdf-ov.dark-sheet .dpdf-bub, .dpdf-ov.dark-sheet .dpdf-ds-btn { background: #2A2537; border-color: #463E5B; color: #F2EEF8; }
+.dpdf-ov.dark-sheet .dpdf-bub.sel { background: #6D4AE8; border-color: #A78BFA; color: #FFFFFF; }
+.dpdf-ov.dark-sheet .dpdf-sec { background: #2A243B; color: #D8BD85; border-left-color: #D8BD85; }
+.dpdf-preset-row { display: flex; gap: 5px; flex-wrap: wrap; width: 100%; }
+.dpdf-preset {
+  padding: 3px 8px; border-radius: 999px; border: 1px solid #DCD2EE;
+  background: #F2EDFB; color: #4A2FA8; font-size: 10.8px; font-weight: 800; cursor: pointer;
+}
+.dpdf-preset:hover { background: #6D4AE8; color: #FFFFFF; border-color: #6D4AE8; }
+.dpdf-ov.dark-sheet .dpdf-preset { background: #2A243B; color: #D8BD85; border-color: #463E5B; }
+.dpdf-selfgrade {
+  border: 1px solid #DCD2EE; border-radius: 6px; padding: 2px 6px;
+  background: transparent; cursor: pointer; font-size: 11px; font-weight: 800;
+}
+.dpdf-selfgrade.g-ok { background: #159A72; color: #fff; border-color: #159A72; }
+.dpdf-selfgrade.g-bad { background: #D94B64; color: #fff; border-color: #D94B64; }
+
 .dpdf-inp {
   height: 28px; padding: 0 7px; border-radius: 7px;
   border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A;
-  font-size: 12px; font-weight: 700;
+  font-size: 12px; font-weight: 700; min-width: 52px; box-sizing: border-box;
 }
 .dpdf-sec {
   padding: 6px 10px; border-radius: 8px; margin: 10px 0 6px;
@@ -21251,6 +21284,19 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
     startTimer();
   }
 
+  const THEME_KEY = 'aetheria_dpdf_theme_v1';
+  let uiLight = false;
+  try { uiLight = localStorage.getItem(THEME_KEY) === 'light'; } catch (_) {}
+
+  function detectPresetByName(name) {
+    const t = String(name || '').toLowerCase();
+    if (/to[áa]n|kscl|hsg/.test(t)) return { mcqN: 12, dsN: 4, saN: 6, mins: 90 };
+    if (/anh|english|tieng\s*anh/.test(t)) return { mcqN: 40, dsN: 0, saN: 0, mins: 50 };
+    if (/s[ửu]|đ[ịi]a|gdkt/.test(t)) return { mcqN: 24, dsN: 4, saN: 0, mins: 50 };
+    if (/l[íý]|h[óo]a|sinh/.test(t)) return { mcqN: 18, dsN: 4, saN: 6, mins: 50 };
+    return { mcqN: 20, dsN: 4, saN: 6, mins: 90 };
+  }
+
   async function handleFileSelect(file) {
     if (!file) return;
     const ext = (file.name.split('.').pop() || '').toLowerCase();
@@ -21258,21 +21304,34 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
       if (typeof window.showToast === 'function') window.showToast('⚠ Vui lòng chọn file PDF hoặc Word (.docx).');
       return;
     }
+    const preset = detectPresetByName(file.name);
     const rec = {
       id: 'ex_' + Date.now().toString(36),
       title: file.name.replace(/\.(pdf|docx|doc)$/i, ''),
       fileName: file.name,
       ext: ext === 'doc' ? 'docx' : ext,
       blob: file,
-      mcqN: 20, dsN: 6, saN: 6, mins: 90,
-      mcq: {}, ds: {}, sa: {}, flags: {}, keyStr: '', graded: false,
+      mcqN: preset.mcqN, dsN: preset.dsN, saN: preset.saN, mins: preset.mins,
+      mcq: {}, ds: {}, sa: {}, flags: {}, selfOk: {}, keyStr: '', graded: false,
       updatedAt: Date.now()
     };
     await vaultPut(rec);
     try { localStorage.setItem(LAST_KEY, rec.id); } catch (_) {}
+    renderSavedExamsInHub();
     const run = () => loadExamRecord(rec);
     if (typeof window.aeRunCountdown321 === 'function') window.aeRunCountdown321('Sẵn sàng: ' + rec.title, run);
     else run();
+  }
+
+  async function handleAnswerFile(file) {
+    if (!file || !curExam) return;
+    const txt = await file.text().catch(() => '');
+    if (txt) {
+      curExam.keyStr = txt.slice(0, 4000);
+      await persistExam();
+      renderAnswerSheet();
+      if (typeof window.showToast === 'function') window.showToast('✅ Đã nạp file đáp án: ' + file.name);
+    }
   }
 
   function ensureOv() {
@@ -21289,6 +21348,9 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
       '  </div>' +
       '  <div class="dpdf-row">' +
       '    <label class="dpdf-hbtn" style="cursor:pointer" title="Tải đề PDF/Word mới">📂<span class="dpdf-hide-sm"> Đổi đề</span><input type="file" accept=".pdf,.docx,.doc,application/pdf" id="dpdfFileInp" style="display:none"/></label>' +
+      '    <label class="dpdf-hbtn" style="cursor:pointer" title="Up file đáp án (.txt/.csv/.json) nếu có">🔑<span class="dpdf-hide-sm"> Đáp án</span><input type="file" accept=".txt,.csv,.json" id="dpdfAnsInp" style="display:none"/></label>' +
+      '    <button type="button" class="dpdf-hbtn" id="dpdfThemeBtn" title="Chuyển chế độ Sáng / Tối">' + (uiLight ? '🌙' : '☀️') + '</button>' +
+      '    <button type="button" class="dpdf-hbtn" id="dpdfGeminiBtn" title="Xuất báo cáo + link đáp án gửi Gemini AI chấm">🤖<span class="dpdf-hide-sm"> Gửi Gemini</span></button>' +
       '    <button type="button" class="dpdf-hbtn" id="dpdfSearchBtn" title="Tìm đáp án/lời giải trên Google">🔍</button>' +
       '    <span class="dpdf-timer" id="dpdfTimer">⏱ 90:00</span>' +
       '    <button type="button" class="dpdf-hbtn dpdf-hide-sm" id="dpdfFsBtn" title="Toàn màn hình">⛶</button>' +
@@ -21307,11 +21369,75 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
     document.body.appendChild(ov);
 
     ov.querySelector('#dpdfFileInp').onchange = (e) => handleFileSelect(e.target.files && e.target.files[0]);
+    ov.querySelector('#dpdfAnsInp').onchange = (e) => handleAnswerFile(e.target.files && e.target.files[0]);
+    const applyTheme = () => {
+      ov.classList.toggle('light', uiLight);
+      ov.classList.toggle('dark-sheet', !uiLight);
+      ov.querySelector('#dpdfThemeBtn').textContent = uiLight ? '🌙' : '☀️';
+    };
+    applyTheme();
+    ov.querySelector('#dpdfThemeBtn').onclick = () => {
+      uiLight = !uiLight;
+      try { localStorage.setItem(THEME_KEY, uiLight ? 'light' : 'dark'); } catch (_) {}
+      applyTheme();
+    };
     ov.querySelector('#dpdfClose').onclick = () => { clearInterval(timerId); ov.classList.remove('open'); document.body.style.overflow = ''; document.body.classList.remove('ae-exam-v3-active'); };
     ov.querySelector('#dpdfFsBtn').onclick = () => { if (!document.fullscreenElement) ov.requestFullscreen && ov.requestFullscreen(); else document.exitFullscreen && document.exitFullscreen(); };
     ov.querySelector('#dpdfSearchBtn').onclick = () => {
       const q = (curExam ? curExam.title : 'đề thi THPT') + ' đáp án lời giải';
       window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+    };
+    function buildGeminiSummary(exam) {
+      if (!exam) return '';
+      const p1 = [];
+      for (let i = 1; i <= (exam.mcqN || 0); i++) p1.push(i + ':' + (exam.mcq[i] || '-'));
+      const p2 = [];
+      for (let i = 1; i <= (exam.dsN || 0); i++) {
+        const sub = ['a','b','c','d'].map(k => k + (exam.ds[i + '_' + k] || '-')).join(' ');
+        p2.push('Câu ' + i + '(' + sub + ')');
+      }
+      const p3 = [];
+      for (let i = 1; i <= (exam.saN || 0); i++) p3.push(i + ':' + (exam.sa[i] || '-'));
+      const keyLine = exam.keyStr ? ('Đáp án chuẩn (nếu có): ' + exam.keyStr.replace(/\s+/g, ' ').trim()) : 'Chưa có đáp án chuẩn — hãy đối chiếu đề tôi gửi kèm và chấm chi tiết từng câu đúng/sai + giải thích ngắn gọn.';
+      return [
+        `Hãy chấm bài làm sau giúp tôi (đề: ${exam.title}).`,
+        keyLine,
+        p1.length ? `Phần I (${exam.mcqN} MCQ): ${p1.join(', ')}` : '',
+        p2.length ? `Phần II (${exam.dsN} Đúng/Sai): ${p2.join(' | ')}` : '',
+        p3.length ? `Phần III (${exam.saN} Trả lời ngắn): ${p3.join(', ')}` : '',
+        'Trả lời gọn: tổng câu đúng, điểm thang 10 THPT, liệt kê các câu sai + đáp án đúng.'
+      ].filter(Boolean).join('\n');
+    }
+    ov.querySelector('#dpdfGeminiBtn').onclick = () => {
+      if (!curExam) { if (typeof window.showToast === 'function') window.showToast('Chưa mở đề nào.'); return; }
+      const txt = buildGeminiSummary(curExam);
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify({ t: curExam.title, m: curExam.mcq, d: curExam.ds, s: curExam.sa, n: [curExam.mcqN, curExam.dsN, curExam.saN] }))));
+      const shareUrl = 'https://lehuunam1202create.github.io/webonthi/#ae_ans=' + b64;
+      const fullOut = txt + '\n\nLink đáp án AETHERIA:\n' + shareUrl;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullOut).catch(() => {});
+      }
+      const mod = document.createElement('div');
+      mod.style.cssText = 'position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,20,0.68)';
+      mod.innerHTML =
+        '<div style="max-width:560px;width:100%;background:#FFFFFF;color:#292438;border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>🤖 Đã xuất bài làm gửi Gemini AI chấm!</b><button type="button" id="gmCls" style="border:0;background:transparent;font-size:18px;cursor:pointer">✕</button></div>' +
+        '<textarea readonly style="width:100%;height:165px;border:1px solid #DCD2EE;border-radius:10px;padding:10px;font-size:12px;background:#F7F5FA;color:#292438">' + fullOut.replace(/</g, '&lt;') + '</textarea>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+        '  <button type="button" id="gmCopy" style="padding:8px 14px;border-radius:10px;border:0;background:#6D4AE8;color:#fff;font-weight:800;cursor:pointer">📋 Copy gửi Gemini</button>' +
+        '  <button type="button" id="gmDl" style="padding:8px 14px;border-radius:10px;border:1px solid #DCD2EE;background:#F7F5FA;color:#292438;font-weight:800;cursor:pointer">⬇ Tải file .txt</button>' +
+        '  <a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:10px;background:#159A72;color:#fff;font-weight:800;text-decoration:none">↗ Mở Gemini AI</a>' +
+        '</div>' +
+        '<div style="font-size:11.2px;color:#5F5873;margin-top:8px">Mẹo: dán đoạn này kèm file đề PDF gốc vào Gemini để AI chấm chính xác từng câu đúng/sai + điểm THPT!</div>' +
+        '</div>';
+      mod.querySelector('#gmCls').onclick = () => mod.remove();
+      mod.onclick = (e) => { if (e.target === mod) mod.remove(); };
+      mod.querySelector('#gmCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(fullOut); if (typeof window.showToast === 'function') window.showToast('📋 Đã copy bài làm + link đáp án!'); };
+      mod.querySelector('#gmDl').onclick = () => {
+        const blob = new Blob([fullOut], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (curExam.title || 'bai_lam') + '_dap_an.txt'; a.click();
+      };
+      document.body.appendChild(mod);
     };
     ov.querySelector('#dpdfGrade').onclick = () => {
       if (!curExam) return;
@@ -21450,12 +21576,29 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
     let okCnt = 0, keyCnt = 0;
     for (let i = 1; i <= curExam.mcqN; i++) if (keyMap[i]) { keyCnt++; if (curExam.mcq[i] === keyMap[i]) okCnt++; }
     tools.innerHTML =
-      `<label>P.I <input class="dpdf-inp" id="dM" type="number" min="0" max="80" value="${curExam.mcqN}" style="width:44px"/></label>` +
-      `<label>P.II <input class="dpdf-inp" id="dD" type="number" min="0" max="20" value="${curExam.dsN}" style="width:40px"/></label>` +
-      `<label>P.III <input class="dpdf-inp" id="dS" type="number" min="0" max="20" value="${curExam.saN}" style="width:40px"/></label>` +
-      `<label>Phút <input class="dpdf-inp" id="dT" type="number" min="0" max="240" value="${curExam.mins}" style="width:44px"/></label>` +
-      `<input class="dpdf-inp" id="dKey" value="${curExam.keyStr || ''}" placeholder="Dán đáp án chấm nhanh (VD: 1B 2C 3D hoặc BCBD...)" style="width:100%;font-weight:500"/>` +
-      (curExam.graded && keyCnt ? `<div style="font-weight:900;color:#159A72">Kết quả MCQ: ${okCnt}/${keyCnt} (${(okCnt*0.25).toFixed(2)} đ)</div>` : '');
+      `<div class="dpdf-preset-row">` +
+      `  <button type="button" class="dpdf-preset" data-pr="12,4,6,90">Toán (12·4·6)</button>` +
+      `  <button type="button" class="dpdf-preset" data-pr="18,4,6,50">Lý/Hóa/Sinh (18·4·6)</button>` +
+      `  <button type="button" class="dpdf-preset" data-pr="40,0,0,50">Anh (40 MCQ)</button>` +
+      `  <button type="button" class="dpdf-preset" data-pr="24,4,0,50">Sử/Địa (24·4)</button>` +
+      `</div>` +
+      `<label>P.I <input class="dpdf-inp" id="dM" type="number" min="0" max="80" value="${curExam.mcqN}" style="width:58px"/></label>` +
+      `<label>P.II <input class="dpdf-inp" id="dD" type="number" min="0" max="20" value="${curExam.dsN}" style="width:54px"/></label>` +
+      `<label>P.III <input class="dpdf-inp" id="dS" type="number" min="0" max="20" value="${curExam.saN}" style="width:54px"/></label>` +
+      `<label>Phút <input class="dpdf-inp" id="dT" type="number" min="0" max="240" value="${curExam.mins}" style="width:60px"/></label>` +
+      `<input class="dpdf-inp" id="dKey" value="${curExam.keyStr || ''}" placeholder="Dán đáp án hoặc bấm 🔑 Up file (VD: 1B 2C 3D / BCBD...)" style="width:100%;font-weight:500"/>` +
+      (curExam.graded
+        ? (keyCnt
+          ? `<div style="font-weight:900;color:#159A72">Kết quả MCQ: ${okCnt}/${keyCnt} (${(okCnt*0.25).toFixed(2)} đ)</div>`
+          : `<div style="font-size:11.6px;color:#B87B14"><b>Chưa có đáp án?</b> Bấm <b>✓ / ✕</b> cạnh từng câu để tự chấm, hoặc bấm <b>🔍</b> tìm lời giải trên Google rồi dán đáp án vào ô trên!</div>`)
+        : '');
+    tools.querySelectorAll('[data-pr]').forEach(btn => {
+      btn.onclick = () => {
+        const [m, d, s, t] = btn.dataset.pr.split(',').map(Number);
+        curExam.mcqN = m; curExam.dsN = d; curExam.saN = s; curExam.mins = t;
+        persistExam(); renderAnswerSheet(); startTimer();
+      };
+    });
     tools.querySelector('#dM').onchange = (e) => { curExam.mcqN = Math.max(0, Math.min(80, Number(e.target.value)||0)); persistExam(); renderAnswerSheet(); };
     tools.querySelector('#dD').onchange = (e) => { curExam.dsN = Math.max(0, Math.min(20, Number(e.target.value)||0)); persistExam(); renderAnswerSheet(); };
     tools.querySelector('#dS').onchange = (e) => { curExam.saN = Math.max(0, Math.min(20, Number(e.target.value)||0)); persistExam(); renderAnswerSheet(); };
@@ -21504,7 +21647,17 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
           syncDot('I', i, !!curExam.mcq[i], !!curExam.flags['m' + i]);
           persistExam();
         };
-        bubs.appendChild(fl); row.append(lbl, bubs); wrap.appendChild(row);
+        bubs.appendChild(fl);
+        // Self-grading ✓ / ✕ when submitted without an answer key
+        if (curExam.graded && !keyMap[i]) {
+          curExam.selfOk = curExam.selfOk || {};
+          const sgOk = document.createElement('button'); sgOk.type = 'button'; sgOk.className = 'dpdf-selfgrade' + (curExam.selfOk['m' + i] === true ? ' g-ok' : ''); sgOk.textContent = '✓';
+          const sgBad = document.createElement('button'); sgBad.type = 'button'; sgBad.className = 'dpdf-selfgrade' + (curExam.selfOk['m' + i] === false ? ' g-bad' : ''); sgBad.textContent = '✕';
+          sgOk.onclick = () => { curExam.selfOk['m' + i] = true; sgOk.classList.add('g-ok'); sgBad.classList.remove('g-bad'); persistExam(); };
+          sgBad.onclick = () => { curExam.selfOk['m' + i] = false; sgBad.classList.add('g-bad'); sgOk.classList.remove('g-ok'); persistExam(); };
+          bubs.append(sgOk, sgBad);
+        }
+        row.append(lbl, bubs); wrap.appendChild(row);
       }
     }
 
@@ -21599,12 +21752,67 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
     card.querySelector('button').onclick = openDirectPdfExam;
     body.insertBefore(card, body.firstChild);
   }
+  // Render ALL saved PDF/Word exams as cards inside FERVID Hub (like Sinh 20 / Sinh 21!)
+  function renderSavedExamsInHub() {
+    const body = document.getElementById('r5mBody');
+    if (!body) return;
+    const activeTab = document.querySelector('#r5mTabs .r5m-tab.active');
+    if (!activeTab || !activeTab.textContent.includes('Làm trắc nghiệm')) return;
+    vaultGetAll().then(all => {
+      const saved = (all || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      let box = document.getElementById('dpdfSavedHubList');
+      if (!saved.length) { if (box) box.remove(); return; }
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'dpdfSavedHubList';
+        box.style.cssText = 'display:grid;gap:8px;margin-bottom:9px';
+        const anchor = document.getElementById('dpdfHubCard');
+        if (anchor && anchor.nextSibling) body.insertBefore(box, anchor.nextSibling);
+        else body.insertBefore(box, body.firstChild);
+      }
+      box.replaceChildren();
+      saved.forEach(rec => {
+        const card = document.createElement('div');
+        card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 15px;border-radius:14px;background:#FFFFFF;color:#292438;border:1px solid #E3DAF0;border-left:4px solid #B99A58;box-shadow:0 3px 12px rgba(41,36,56,0.045)';
+        const total = (rec.mcqN || 0) + (rec.dsN || 0) + (rec.saN || 0);
+        const hasKey = !!(rec.keyStr && rec.keyStr.trim());
+        card.innerHTML =
+          `<div><b style="font-size:13.2px;color:#4A2FA8">📄 ${rec.title}</b>` +
+          `<div style="font-size:11.4px;color:#5F5873">${(rec.ext || 'PDF').toUpperCase()} · ${total} câu (${rec.mcqN} MCQ · ${rec.dsN} Đ/S · ${rec.saN} Ngắn) · ${hasKey ? 'Đã có đáp án ✓' : 'Chưa có đáp án (tự chấm / 🔍 Google)'}</div></div>` +
+          `<div style="display:flex;gap:6px"><button type="button" style="padding:7px 14px;border-radius:10px;border:0;background:#6D4AE8;color:#fff;font-weight:800;font-size:12px;cursor:pointer">▶ Làm ngay</button><button type="button" style="padding:7px 10px;border-radius:10px;border:1px solid #E2E8F0;background:#F8FAFC;color:#64748B;font-weight:800;font-size:12px;cursor:pointer">✕</button></div>`;
+        const btns = card.querySelectorAll('button');
+        btns[0].onclick = () => {
+          const hub = document.getElementById('r5mHubOv'); if (hub) hub.classList.remove('open');
+          const ov = ensureOv(); ov.classList.add('open'); document.body.style.overflow = 'hidden'; document.body.classList.add('ae-exam-v3-active');
+          loadExamRecord(rec);
+        };
+        btns[1].onclick = async () => { await vaultDel(rec.id); renderSavedExamsInHub(); };
+        box.appendChild(card);
+      });
+    }).catch(() => {});
+  }
+
+  function checkSharedAnswerHash() {
+    if (!location.hash || !location.hash.startsWith('#ae_ans=')) return;
+    try {
+      const data = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8)))));
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:960;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,20,0.72)';
+      const p1 = Object.entries(data.m || {}).map(([k, v]) => `Câu ${k}: <b>${v}</b>`).join(' · ');
+      const p2 = Object.entries(data.d || {}).map(([k, v]) => `${k.replace('_','.')}: <b>${v}</b>`).join(' · ');
+      const p3 = Object.entries(data.s || {}).map(([k, v]) => `Câu ${k}: <b>${v}</b>`).join(' · ');
+      box.innerHTML = `<div style="max-width:560px;width:100%;max-height:85vh;overflow:auto;background:#fff;color:#292438;border-radius:18px;padding:22px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">📄 Phiếu bài làm: ${data.t || 'Đề thi'}</b><button type="button" id="shCls" style="border:0;background:transparent;font-size:18px;cursor:pointer">✕</button></div><hr style="border:0;border-top:1px solid #EAE4F1;margin:10px 0"/><div style="font-size:13px;line-height:1.7">${p1 ? `<div><b>Phần I:</b> ${p1}</div>` : ''}${p2 ? `<div><b>Phần II:</b> ${p2}</div>` : ''}${p3 ? `<div><b>Phần III:</b> ${p3}</div>` : ''}</div></div>`;
+      box.querySelector('#shCls').onclick = () => box.remove();
+      document.body.appendChild(box);
+    } catch (_) {}
+  }
+
   function init() {
-    mountTopbar(); mountHubCard();
+    mountTopbar(); mountHubCard(); renderSavedExamsInHub(); checkSharedAnswerHash();
     document.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && e.target.closest('#r5mNavBtn, #r5mTabs .r5m-tab')) setTimeout(mountHubCard, 100);
+      if (e.target && e.target.closest && e.target.closest('#r5mNavBtn, #r5mTabs .r5m-tab')) setTimeout(() => { mountHubCard(); renderSavedExamsInHub(); }, 100);
     }, true);
-    new MutationObserver(() => { mountTopbar(); mountHubCard(); }).observe(document.body, { childList: true, subtree: false });
+    new MutationObserver(() => { mountTopbar(); mountHubCard(); renderSavedExamsInHub(); }).observe(document.body, { childList: true, subtree: false });
   }
   if (document.body) init();
   else document.addEventListener('DOMContentLoaded', init, { once: true });
