@@ -91,6 +91,10 @@
       <button type="button" id="btnDownloadJson">💾 Tải JSON đã tách</button>
     </div>
     <div class="status" id="statusBox"></div>
+    <details id="rawDebugWrap" style="display:none;margin-top:8px">
+      <summary style="cursor:pointer;font-size:12px;color:var(--gold);font-weight:700">🔎 Xem chữ thô đọc được từ file (dùng để kiểm tra khi tách thiếu câu)</summary>
+      <textarea id="rawDebugBox" readonly style="min-height:140px;margin-top:6px;font-size:11.5px;opacity:.9"></textarea>
+    </details>
     <div class="preview" id="previewBox"></div>
   </div>
 
@@ -169,7 +173,10 @@
     el.textContent = msg;
   }
   function sanitizeId(v) {
-    return String(v || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_').replace(/_+/g, '_').slice(0, 64);
+    return String(v || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 64);
   }
 
   // ---- Image compression for Firestore 1 MB doc safety ----
@@ -368,8 +375,8 @@
   function parseLinesToExam(lines) {
     const RE_PAGE_NOISE = /^(?:trang\s*\d+(\s*\/\s*\d+)?|\d{1,3}|m[ãa]\s*đ[ềe]\s*[:\-]?\s*\d{2,4})$/i;
     const RE_PART = /^(?:PH[ẦA]N\s+(I{1,3}|[123])|([IVX]+\.\s*C[ÂA]U\s*H[ỎO]I))/i;
-    const RE_Q = /^(?:C[âa]u|B[àa]i)\s*(\d+)\s*[\.:]\s*(.*)$/i;
-    const RE_OPT = /^\s*([ABCD])\s*[\.)]\s*(.*)$/;
+    const RE_Q = /^(?:C[âa]u|B[àa]i)\s*(\d+)\s*[\.:\-\/]?\s*(.*)$/i;
+    const RE_OPT = /^\s*([ABCD])\s*[\.)\:]\s*(.*)$/;
     const RE_OPT_INLINE = /(?:^|\s)([ABCD])\s*[\.)]\s*/g;
     const RE_STMT = /^\s*([abcd])\s*[\.)]\s*(.*)$/;
     const RE_ANS = /^(?:Đ[áa]p\s*[áa]n|Ch[ọo]n|TL)\s*[\.:]?\s*(.*)$/i;
@@ -386,7 +393,9 @@
     };
 
     for (const raw of lines) {
-      const text = String(raw || '').replace(/[\u00A0\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      let text = String(raw || '').replace(/[\u00A0\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      // Repair common PDF spaced-out headers like "C â u 1" or "P H Ầ N"
+      text = text.replace(/\bC\s+[âa]\s+u\b/gi, 'Câu').replace(/\bP\s+H\s+[ẦA]\s+N\b/gi, 'PHẦN').replace(/\bB\s+[àa]\s+i\b/gi, 'Bài');
       if (!text || RE_PAGE_NOISE.test(text)) continue;
 
       if (RE_PART.test(text)) {
@@ -455,18 +464,26 @@
     const lines = [];
 
     const groupLines = (items) => {
-      items.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
+      items.sort((a, b) => (Math.abs(b.y - a.y) > 6 ? b.y - a.y : a.x - b.x));
       const out = [];
-      let cur = '', lastY = null;
+      let cur = '', lastY = null, lastRight = null;
       items.forEach(it => {
-        if (lastY !== null && Math.abs(it.y - lastY) > 4) { if (cur.trim()) out.push(cur.trim()); cur = ''; }
-        cur += (cur ? ' ' : '') + it.str;
+        if (lastY !== null && Math.abs(it.y - lastY) > 6) {
+          if (cur.trim()) out.push(cur.trim());
+          cur = ''; lastRight = null;
+        }
+        // Only insert space when gap between glyphs/chunks warrants it
+        const gap = (lastRight !== null) ? (it.x - lastRight) : 0;
+        const needSpace = cur && (gap > 2.2 || !it.w);
+        cur += (needSpace ? ' ' : '') + it.str;
         lastY = it.y;
+        lastRight = it.x + (it.w || 0);
       });
       if (cur.trim()) out.push(cur.trim());
       return out;
     };
 
+    let rawCharCount = 0;
     for (let p = start; p <= end; p++) {
       const page = await pdf.getPage(p);
       const vp = page.getViewport({ scale: 1 });
@@ -475,10 +492,11 @@
       const items = tc.items.map(it => ({
         str: String(it.str || ''),
         x: it.transform ? it.transform[4] : 0,
-        y: it.transform ? it.transform[5] : 0
-      })).filter(it => it.str.trim());
+        y: it.transform ? it.transform[5] : 0,
+        w: Number(it.width || 0)
+      })).filter(it => it.str.length > 0 && it.str.trim() !== '');
+      rawCharCount += items.reduce((s, it) => s + it.str.length, 0);
 
-      // Detect 2-column exam layout cleanly
       const leftItems = items.filter(it => it.x < midX - 18);
       const rightItems = items.filter(it => it.x >= midX - 18);
       const isTwoCol = leftItems.length >= 12 && rightItems.length >= 12 &&
@@ -489,7 +507,16 @@
         lines.push(...groupLines(items));
       }
     }
-    return parseLinesToExam(lines);
+    const rawWrap = $('rawDebugWrap');
+    const rawBox = $('rawDebugBox');
+    if (rawWrap && rawBox) {
+      rawWrap.style.display = 'block';
+      rawBox.value = lines.slice(0, 200).join('\n') || '(KHÔNG CÓ CHỮ — ĐÂY LÀ PDF SCAN TOÀN ẢNH)';
+    }
+    const parsed = parseLinesToExam(lines);
+    parsed.rawCharCount = rawCharCount;
+    parsed.isLikelyScan = rawCharCount < 40;
+    return parsed;
   }
 
   async function runAutoExtract() {
@@ -527,10 +554,16 @@
       renderPreview(currentParsed);
 
       let note = `✅ Đã tự tách xong: ${currentParsed.mcq.length} MCQ, ${currentParsed.ds.length} Đ/S, ${currentParsed.sa.length} SA, ${currentParsed.imgCount} ảnh (~${kb} KB).`;
-      if (nameLow.endsWith('.pdf')) note += '\nℹ️ PDF được tách chữ theo text-layer (giữ nhẹ < 1 MB cho Firestore). Nếu đề là bản scan không có chữ, hãy dùng nút "Đề PDF / Word" trên web.';
+      if (currentParsed.isLikelyScan) {
+        note = `⚠️ PDF này là BẢN SCAN / TOÀN ẢNH (chỉ đọc được ${currentParsed.rawCharCount} ký tự chữ)! Trình duyệt không đọc được chữ từ ảnh scan nếu không có OCR.\n→ Cách làm ngay: Dùng nút "📄 Đề PDF / Word" trên web để làm trực tiếp trên ảnh gốc rõ 100%, hoặc dán vào Gemini Mini-Chat để OCR.`;
+      } else if (nameLow.endsWith('.pdf') && currentParsed.mcq.length + currentParsed.ds.length + currentParsed.sa.length === 0) {
+        note = `⚠️ PDF có chữ (${currentParsed.rawCharCount} ký tự) nhưng chưa khớp mẫu "Câu 1./PHẦN I". Mở mục "🔎 Xem chữ thô đọc được từ file" ngay bên dưới rồi gửi mình 10 dòng đầu để chỉnh đúng định dạng đề của bạn!`;
+      } else if (nameLow.endsWith('.pdf')) {
+        note += '\nℹ️ PDF tách từ text-layer (< 1 MB cho Firestore).';
+      }
       if (matched) note += `\n🔑 Đã tự ghép ${matched} đáp án từ file GV.`;
       if (kb > 900) note += `\n⚠️ Dung lượng ~${kb} KB gần/vượt giới hạn cứng 1 MB của 1 document Firestore! Hãy thu hẹp khoảng trang (vd mỗi lần 20–30 trang).`;
-      showStatus(note, kb <= 950);
+      showStatus(note, !currentParsed.isLikelyScan && (currentParsed.mcq.length + currentParsed.ds.length + currentParsed.sa.length > 0) && kb <= 950);
     } catch (err) {
       showStatus('❌ Lỗi tách file: ' + (err.message || err), false);
     }
