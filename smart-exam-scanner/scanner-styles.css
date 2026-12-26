@@ -1,0 +1,189 @@
+/* AETHERIA Smart Exam Scanner 10,000 — Obsidian Aurora Styles */
+.ses-launch-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.56);
+  background: linear-gradient(135deg, #0C2A42, #312E81 58%, #6D28D9);
+  color: #F0F9FF !important; font-size: 12px; font-weight: 800;
+  white-space: nowrap; cursor: pointer; flex-shrink: 0;
+}
+.ses-launch-btn:hover { filter: brightness(1.08); }
+
+.ses-ov {
+  position: fixed; inset: 0; z-index: 500; display: none;
+  flex-direction: column; background: #0B0912; color: #F5F2FF;
+  font-family: var(--font-sans, 'Be Vietnam Pro', system-ui, sans-serif);
+}
+.ses-ov.open { display: flex; }
+body.light-mode .ses-ov { background: #F6F4FB; color: #1E1832; }
+
+.ses-head {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 18px; border-bottom: 1px solid rgba(216, 181, 114, 0.32);
+  background: #141022; flex-wrap: wrap;
+}
+body.light-mode .ses-head { background: #FFFFFF; border-bottom-color: rgba(124, 58, 237, 0.18); }
+.ses-title { font-size: 15px; font-weight: 900; color: #E8C678; }
+body.light-mode .ses-title { color: #5B21B6; }
+.ses-sub { font-size: 11.4px; opacity: 0.76; }
+
+.ses-tabs {
+  flex-shrink: 0; display: flex; align-items: center; gap: 7px;
+  padding: 8px 18px; overflow-x: auto; white-space: nowrap;
+  background: #100D1B; border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+body.light-mode .ses-tabs { background: #EFEAF8; }
+.ses-tab {
+  flex: 0 0 auto; border: 1px solid transparent; background: transparent; color: inherit;
+  padding: 6px 13px; border-radius: 999px; font-size: 12.2px; font-weight: 800;
+  cursor: pointer; opacity: 0.78;
+}
+.ses-tab.active {
+  background: linear-gradient(135deg, #6D28D9, #0284C7);
+  color: #fff; opacity: 1; border-color: rgba(216, 181, 114, 0.55);
+}
+
+.ses-main { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.ses-scroll { flex: 1 1 0%; min-height: 0; overflow-y: auto; padding: 16px 20px 32px; overscroll-behavior: contain; }
+
+.ses-card {
+  padding: 15px 17px; border-radius: 15px; margin-bottom: 12px;
+  background: #171326; border: 1px solid rgba(168, 85, 247, 0.22);
+}
+body.light-mode .ses-card { background: #FFFFFF; border-color: rgba(124, 58, 237, 0.16); }
+
+.ses-drop {
+  border: 2px dashed rgba(56, 189, 248, 0.55); border-radius: 16px;
+  padding: 26px 18px; text-align: center; cursor: pointer;
+  background: rgba(14, 165, 233, 0.06); margin-bottom: 12px;
+}
+.ses-drop.drag { border-color: #D8B572; background: rgba(216, 181, 114, 0.12); }
+
+.ses-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ses-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.ses-kpi {
+  padding: 12px; border-radius: 12px; text-align: center;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(148, 163, 184, 0.2);
+}
+.ses-kpi b { display: block; font-size: 20px; color: #38BDF8; font-variant-numeric: tabular-nums; }
+body.light-mode .ses-kpi b { color: #0284C7; }
+
+.ses-btn {
+  border: 1px solid rgba(216, 181, 114, 0.45); border-radius: 999px;
+  padding: 6px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
+  background: linear-gradient(135deg, #6D28D9, #0284C7); color: #fff; white-space: nowrap;
+}
+.ses-btn.soft { background: transparent; color: inherit; border-color: rgba(148, 163, 184, 0.36); }
+.ses-btn.ok { background: #15803D; border-color: #4ADE80; }
+.ses-btn.warn { background: #9F1239; border-color: #FB7185; }
+.ses-btn.active { border-color: #D8B572; box-shadow: 0 0 0 1px #D8B572 inset; }
+
+.ses-inp, .ses-sel, .ses-ta {
+  padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(168, 85, 247, 0.32);
+  background: #0B0912; color: #F5F2FF; font-size: 12.6px;
+}
+body.light-mode .ses-inp, body.light-mode .ses-sel, body.light-mode .ses-ta { background: #fff; color: #1E1832; }
+.ses-ta { width: 100%; min-height: 68px; resize: vertical; }
+
+.ses-badge {
+  display: inline-flex; align-items: center; padding: 2px 8px;
+  border-radius: 999px; font-size: 10.8px; font-weight: 800;
+}
+.ses-b-high { background: rgba(34, 197, 94, 0.18); color: #4ADE80; }
+.ses-b-review { background: rgba(251, 191, 36, 0.18); color: #FBBF24; }
+.ses-b-low, .ses-b-fail { background: rgba(244, 63, 94, 0.18); color: #FB7185; }
+.ses-b-eng { background: rgba(56, 189, 248, 0.16); color: #38BDF8; }
+
+.ses-pbar { height: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.22); overflow: hidden; margin: 8px 0; }
+.ses-pbar > i { display: block; height: 100%; background: linear-gradient(90deg, #38BDF8, #A855F7); }
+
+/* ============== VISUAL VERIFICATION & ORIGINAL PAPER SPLIT-PANE ============== */
+.ses-split {
+  flex: 1 1 0%; min-height: 0; display: flex; overflow: hidden;
+}
+.ses-pane {
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 40px;
+}
+.ses-pane-pdf {
+  background: #0F0D18; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+body.light-mode .ses-pane-pdf { background: #E9E6F0; }
+.ses-pane-sheet {
+  border-right: 1px solid rgba(148, 163, 184, 0.2);
+}
+.ses-divider {
+  width: 6px; flex-shrink: 0; background: rgba(216, 181, 114, 0.18); cursor: col-resize;
+}
+.ses-divider:hover { background: rgba(216, 181, 114, 0.55); }
+
+/* A4 Original Paper Canvas Container */
+.ses-paper-toolbar {
+  position: sticky; top: 0; z-index: 10; width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  padding: 7px 10px; border-radius: 10px;
+  background: rgba(20, 16, 34, 0.94); border: 1px solid rgba(216, 181, 114, 0.26);
+}
+body.light-mode .ses-paper-toolbar { background: rgba(255, 255, 255, 0.95); }
+.ses-paper-stage {
+  position: relative; width: 100%; display: flex; justify-content: center;
+  padding: 8px 0 36px; overflow: auto;
+}
+.ses-a4-frame {
+  position: relative; background: #FFFFFF; color: #111827;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  border-radius: 4px; overflow: hidden;
+  transform-origin: top center;
+}
+.ses-a4-placeholder {
+  width: 595px; aspect-ratio: 210 / 297; max-width: 100%;
+  padding: 28px 34px; box-sizing: border-box; font-size: 13px; line-height: 1.6;
+  white-space: pre-wrap; color: #111827; background: #FFFFFF;
+}
+.ses-bbox-hl {
+  position: absolute; pointer-events: none;
+  border: 2.5px solid #D97706; background: rgba(251, 191, 36, 0.20);
+  border-radius: 4px; box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+}
+
+/* Answer Sheet (Original Paper Exam Mode — Default LEFT 37% / RIGHT 63%) */
+.ses-ans-nav {
+  display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px;
+}
+.ses-ans-dot {
+  min-width: 30px; height: 28px; padding: 0 6px; border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.35); background: transparent; color: inherit;
+  font-size: 11.5px; font-weight: 800; cursor: pointer;
+}
+.ses-ans-dot.done { background: #6D28D9; color: #fff; border-color: #A855F7; }
+.ses-ans-dot.flag { outline: 2px solid #FBBF24; }
+.ses-ans-dot.cur { box-shadow: 0 0 0 2px #38BDF8; }
+.ses-ans-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 9px 10px; border-radius: 10px; margin-bottom: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.2); background: rgba(255, 255, 255, 0.03);
+}
+.ses-ans-row.cur { border-color: #38BDF8; background: rgba(56, 189, 248, 0.10); }
+.ses-bub {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.45); background: transparent; color: inherit;
+  font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.ses-bub.sel { background: #6D28D9; border-color: #A855F7; color: #fff; }
+.ses-bub.ok { background: #16A34A; border-color: #4ADE80; color: #fff; }
+.ses-bub.bad { background: #DC2626; border-color: #FB7185; color: #fff; }
+
+/* Mobile Two-Tab Switcher (ĐÁP ÁN / ĐỀ THI) */
+.ses-mob-bar {
+  display: none; flex-shrink: 0; gap: 6px; padding: 7px 12px;
+  background: #141022; border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+body.light-mode .ses-mob-bar { background: #EFEAF8; }
+
+@media (max-width: 820px) {
+  .ses-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .ses-mob-bar { display: flex; }
+  .ses-divider { display: none; }
+  .ses-split .ses-pane { width: 100% !important; border-right: 0; }
+  .ses-split.mob-ans .ses-pane-pdf { display: none; }
+  .ses-split.mob-pdf .ses-pane-sheet { display: none; }
+}
