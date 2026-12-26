@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <!-- AETHERIA_BUILD_META_START -->
 <meta name="aetheria-build" content="AETHERIA-r20M" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -19778,6 +19779,10 @@ body.light-mode .fb-card { background: #FFFFFF; color: #1E1832; }
 <script src="smart-exam-scanner/factory-admin-center.js"></script>
 <script src="smart-exam-scanner/vault-manager.js"></script>
 <script src="smart-exam-scanner/manifest-loader.js"></script>
+<script src="smart-exam-scanner/open-workspace.js"></script>
+<script src="smart-exam-scanner/ai-chat-uploader.js"></script>
+<script src="smart-exam-scanner/ai-workspace-engine.js"></script>
+<script src="smart-exam-scanner/ai-operating-v3.js"></script>
 <script src="smart-exam-scanner/scanner-ui.js"></script>
 <!-- AETHERIA_SMART_SCANNER_END -->
 <!-- AETHERIA_FERVID_PEARL_LAVENDER_V2_START -->
@@ -21819,5 +21824,233 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
 })();
 </script>
 <!-- AETHERIA_DIRECT_PDF_EXAM_END -->
+<!-- AETHERIA_PERF_ELITE_V5_START -->
+<style id="aetheria-perf-elite-v5-css">
+/* 1. GPU-Light & Zero-Reflow Containment (no global will-change) */
+.fv5-qcard, .dpdf-qrow, .r5m-card, .bento-card, .lesson-card {
+  contain: layout style;
+}
+.dpdf-bub, .dpdf-ds-btn, .dpdf-m-dot, .fv5-opt, .fv5-n, .fv5-submit {
+  transition: transform 0.10s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.10s ease !important;
+  will-change: auto !important;
+}
+.dpdf-bub:active, .dpdf-ds-btn:active { transform: scale(0.96); }
+
+/* 2. Mobile GPU Relief — kill expensive blur/shadow on phones & save-data */
+@media (max-width: 820px) {
+  .topbar, .fv5-header, .fv5-dock, .dpdf-head, .modal-backdrop, .r5m-ov {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .fv5-qcard, .dpdf-card, .bento-card, .lesson-card {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+  }
+}
+
+/* 3. Performance Mode Classes (controlled by AETHERIA_PERF_ELITE) */
+body.perf-max-eco .aurora-ambient,
+body.perf-max-eco .owner-watermark,
+body.perf-max-eco .wm-corner { display: none !important; }
+body.perf-max-eco *,
+body.perf-max-eco *::before,
+body.perf-max-eco *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 4. Compact Performance Diagnostics Popover (only created when user opens it) */
+#aePerfPanel {
+  position: fixed; right: 14px; top: 58px; z-index: 920;
+  width: 280px; max-width: calc(100vw - 24px);
+  background: #FFFFFF; color: #292438;
+  border: 1px solid #DCD2EE; border-radius: 16px;
+  padding: 14px; box-shadow: 0 12px 32px rgba(41, 36, 56, 0.16);
+  font-size: 12.2px; display: none;
+}
+body:not(.light-mode) #aePerfPanel {
+  background: #1B1826; color: #F2EEF8; border-color: #363047;
+}
+#aePerfPanel.open { display: block; }
+.ae-pf-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed rgba(148,163,184,0.22); }
+.ae-pf-modes { display: flex; gap: 5px; margin-top: 10px; }
+.ae-pf-btn {
+  flex: 1; padding: 5px 6px; border-radius: 8px;
+  border: 1px solid #DCD2EE; background: transparent; color: inherit;
+  font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.ae-pf-btn.active { background: #6D4AE8; border-color: #6D4AE8; color: #FFFFFF; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+</style>
+
+<script id="aetheria-perf-elite-v5-js">
+(function () {
+  if (window.AETHERIA_PERF_ELITE) return;
+
+  const MODE_KEY = 'aetheria_perf_mode_v1'; // auto | smooth | eco
+  let mode = 'auto';
+  try { mode = localStorage.getItem(MODE_KEY) || 'auto'; } catch (_) {}
+
+  // Adaptive capability detection (with safe fallbacks, never single-metric)
+  function detectTier() {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = !!(navigator.connection && navigator.connection.saveData);
+    const mem = Number(navigator.deviceMemory) || 0;
+    const cores = Number(navigator.hardwareConcurrency) || 0;
+    if (reduced || saveData) return 'eco';
+    if ((mem && mem <= 2) || (cores && cores <= 2)) return 'eco';
+    if ((mem && mem <= 4) && (cores && cores <= 4) && window.innerWidth <= 820) return 'eco';
+    return 'smooth';
+  }
+
+  function applyMode(nextMode) {
+    mode = nextMode || 'auto';
+    try { localStorage.setItem(MODE_KEY, mode); } catch (_) {}
+    const effective = mode === 'auto' ? detectTier() : mode;
+    document.body.classList.toggle('perf-max-eco', effective === 'eco');
+    document.body.dataset.perfEffective = effective;
+    const panel = document.getElementById('aePerfPanel');
+    if (panel) {
+      panel.querySelectorAll('.ae-pf-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    }
+  }
+
+  // On-demand Performance Diagnostics (ZERO idle cost when closed)
+  let diagOpen = false;
+  let rafId = 0;
+  let lastTs = 0;
+  let samples = [];
+  let dropCount = 0;
+  let longTasks = 0;
+  let ltObserver = null;
+
+  function percentile(arr, p) {
+    if (!arr.length) return 0;
+    const sorted = arr.slice().sort((a, b) => a - b);
+    const idx = Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length));
+    return sorted[idx];
+  }
+
+  function stopDiag() {
+    diagOpen = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    if (ltObserver) { try { ltObserver.disconnect(); } catch (_) {} ltObserver = null; }
+  }
+
+  function startDiag() {
+    stopDiag();
+    diagOpen = true;
+    samples = []; dropCount = 0; longTasks = 0; lastTs = performance.now();
+    if (typeof PerformanceObserver !== 'undefined') {
+      try {
+        ltObserver = new PerformanceObserver((list) => { longTasks += list.getEntries().length; });
+        ltObserver.observe({ entryTypes: ['longtask'] });
+      } catch (_) {}
+    }
+    let lastPaint = performance.now();
+    function tick(now) {
+      if (!diagOpen) return;
+      if (document.hidden) { lastTs = now; rafId = requestAnimationFrame(tick); return; }
+      const dt = now - lastTs;
+      lastTs = now;
+      if (dt > 0 && dt < 250) {
+        samples.push(dt);
+        if (samples.length > 180) samples.shift();
+        if (dt > 34) dropCount++;
+      }
+      if (now - lastPaint > 450) {
+        lastPaint = now;
+        paintPanel();
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function ensurePanel() {
+    let p = document.getElementById('aePerfPanel');
+    if (p) return p;
+    p = document.createElement('div');
+    p.id = 'aePerfPanel';
+    p.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>⚡ Performance Diagnostics</b><button type="button" id="aePfClose" style="border:0;background:transparent;color:inherit;font-size:15px;cursor:pointer">✕</button></div>' +
+      '<div id="aePfStats"></div>' +
+      '<div class="ae-pf-modes">' +
+      '  <button type="button" class="ae-pf-btn" data-mode="auto">Auto</button>' +
+      '  <button type="button" class="ae-pf-btn" data-mode="smooth">Smooth</button>' +
+      '  <button type="button" class="ae-pf-btn" data-mode="eco">Max Eco</button>' +
+      '</div>' +
+      '<div style="font-size:10.8px;opacity:.7;margin-top:7px">Đo thực tế qua rAF (tự dừng khi đóng). Không ép FPS giả.</div>';
+    document.body.appendChild(p);
+    p.querySelector('#aePfClose').onclick = () => { p.classList.remove('open'); stopDiag(); };
+    p.querySelectorAll('.ae-pf-btn').forEach(b => b.onclick = () => applyMode(b.dataset.mode));
+    return p;
+  }
+
+  function paintPanel() {
+    const box = document.getElementById('aePfStats');
+    if (!box) return;
+    const avg = samples.length ? samples.reduce((a, b) => a + b, 0) / samples.length : 0;
+    const p95 = percentile(samples, 95);
+    const fps = avg > 0 ? Math.round(1000 / avg) : 0;
+    const memMb = (performance.memory && performance.memory.usedJSHeapSize)
+      ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB'
+      : 'N/A';
+    box.innerHTML =
+      `<div class="ae-pf-row"><span>FPS trung bình</span><b>${fps || '--'} FPS</b></div>` +
+      `<div class="ae-pf-row"><span>Avg frame time</span><b>${avg ? avg.toFixed(2) + ' ms' : '--'}</b></div>` +
+      `<div class="ae-pf-row"><span>p95 frame time</span><b>${p95 ? p95.toFixed(2) + ' ms' : '--'}</b></div>` +
+      `<div class="ae-pf-row"><span>Frame drops (&gt;34ms)</span><b>${dropCount}</b></div>` +
+      `<div class="ae-pf-row"><span>Long tasks</span><b>${longTasks}</b></div>` +
+      `<div class="ae-pf-row"><span>JS Heap (nếu hỗ trợ)</span><b>${memMb}</b></div>` +
+      `<div class="ae-pf-row"><span>Chế độ đang chạy</span><b>${document.body.dataset.perfEffective || mode}</b></div>`;
+  }
+
+  // Upgrade existing #fpsBadge click (right-click or Shift+click opens diagnostics; normal click keeps original toggle)
+  function hookBadge() {
+    const badge = document.getElementById('fpsBadge');
+    if (!badge || badge.dataset.pfHooked) return;
+    badge.dataset.pfHooked = '1';
+    badge.title = 'Click: bật/tắt FPS · Shift+Click hoặc chuột phải: mở Performance Diagnostics';
+    badge.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      const p = ensurePanel();
+      const willOpen = !p.classList.contains('open');
+      p.classList.toggle('open', willOpen);
+      applyMode(mode);
+      if (willOpen) startDiag(); else stopDiag();
+    });
+    badge.addEventListener('click', (e) => {
+      if (e.shiftKey) {
+        e.stopImmediatePropagation();
+        const p = ensurePanel();
+        const willOpen = !p.classList.contains('open');
+        p.classList.toggle('open', willOpen);
+        applyMode(mode);
+        if (willOpen) startDiag(); else stopDiag();
+      }
+    }, true);
+  }
+
+  window.AETHERIA_PERF_ELITE = {
+    getMode: () => mode,
+    setMode: applyMode,
+    openDiagnostics: () => { const p = ensurePanel(); p.classList.add('open'); applyMode(mode); startDiag(); },
+    closeDiagnostics: () => { const p = document.getElementById('aePerfPanel'); if (p) p.classList.remove('open'); stopDiag(); }
+  };
+
+  function init() { applyMode(mode); hookBadge(); }
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init, { once: true });
+})();
+</script>
+<!-- AETHERIA_PERF_ELITE_V5_END -->
 </body>
 </html>
