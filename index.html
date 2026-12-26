@@ -19493,7 +19493,8 @@ body.light-mode .fb-card { background: #FFFFFF; color: #1E1832; }
       addSec('PHẦN II. Đúng / Sai (' + ds.length + ' câu × 1,0 đ)');
       ds.forEach((q, idx) => {
         const c = document.createElement('div'); c.className = 'fv5-qcard';
-        c.innerHTML = '<b>Câu ' + (q.num || idx + 1) + '.</b> ' + esc(q.stem || '');
+        const imgHtml = q.img ? '<div style="margin:8px 0;text-align:center;background:#fff;padding:6px;border-radius:8px"><img src="' + esc(q.img) + '" style="max-width:100%;height:auto"/></div>' : '';
+        c.innerHTML = '<b>Câu ' + (q.num || idx + 1) + '.</b> ' + esc(q.stem || '') + imgHtml;
         const stmts = q.stmts || q.statements || [];
         const ex = document.createElement('div'); ex.style.cssText = 'display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(155,124,232,.14);font-size:12.4px';
         stmts.forEach(st => {
@@ -19527,7 +19528,8 @@ body.light-mode .fb-card { background: #FFFFFF; color: #1E1832; }
       addSec('PHẦN III. Trả lời ngắn (' + sa.length + ' câu × 0,25 đ)');
       sa.forEach((q, idx) => {
         const c = document.createElement('div'); c.className = 'fv5-qcard';
-        c.innerHTML = '<b>Câu ' + (q.num || idx + 1) + '.</b> ' + esc(q.stem || '');
+        const imgHtml = q.img ? '<div style="margin:8px 0;text-align:center;background:#fff;padding:6px;border-radius:8px"><img src="' + esc(q.img) + '" style="max-width:100%;height:auto"/></div>' : '';
+        c.innerHTML = '<b>Câu ' + (q.num || idx + 1) + '.</b> ' + esc(q.stem || '') + imgHtml;
         const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Nhập đáp án...';
         inp.style.cssText = 'margin-top:8px;padding:7px 11px;border-radius:9px;border:1px solid rgba(216,181,114,.38);background:rgba(0,0,0,.22);color:inherit;font-size:13px;width:200px';
         inp.oninput = () => { sPick[idx] = inp.value; };
@@ -20693,7 +20695,7 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
   function applyHubFilterSort() {
     const body = document.getElementById('r5mBody');
     if (!body) return;
-    const ids = ['fv10EnBanner', 'en26HubBanner', 's20HubBtn', 's21HubBtn'];
+    const ids = ['fv10EnBanner', 'en26HubBanner', 's20HubBtn', 's21HubBtn', 'hoaNh518Btn'];
     const els = ids.map(id => document.getElementById(id)).filter(Boolean);
     els.forEach(el => {
       const m = bannerMeta(el);
@@ -20933,5 +20935,681 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
 })();
 </script>
 <!-- AETHERIA_HOA_NH518_END -->
+<!-- AETHERIA_DIRECT_PDF_EXAM_START -->
+<style id="aetheria-direct-pdf-exam-css">
+.dpdf-launch-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 999px;
+  border: 1px solid #B99A58;
+  background: linear-gradient(135deg, #6D4AE8, #5737CA);
+  color: #FFFFFF !important; font-size: 12px; font-weight: 800;
+  white-space: nowrap; cursor: pointer; flex-shrink: 0;
+}
+.dpdf-ov {
+  position: fixed; inset: 0; z-index: 520; display: none;
+  width: 100vw; height: 100vh;
+  flex-direction: column; background: #141926; color: #F2EEF8;
+  font-family: var(--font-sans, 'Be Vietnam Pro', system-ui, sans-serif);
+}
+.dpdf-ov.open { display: flex; }
+
+/* Dark sleek exam header matching the Ninh Binh Math screenshot */
+.dpdf-head {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: nowrap; min-height: 58px; padding: 8px 16px;
+  background: #141926; border-bottom: 1px solid rgba(255,255,255,0.08);
+  color: #F8FAFC;
+}
+.dpdf-hleft { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.dpdf-back {
+  width: 34px; height: 34px; border-radius: 9px; border: 0;
+  background: rgba(255,255,255,0.08); color: #F8FAFC; font-size: 16px; cursor: pointer; flex-shrink: 0;
+}
+.dpdf-back:hover { background: rgba(255,255,255,0.16); }
+.dpdf-htitle { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dpdf-hsub { font-size: 11.6px; color: #94A3B8; font-weight: 600; }
+.dpdf-row { display: flex; align-items: center; gap: 7px; flex-shrink: 0; flex-wrap: wrap; }
+.dpdf-timer {
+  height: 34px; padding: 0 13px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #1E2538; color: #F8FAFC; border: 1px solid rgba(255,255,255,0.12);
+  font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.dpdf-hbtn {
+  height: 34px; min-width: 34px; padding: 0 10px; border-radius: 9px;
+  border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06);
+  color: #E2E8F0; font-size: 12.2px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.dpdf-hbtn:hover { background: rgba(255,255,255,0.14); }
+.dpdf-submit {
+  height: 34px; padding: 0 16px; border-radius: 9px; border: 0;
+  background: linear-gradient(135deg, #6D4AE8, #5737CA); color: #FFFFFF;
+  font-size: 12.8px; font-weight: 800; cursor: pointer;
+}
+.dpdf-submit:hover { filter: brightness(1.08); }
+
+.dpdf-mob-bar {
+  display: none; flex-shrink: 0; gap: 6px; padding: 7px 12px;
+  background: #1A2133; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.dpdf-ws { flex: 1 1 0%; min-height: 0; height: calc(100vh - 58px); display: flex; overflow: hidden; }
+.dpdf-left {
+  position: relative; width: 65%; min-width: 280px; height: 100%; min-height: 0;
+  background: #1A2133; display: flex; flex-direction: column;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.dpdf-iframe { flex: 1 1 0%; width: 100%; height: 100%; min-height: 400px; border: 0; background: #FFFFFF; display: block; }
+.dpdf-doc-scroll {
+  flex: 1 1 0%; overflow-y: auto; padding: 20px; display: flex; justify-content: center;
+}
+.dpdf-a4 {
+  width: 100%; max-width: 794px; background: #FFFFFF; color: #111827;
+  padding: 36px 42px; border-radius: 8px; box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  line-height: 1.68; font-size: 15px; transform-origin: top center;
+}
+.dpdf-zoom-pill {
+  position: absolute; right: 18px; bottom: 18px; z-index: 10;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: #FFFFFF; color: #1E293B;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.28); font-size: 12.5px; font-weight: 800;
+}
+.dpdf-zoom-pill button {
+  border: 0; background: transparent; color: #1E293B; font-size: 16px;
+  font-weight: 800; cursor: pointer; width: 22px; height: 22px;
+}
+.dpdf-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 24px; text-align: center; overflow-y: auto;
+}
+.dpdf-drop {
+  max-width: 480px; width: 100%; padding: 32px 24px; border-radius: 20px;
+  border: 2px dashed #A78BFA; background: rgba(255,255,255,0.06); color: #F8FAFC; cursor: pointer;
+}
+.dpdf-saved-list { max-width: 480px; width: 100%; display: grid; gap: 7px; text-align: left; }
+.dpdf-saved-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border-radius: 11px; background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12); font-size: 12.4px;
+}
+
+.dpdf-div {
+  width: 6px; flex-shrink: 0; cursor: col-resize;
+  background: rgba(167, 139, 250, 0.14);
+}
+.dpdf-div:hover { background: rgba(167, 139, 250, 0.5); }
+
+/* RIGHT ANSWER SHEET — Crisp White like the Ninh Binh Math screenshot! ZERO JUMP! */
+.dpdf-right {
+  flex: 1 1 0%; min-width: 310px; height: 100%;
+  display: flex; flex-direction: column;
+  background: #FFFFFF; color: #1E293B;
+}
+.dpdf-matrix {
+  flex-shrink: 0; padding: 12px 14px; border-bottom: 1px solid #E5E7EB;
+  background: #FFFFFF; max-height: 36%; overflow-y: auto;
+}
+.dpdf-m-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
+.dpdf-m-lbl { font-size: 11.8px; font-weight: 800; color: #475569; min-width: 48px; padding-top: 5px; }
+.dpdf-m-grid { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+.dpdf-m-dot {
+  min-width: 28px; height: 26px; padding: 0 5px; border-radius: 7px;
+  border: 1px solid #E2E8F0; background: #F8FAFC; color: #334155;
+  font-size: 11.6px; font-weight: 700; cursor: pointer;
+}
+.dpdf-m-dot.done { background: #6D4AE8; border-color: #6D4AE8; color: #FFFFFF; }
+.dpdf-m-dot.flag { outline: 2px solid #F59E0B; }
+.dpdf-m-dot.cur { box-shadow: 0 0 0 2px #0F172A; }
+
+.dpdf-rows-wrap {
+  flex: 1 1 0%; min-height: 0; overflow-y: auto; padding: 10px 14px 48px;
+  overflow-anchor: none !important;
+  scroll-behavior: auto !important;
+}
+.dpdf-tools {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  padding: 8px 10px; border-radius: 10px; background: #F8FAFC;
+  border: 1px solid #E2E8F0; margin-bottom: 9px; font-size: 11.4px;
+}
+.dpdf-inp {
+  height: 28px; padding: 0 7px; border-radius: 7px;
+  border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A;
+  font-size: 12px; font-weight: 700;
+}
+.dpdf-sec {
+  padding: 6px 10px; border-radius: 8px; margin: 10px 0 6px;
+  background: #F2EDFB; color: #42279B; border-left: 3px solid #B99A58;
+  font-size: 11.8px; font-weight: 800;
+}
+.dpdf-qrow {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 7px 10px; border-radius: 10px; margin-bottom: 6px;
+  background: #FFFFFF; border: 1.4px solid #F1F5F9;
+  overflow-anchor: none !important;
+}
+.dpdf-qrow.flagged { background: #FFFBEB; border-color: #FCD34D; }
+.dpdf-qlbl { font-size: 12.6px; font-weight: 800; color: #0F172A; min-width: 48px; }
+.dpdf-bubs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dpdf-bub {
+  min-width: 38px; height: 32px; padding: 0 10px; border-radius: 999px;
+  border: 1.4px solid #E2E8F0; background: #FFFFFF; color: #0F172A;
+  font-size: 12.4px; font-weight: 800; cursor: pointer;
+}
+.dpdf-bub:hover { border-color: #6D4AE8; }
+.dpdf-bub.sel { background: #6D4AE8; border-color: #6D4AE8; color: #FFFFFF; }
+.dpdf-bub.ok { background: #159A72; border-color: #159A72; color: #FFFFFF; }
+.dpdf-bub.bad { background: #D94B64; border-color: #D94B64; color: #FFFFFF; }
+.dpdf-ds-btn {
+  height: 28px; padding: 0 8px; border-radius: 7px;
+  border: 1.4px solid #E2E8F0; background: #FFFFFF; color: #0F172A;
+  font-size: 11.4px; font-weight: 800; cursor: pointer;
+}
+.dpdf-ds-btn.t { background: #159A72; border-color: #159A72; color: #FFFFFF; }
+.dpdf-ds-btn.f { background: #D94B64; border-color: #D94B64; color: #FFFFFF; }
+.dpdf-flag {
+  border: 0; background: transparent; cursor: pointer; font-size: 14px; color: #94A3B8; padding: 2px 4px;
+}
+.dpdf-flag.on { color: #D97706; }
+
+@media (max-width: 820px) {
+  .dpdf-head { padding: 8px 10px; gap: 6px; }
+  .dpdf-mob-bar { display: flex; }
+  .dpdf-div { display: none; }
+  .dpdf-left, .dpdf-right { width: 100% !important; min-width: 0; border-right: 0; }
+  .dpdf-ws.mob-pdf .dpdf-right { display: none; }
+  .dpdf-ws.mob-ans .dpdf-left { display: none; }
+  .dpdf-htitle { max-width: 36vw; }
+  .dpdf-hide-sm { display: none !important; }
+}
+</style>
+
+<script id="aetheria-direct-pdf-exam-js">
+(function () {
+  if (window.__AE_DIRECT_PDF_EXAM_V2__) return;
+  window.__AE_DIRECT_PDF_EXAM_V2__ = true;
+
+  // Permanent per-device IndexedDB vault for uploaded PDF / DOCX files + answers
+  const IDB_NAME = 'AetheriaPdfExamVaultDB';
+  const IDB_STORE = 'exams';
+  const LAST_KEY = 'aetheria_dpdf_last_id_v2';
+  let idb = null;
+  function openVault() {
+    return new Promise((res) => {
+      if (idb) return res(idb);
+      if (!window.indexedDB) return res(null);
+      const rq = indexedDB.open(IDB_NAME, 1);
+      rq.onupgradeneeded = () => { if (!rq.result.objectStoreNames.contains(IDB_STORE)) rq.result.createObjectStore(IDB_STORE, { keyPath: 'id' }); };
+      rq.onsuccess = () => { idb = rq.result; res(idb); };
+      rq.onerror = () => res(null);
+    });
+  }
+  async function vaultPut(rec) {
+    const db = await openVault(); if (!db) return;
+    return new Promise(r => { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(rec); tx.oncomplete = r; tx.onerror = r; });
+  }
+  async function vaultGetAll() {
+    const db = await openVault(); if (!db) return [];
+    return new Promise(r => { const tx = db.transaction(IDB_STORE, 'readonly'); const q = tx.objectStore(IDB_STORE).getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); });
+  }
+  async function vaultDel(id) {
+    const db = await openVault(); if (!db) return;
+    return new Promise(r => { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).delete(id); tx.oncomplete = r; tx.onerror = r; });
+  }
+
+  let curExam = null; // { id, title, ext, blob, mcqN, dsN, saN, mins, mcq, ds, sa, flags, keyStr, graded, updatedAt }
+  let pdfUrl = null;
+  let docxHtml = '';
+  let zoomPct = 100;
+  let timerId = 0;
+  let remSec = 90 * 60;
+  let running = false;
+  let curQ = { p: 'I', n: 1 };
+
+  const fmt = (s) => {
+    const x = Math.max(0, Math.floor(s));
+    const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), sc = x % 60;
+    return (h > 0 ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(sc).padStart(2, '0');
+  };
+
+  function parseAnswerKey(str) {
+    const out = {};
+    const raw = String(str || '').trim();
+    if (!raw) return out;
+    const pairs = [...raw.matchAll(/(\d{1,3})\s*[.:)\-\s]\s*([ABCD])(?=\s|$|,|;)/gi)];
+    if (pairs.length) {
+      pairs.forEach(p => { out[Number(p[1])] = p[2].toUpperCase(); });
+    } else if (/^[ABCD\s]+$/i.test(raw)) {
+      raw.replace(/\s+/g, '').split('').forEach((ch, idx) => { out[idx + 1] = ch.toUpperCase(); });
+    }
+    return out;
+  }
+
+  function totalDoneCount() {
+    if (!curExam) return { done: 0, total: 0 };
+    const total = (curExam.mcqN || 0) + (curExam.dsN || 0) + (curExam.saN || 0);
+    const d1 = Object.keys(curExam.mcq || {}).filter(k => Number(k) <= curExam.mcqN).length;
+    const d2 = new Set(Object.keys(curExam.ds || {}).map(k => k.split('_')[0])).size;
+    const d3 = Object.keys(curExam.sa || {}).filter(k => String(curExam.sa[k] || '').trim()).length;
+    return { done: d1 + d2 + d3, total };
+  }
+
+  function updateHeaderStats() {
+    const t = document.getElementById('dpdfTitle');
+    const s = document.getElementById('dpdfSub');
+    if (t) t.textContent = curExam ? curExam.title : 'Làm đề PDF / Word trực tiếp';
+    if (s) {
+      const c = totalDoneCount();
+      s.textContent = curExam ? `Đã làm ${c.done}/${c.total} câu · Lưu vĩnh viễn trên thiết bị này` : 'Chọn file PDF hoặc Word (.docx) để bắt đầu';
+    }
+  }
+
+  async function persistExam() {
+    if (!curExam) return;
+    curExam.updatedAt = Date.now();
+    try { localStorage.setItem(LAST_KEY, curExam.id); } catch (_) {}
+    await vaultPut(curExam);
+    updateHeaderStats();
+  }
+
+  function startTimer() {
+    clearInterval(timerId);
+    const mins = (curExam && curExam.mins) || 0;
+    running = mins > 0;
+    remSec = mins * 60;
+    const el = document.getElementById('dpdfTimer');
+    if (el) el.textContent = mins > 0 ? '⏱ ' + fmt(remSec) : '⏱ ∞';
+    if (!running) return;
+    timerId = setInterval(() => {
+      if (!running) return;
+      remSec = Math.max(0, remSec - 1);
+      const t = document.getElementById('dpdfTimer');
+      if (t) t.textContent = '⏱ ' + fmt(remSec);
+      if (remSec === 0) { running = false; clearInterval(timerId); }
+    }, 1000);
+  }
+
+  async function loadExamRecord(rec) {
+    curExam = rec;
+    docxHtml = '';
+    if (pdfUrl) { URL.revokeObjectURL(pdfUrl); pdfUrl = null; }
+    if (rec.ext === 'pdf' && rec.blob) {
+      pdfUrl = URL.createObjectURL(rec.blob);
+    } else if (rec.ext === 'docx' && rec.blob) {
+      if (window.mammoth && typeof window.mammoth.convertToHtml === 'function') {
+        const buf = await rec.blob.arrayBuffer();
+        const res = await window.mammoth.convertToHtml({ arrayBuffer: buf });
+        docxHtml = res.value || '';
+      } else {
+        docxHtml = '<p><b>Đã lưu file Word (' + rec.title + ').</b> Để hiển thị nguyên bản Word trực tiếp trên trình duyệt offline, bạn có thể xuất Word sang PDF (Save As → PDF) hoặc dùng trình duyệt khi đã nạp Mammoth.js.</p>';
+      }
+    }
+    updateHeaderStats();
+    renderPdfPane();
+    renderAnswerSheet();
+    startTimer();
+  }
+
+  async function handleFileSelect(file) {
+    if (!file) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!['pdf', 'docx', 'doc'].includes(ext)) {
+      if (typeof window.showToast === 'function') window.showToast('⚠ Vui lòng chọn file PDF hoặc Word (.docx).');
+      return;
+    }
+    const rec = {
+      id: 'ex_' + Date.now().toString(36),
+      title: file.name.replace(/\.(pdf|docx|doc)$/i, ''),
+      fileName: file.name,
+      ext: ext === 'doc' ? 'docx' : ext,
+      blob: file,
+      mcqN: 20, dsN: 6, saN: 6, mins: 90,
+      mcq: {}, ds: {}, sa: {}, flags: {}, keyStr: '', graded: false,
+      updatedAt: Date.now()
+    };
+    await vaultPut(rec);
+    try { localStorage.setItem(LAST_KEY, rec.id); } catch (_) {}
+    const run = () => loadExamRecord(rec);
+    if (typeof window.aeRunCountdown321 === 'function') window.aeRunCountdown321('Sẵn sàng: ' + rec.title, run);
+    else run();
+  }
+
+  function ensureOv() {
+    let ov = document.getElementById('dpdfOv');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'dpdfOv';
+    ov.className = 'dpdf-ov';
+    ov.innerHTML =
+      '<div class="dpdf-head">' +
+      '  <div class="dpdf-hleft">' +
+      '    <button type="button" class="dpdf-back" id="dpdfClose" title="Quay lại">←</button>' +
+      '    <div style="min-width:0"><div class="dpdf-htitle" id="dpdfTitle">Làm đề PDF / Word</div><div class="dpdf-hsub" id="dpdfSub">Chọn file để bắt đầu</div></div>' +
+      '  </div>' +
+      '  <div class="dpdf-row">' +
+      '    <label class="dpdf-hbtn" style="cursor:pointer" title="Tải đề PDF/Word mới">📂<span class="dpdf-hide-sm"> Đổi đề</span><input type="file" accept=".pdf,.docx,.doc,application/pdf" id="dpdfFileInp" style="display:none"/></label>' +
+      '    <button type="button" class="dpdf-hbtn" id="dpdfSearchBtn" title="Tìm đáp án/lời giải trên Google">🔍</button>' +
+      '    <span class="dpdf-timer" id="dpdfTimer">⏱ 90:00</span>' +
+      '    <button type="button" class="dpdf-hbtn dpdf-hide-sm" id="dpdfFsBtn" title="Toàn màn hình">⛶</button>' +
+      '    <button type="button" class="dpdf-submit" id="dpdfGrade">Nộp bài</button>' +
+      '  </div>' +
+      '</div>' +
+      '<div class="dpdf-mob-bar">' +
+      '  <button type="button" class="dpdf-submit" id="dpdfMobPdf" style="flex:1">📄 ĐỀ GỐC</button>' +
+      '  <button type="button" class="dpdf-hbtn" id="dpdfMobAns" style="flex:1">📝 ĐÁP ÁN</button>' +
+      '</div>' +
+      '<div class="dpdf-ws mob-pdf" id="dpdfWs">' +
+      '  <div class="dpdf-left" id="dpdfLeft"></div>' +
+      '  <div class="dpdf-div" id="dpdfDiv" title="Kéo chỉnh độ rộng"></div>' +
+      '  <div class="dpdf-right" id="dpdfRight"></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+
+    ov.querySelector('#dpdfFileInp').onchange = (e) => handleFileSelect(e.target.files && e.target.files[0]);
+    ov.querySelector('#dpdfClose').onclick = () => { clearInterval(timerId); ov.classList.remove('open'); document.body.style.overflow = ''; document.body.classList.remove('ae-exam-v3-active'); };
+    ov.querySelector('#dpdfFsBtn').onclick = () => { if (!document.fullscreenElement) ov.requestFullscreen && ov.requestFullscreen(); else document.exitFullscreen && document.exitFullscreen(); };
+    ov.querySelector('#dpdfSearchBtn').onclick = () => {
+      const q = (curExam ? curExam.title : 'đề thi THPT') + ' đáp án lời giải';
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+    };
+    ov.querySelector('#dpdfGrade').onclick = () => {
+      if (!curExam) return;
+      curExam.graded = !curExam.graded;
+      ov.querySelector('#dpdfGrade').textContent = curExam.graded ? 'Mở sửa' : 'Nộp bài';
+      persistExam(); renderAnswerSheet();
+    };
+    ov.querySelector('#dpdfMobPdf').onclick = () => { ov.querySelector('#dpdfWs').className = 'dpdf-ws mob-pdf'; };
+    ov.querySelector('#dpdfMobAns').onclick = () => { ov.querySelector('#dpdfWs').className = 'dpdf-ws mob-ans'; };
+
+    const div = ov.querySelector('#dpdfDiv'), ws = ov.querySelector('#dpdfWs'), left = ov.querySelector('#dpdfLeft');
+    div.onmousedown = (e) => {
+      e.preventDefault();
+      const mv = (ev) => { const r = ws.getBoundingClientRect(); left.style.width = Math.max(42, Math.min(78, ((ev.clientX - r.left) / r.width) * 100)) + '%'; };
+      const up = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); };
+      window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up);
+    };
+    return ov;
+  }
+
+  function renderPdfPane() {
+    const left = document.getElementById('dpdfLeft');
+    if (!left) return;
+    left.replaceChildren();
+    if (pdfUrl) {
+      const obj = document.createElement('object');
+      obj.className = 'dpdf-iframe';
+      obj.type = 'application/pdf';
+      obj.data = pdfUrl + '#toolbar=1&navpanes=0&view=FitH';
+      const emb = document.createElement('embed');
+      emb.className = 'dpdf-iframe';
+      emb.type = 'application/pdf';
+      emb.src = pdfUrl + '#toolbar=1&navpanes=0&view=FitH';
+      const fallback = document.createElement('div');
+      fallback.style.cssText = 'padding:28px;text-align:center;color:#F8FAFC;background:#1A2133;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
+      fallback.innerHTML = '<b>Trình duyệt chưa hiển thị PDF nhúng trực tiếp.</b><a href="' + pdfUrl + '" target="_blank" rel="noopener" style="padding:10px 18px;border-radius:10px;background:#6D4AE8;color:#fff;font-weight:800;text-decoration:none">↗ Mở đề PDF ở cửa sổ mới</a>';
+      obj.appendChild(emb);
+      obj.appendChild(fallback);
+      left.appendChild(obj);
+
+      // Subtle floating bar to open PDF externally anytime
+      const zp = document.createElement('div'); zp.className = 'dpdf-zoom-pill';
+      zp.innerHTML = `<a href="${pdfUrl}" target="_blank" rel="noopener" style="color:#4A2FA8;text-decoration:none;font-size:12px">↗ Mở tab riêng</a>`;
+      left.appendChild(zp);
+    } else if (docxHtml) {
+      const sc = document.createElement('div'); sc.className = 'dpdf-doc-scroll';
+      const a4 = document.createElement('div'); a4.className = 'dpdf-a4';
+      a4.style.transform = `scale(${zoomPct / 100})`;
+      a4.innerHTML = docxHtml;
+      sc.appendChild(a4); left.appendChild(sc);
+      const zp = document.createElement('div'); zp.className = 'dpdf-zoom-pill';
+      zp.innerHTML = `<button type="button" id="dpdfZm">−</button><span id="dpdfZv">${zoomPct}%</span><button type="button" id="dpdfZp">+</button>`;
+      zp.querySelector('#dpdfZm').onclick = () => { zoomPct = Math.max(60, zoomPct - 10); a4.style.transform = `scale(${zoomPct/100})`; zp.querySelector('#dpdfZv').textContent = zoomPct + '%'; };
+      zp.querySelector('#dpdfZp').onclick = () => { zoomPct = Math.min(180, zoomPct + 10); a4.style.transform = `scale(${zoomPct/100})`; zp.querySelector('#dpdfZv').textContent = zoomPct + '%'; };
+      left.appendChild(zp);
+    } else {
+      const em = document.createElement('div'); em.className = 'dpdf-empty';
+      em.innerHTML =
+        '<label class="dpdf-drop">' +
+        '  <div style="font-size:36px;margin-bottom:8px">📄</div>' +
+        '  <b style="font-size:15.5px">Bấm chọn hoặc kéo thả đề PDF / Word (.docx)</b>' +
+        '  <div style="font-size:12.4px;opacity:.78;margin-top:6px">Mỗi thiết bị tự lưu vĩnh viễn kho đề riêng bằng IndexedDB · Không cần tách câu · Cuộn tự do</div>' +
+        '  <input type="file" accept=".pdf,.docx,.doc,application/pdf" style="display:none" id="dpdfDropInp"/>' +
+        '</label>' +
+        '<div class="dpdf-saved-list" id="dpdfSavedList"></div>';
+      const inp = em.querySelector('#dpdfDropInp');
+      inp.onchange = (e) => handleFileSelect(e.target.files && e.target.files[0]);
+      const drop = em.querySelector('.dpdf-drop');
+      drop.ondragover = (e) => { e.preventDefault(); drop.style.borderColor = '#D8BD85'; };
+      drop.ondragleave = () => { drop.style.borderColor = '#A78BFA'; };
+      drop.ondrop = (e) => { e.preventDefault(); handleFileSelect(e.dataTransfer.files && e.dataTransfer.files[0]); };
+      left.appendChild(em);
+
+      // Load saved exams asynchronously without ever blocking UI
+      vaultGetAll().then(all => {
+        const saved = (all || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        const box = em.querySelector('#dpdfSavedList');
+        if (saved.length && box) {
+          const hd = document.createElement('div'); hd.style.cssText = 'font-size:12px;font-weight:800;color:#D8BD85;margin-top:6px';
+          hd.textContent = `📚 Đề đã lưu trên thiết bị này (${saved.length}):`; box.appendChild(hd);
+          saved.slice(0, 12).forEach(rec => {
+            const it = document.createElement('div'); it.className = 'dpdf-saved-item';
+            it.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${rec.title}</b> <small style="opacity:.7">(${rec.ext.toUpperCase()})</small></span><span style="display:flex;gap:5px"><button type="button" class="dpdf-submit" style="height:26px;padding:0 10px;font-size:11px">Mở</button><button type="button" class="dpdf-hbtn" style="height:26px;padding:0 7px;font-size:11px">✕</button></span>`;
+            it.querySelectorAll('button')[0].onclick = () => loadExamRecord(rec);
+            it.querySelectorAll('button')[1].onclick = async () => { await vaultDel(rec.id); renderPdfPane(); };
+            box.appendChild(it);
+          });
+        }
+      }).catch(() => {});
+    }
+  }
+
+  function renderAnswerSheet() {
+    const right = document.getElementById('dpdfRight');
+    if (!right) return;
+    right.replaceChildren();
+    if (!curExam) {
+      right.innerHTML = '<div style="padding:20px;color:#64748B;font-size:13px">Chọn một file đề PDF hoặc Word ở bên trái để mở phiếu tô đáp án cấu trúc Phần I / II / III.</div>';
+      return;
+    }
+
+    const keyMap = parseAnswerKey(curExam.keyStr);
+
+    // 1. TOP FIXED QUESTION MATRIX (Phần I / II / III — exact Ninh Binh Math layout)
+    const mat = document.createElement('div'); mat.className = 'dpdf-matrix';
+    const addMatRow = (label, count, partKey, isDoneFn, isFlagFn) => {
+      if (!count) return;
+      const r = document.createElement('div'); r.className = 'dpdf-m-row';
+      r.innerHTML = `<div class="dpdf-m-lbl">${label}</div>`;
+      const g = document.createElement('div'); g.className = 'dpdf-m-grid';
+      for (let i = 1; i <= count; i++) {
+        const d = document.createElement('button'); d.type = 'button'; d.className = 'dpdf-m-dot'; d.textContent = String(i);
+        d.dataset.mat = partKey + '_' + i;
+        if (isDoneFn(i)) d.classList.add('done');
+        if (isFlagFn(i)) d.classList.add('flag');
+        if (curQ.p === partKey && curQ.n === i) d.classList.add('cur');
+        d.onclick = () => {
+          curQ = { p: partKey, n: i };
+          mat.querySelectorAll('.dpdf-m-dot').forEach(x => x.classList.remove('cur'));
+          d.classList.add('cur');
+          const rowEl = document.getElementById('dpdfRow_' + partKey + '_' + i);
+          if (rowEl) rowEl.scrollIntoView({ block: 'center', behavior: 'auto' });
+        };
+        g.appendChild(d);
+      }
+      r.appendChild(g); mat.appendChild(r);
+    };
+    addMatRow('Phần I', curExam.mcqN, 'I', i => !!curExam.mcq[i], i => !!curExam.flags['m' + i]);
+    addMatRow('Phần II', curExam.dsN, 'II', i => Object.keys(curExam.ds || {}).some(k => k.startsWith(i + '_')), i => !!curExam.flags['d' + i]);
+    addMatRow('Phần III', curExam.saN, 'III', i => !!String(curExam.sa[i] || '').trim(), i => !!curExam.flags['s' + i]);
+    right.appendChild(mat);
+
+    // 2. SCROLLABLE ANSWER ROWS (Zero-jump in-place class toggles!)
+    const wrap = document.createElement('div'); wrap.className = 'dpdf-rows-wrap';
+    const tools = document.createElement('div'); tools.className = 'dpdf-tools';
+    let okCnt = 0, keyCnt = 0;
+    for (let i = 1; i <= curExam.mcqN; i++) if (keyMap[i]) { keyCnt++; if (curExam.mcq[i] === keyMap[i]) okCnt++; }
+    tools.innerHTML =
+      `<label>P.I <input class="dpdf-inp" id="dM" type="number" min="0" max="80" value="${curExam.mcqN}" style="width:44px"/></label>` +
+      `<label>P.II <input class="dpdf-inp" id="dD" type="number" min="0" max="20" value="${curExam.dsN}" style="width:40px"/></label>` +
+      `<label>P.III <input class="dpdf-inp" id="dS" type="number" min="0" max="20" value="${curExam.saN}" style="width:40px"/></label>` +
+      `<label>Phút <input class="dpdf-inp" id="dT" type="number" min="0" max="240" value="${curExam.mins}" style="width:44px"/></label>` +
+      `<input class="dpdf-inp" id="dKey" value="${curExam.keyStr || ''}" placeholder="Dán đáp án chấm nhanh (VD: 1B 2C 3D hoặc BCBD...)" style="width:100%;font-weight:500"/>` +
+      (curExam.graded && keyCnt ? `<div style="font-weight:900;color:#159A72">Kết quả MCQ: ${okCnt}/${keyCnt} (${(okCnt*0.25).toFixed(2)} đ)</div>` : '');
+    tools.querySelector('#dM').onchange = (e) => { curExam.mcqN = Math.max(0, Math.min(80, Number(e.target.value)||0)); persistExam(); renderAnswerSheet(); };
+    tools.querySelector('#dD').onchange = (e) => { curExam.dsN = Math.max(0, Math.min(20, Number(e.target.value)||0)); persistExam(); renderAnswerSheet(); };
+    tools.querySelector('#dS').onchange = (e) => { curExam.saN = Math.max(0, Math.min(20, Number(e.target.value)||0)); persistExam(); renderAnswerSheet(); };
+    tools.querySelector('#dT').onchange = (e) => { curExam.mins = Math.max(0, Math.min(240, Number(e.target.value)||0)); persistExam(); startTimer(); };
+    tools.querySelector('#dKey').onchange = (e) => { curExam.keyStr = e.target.value; persistExam(); };
+    wrap.appendChild(tools);
+
+    const syncDot = (p, i, done, flag) => {
+      const dot = mat.querySelector(`[data-mat="${p}_${i}"]`);
+      if (!dot) return;
+      dot.classList.toggle('done', !!done);
+      dot.classList.toggle('flag', !!flag);
+    };
+
+    if (curExam.mcqN > 0) {
+      const h1 = document.createElement('div'); h1.className = 'dpdf-sec'; h1.textContent = `PHẦN I · Trắc nghiệm (${curExam.mcqN} câu)`;
+      wrap.appendChild(h1);
+      for (let i = 1; i <= curExam.mcqN; i++) {
+        const row = document.createElement('div'); row.id = 'dpdfRow_I_' + i;
+        row.className = 'dpdf-qrow' + (curExam.flags['m' + i] ? ' flagged' : '');
+        const lbl = document.createElement('span'); lbl.className = 'dpdf-qlbl'; lbl.textContent = 'Câu ' + i;
+        const bubs = document.createElement('div'); bubs.className = 'dpdf-bubs';
+        const btns = {};
+        ['A','B','C','D'].forEach(L => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'dpdf-bub'; b.textContent = L;
+          if (!curExam.graded && curExam.mcq[i] === L) b.classList.add('sel');
+          if (curExam.graded && keyMap[i]) {
+            if (L === keyMap[i]) b.classList.add('ok');
+            else if (curExam.mcq[i] === L) b.classList.add('bad');
+          }
+          b.onclick = () => {
+            if (curExam.graded) return;
+            if (curExam.mcq[i] === L) { delete curExam.mcq[i]; b.classList.remove('sel'); }
+            else { curExam.mcq[i] = L; Object.values(btns).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); }
+            syncDot('I', i, !!curExam.mcq[i], !!curExam.flags['m' + i]);
+            persistExam();
+          };
+          btns[L] = b; bubs.appendChild(b);
+        });
+        const fl = document.createElement('button'); fl.type = 'button'; fl.className = 'dpdf-flag' + (curExam.flags['m' + i] ? ' on' : '');
+        fl.textContent = curExam.flags['m' + i] ? '🚩' : '⚐';
+        fl.onclick = () => {
+          curExam.flags['m' + i] = !curExam.flags['m' + i];
+          row.classList.toggle('flagged', !!curExam.flags['m' + i]);
+          fl.textContent = curExam.flags['m' + i] ? '🚩' : '⚐';
+          syncDot('I', i, !!curExam.mcq[i], !!curExam.flags['m' + i]);
+          persistExam();
+        };
+        bubs.appendChild(fl); row.append(lbl, bubs); wrap.appendChild(row);
+      }
+    }
+
+    if (curExam.dsN > 0) {
+      const h2 = document.createElement('div'); h2.className = 'dpdf-sec'; h2.textContent = `PHẦN II · Đúng / Sai (${curExam.dsN} câu)`;
+      wrap.appendChild(h2);
+      for (let i = 1; i <= curExam.dsN; i++) {
+        const row = document.createElement('div'); row.id = 'dpdfRow_II_' + i; row.className = 'dpdf-qrow';
+        const lbl = document.createElement('span'); lbl.className = 'dpdf-qlbl'; lbl.textContent = 'Câu ' + i;
+        const bubs = document.createElement('div'); bubs.className = 'dpdf-bubs';
+        ['a','b','c','d'].forEach(k => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'dpdf-ds-btn';
+          const key = i + '_' + k; const val = curExam.ds[key];
+          b.textContent = k + (val ? ':' + val : '');
+          if (val === 'Đ') b.classList.add('t'); if (val === 'S') b.classList.add('f');
+          b.onclick = () => {
+            if (curExam.graded) return;
+            const cur = curExam.ds[key];
+            const next = cur === undefined ? 'Đ' : (cur === 'Đ' ? 'S' : undefined);
+            if (next) curExam.ds[key] = next; else delete curExam.ds[key];
+            b.classList.remove('t','f'); b.textContent = k + (next ? ':' + next : '');
+            if (next === 'Đ') b.classList.add('t'); if (next === 'S') b.classList.add('f');
+            syncDot('II', i, Object.keys(curExam.ds).some(x => x.startsWith(i + '_')), !!curExam.flags['d' + i]);
+            persistExam();
+          };
+          bubs.appendChild(b);
+        });
+        row.append(lbl, bubs); wrap.appendChild(row);
+      }
+    }
+
+    if (curExam.saN > 0) {
+      const h3 = document.createElement('div'); h3.className = 'dpdf-sec'; h3.textContent = `PHẦN III · Trả lời ngắn (${curExam.saN} câu)`;
+      wrap.appendChild(h3);
+      for (let i = 1; i <= curExam.saN; i++) {
+        const row = document.createElement('div'); row.id = 'dpdfRow_III_' + i; row.className = 'dpdf-qrow';
+        const lbl = document.createElement('span'); lbl.className = 'dpdf-qlbl'; lbl.textContent = 'Câu ' + i;
+        const inp = document.createElement('input'); inp.className = 'dpdf-inp'; inp.style.width = '150px';
+        inp.placeholder = 'Nhập đáp án...'; inp.value = curExam.sa[i] || '';
+        inp.oninput = () => {
+          curExam.sa[i] = inp.value;
+          syncDot('III', i, !!inp.value.trim(), !!curExam.flags['s' + i]);
+          persistExam();
+        };
+        row.append(lbl, inp); wrap.appendChild(row);
+      }
+    }
+    right.appendChild(wrap);
+  }
+
+  function openDirectPdfExam() {
+    const ov = ensureOv();
+    ov.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.body.classList.add('ae-exam-v3-active');
+    renderPdfPane();
+    renderAnswerSheet();
+    if (!curExam) {
+      try {
+        const lastId = localStorage.getItem(LAST_KEY);
+        if (lastId) {
+          vaultGetAll().then(all => {
+            const found = (all || []).find(x => x.id === lastId);
+            if (found && !curExam) loadExamRecord(found);
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+  }
+  window.openDirectPdfExam = openDirectPdfExam;
+
+  function mountTopbar() {
+    const right = document.querySelector('.topbar-right');
+    if (right && !document.getElementById('dpdfLaunchBtn')) {
+      const b = document.createElement('button');
+      b.id = 'dpdfLaunchBtn'; b.type = 'button'; b.className = 'dpdf-launch-btn';
+      b.textContent = '📄 Đề PDF / Word';
+      b.title = 'Tải đề PDF hoặc Word (.docx) làm trực tiếp — Phiếu đáp án cố định như ảnh mẫu';
+      b.onclick = openDirectPdfExam;
+      right.insertBefore(b, right.firstChild);
+    }
+  }
+  function mountHubCard() {
+    const body = document.getElementById('r5mBody');
+    if (!body || document.getElementById('dpdfHubCard')) return;
+    const activeTab = document.querySelector('#r5mTabs .r5m-tab.active');
+    if (!activeTab || !activeTab.textContent.includes('Làm trắc nghiệm')) return;
+    const card = document.createElement('div');
+    card.id = 'dpdfHubCard';
+    card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 16px;margin-bottom:9px;border-radius:15px;background:linear-gradient(135deg,#F4EFFD,#FFFFFF);color:#292438;border:1.5px solid #B99A58;box-shadow:0 3px 12px rgba(109,74,232,0.08)';
+    card.innerHTML = '<div><b style="font-size:13.5px;color:#4A2FA8">📄 TẢI ĐỀ PDF / WORD LÊN LÀM NGAY (MỖI THIẾT BỊ LƯU RIÊNG VĨNH VIỄN)</b><div style="font-size:11.6px;color:#5F5873">Trái: đề gốc sắc nét cuộn tự do · Phải: ma trận Phần I/II/III + phiếu A/B/C/D cố định không nhảy + tìm đáp án</div></div><button type="button" style="padding:8px 15px;border-radius:10px;border:0;background:#6D4AE8;color:#fff;font-weight:800;font-size:12.2px;cursor:pointer">▶ Mở phòng đề PDF/Word</button>';
+    card.querySelector('button').onclick = openDirectPdfExam;
+    body.insertBefore(card, body.firstChild);
+  }
+  function init() {
+    mountTopbar(); mountHubCard();
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#r5mNavBtn, #r5mTabs .r5m-tab')) setTimeout(mountHubCard, 100);
+    }, true);
+    new MutationObserver(() => { mountTopbar(); mountHubCard(); }).observe(document.body, { childList: true, subtree: false });
+  }
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init, { once: true });
+})();
+</script>
+<!-- AETHERIA_DIRECT_PDF_EXAM_END -->
 </body>
 </html>
