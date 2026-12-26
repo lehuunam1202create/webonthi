@@ -20769,5 +20769,123 @@ body.ae-exam-v3-active #aeQdRestoreBtn {
 })();
 </script>
 <!-- AETHERIA_FERVID_VIP_UPGRADE_V3_END -->
+<!-- AETHERIA_FERVID_ZERO_JUMP_V4_START -->
+<style id="aetheria-fervid-zero-jump-v4-css">
+/* 1. Kill browser scroll-anchoring & smooth-scroll bounce inside ALL exam overlays */
+.fv5-scroll, .fv10-right, .fv10-left, .fp2-pane, .fp2-pane-right, .fp2-pane-left,
+#fv5Scroll, #nbRight, #enRight, #en26Right, #s20Body, #s21Body, #fslBody,
+.fv5-paper, .fv5-qcard, .fv5-opts, .fv5-ds-list, .fp2-qcard {
+  overflow-anchor: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* 2. Zero layout shift when selecting an option: constant border width + inset ring */
+.fv5-opt {
+  position: relative !important;
+  border-width: 1.5px !important;
+  padding-right: 36px !important;
+  transform: none !important;
+}
+.fv5-opt:active { transform: none !important; }
+.fv5-ov:not(.dark) .fv5-opt.ae-picked,
+.fv5-ov:not(.dark) .fv5-opt.selected,
+.fv5-ov:not(.dark) .fv5-opt.en26-opt-sel {
+  border-width: 1.5px !important;
+  border-color: #6D4AE8 !important;
+  box-shadow: inset 0 0 0 0.8px #6D4AE8, 0 2px 10px rgba(109, 74, 232, 0.12) !important;
+}
+.fv5-ov.dark .fv5-opt.ae-picked,
+.fv5-ov.dark .fv5-opt.selected,
+.fv5-ov.dark .fv5-opt.en26-opt-sel {
+  border-width: 1.5px !important;
+  border-color: #A78BFA !important;
+  box-shadow: inset 0 0 0 0.8px #A78BFA !important;
+}
+/* Absolute checkmark so text NEVER reflows or wraps to a new line on click */
+.fv5-opt.ae-picked::after,
+.fv5-opt.selected::after {
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  margin-left: 0 !important;
+}
+/* Keep card box-height steady inside study view too */
+.opt-card {
+  border-width: 1.8px !important;
+  transform: none !important;
+}
+.opt-card:hover { transform: none !important; }
+</style>
+
+<script id="aetheria-fervid-zero-jump-v4-js">
+(function () {
+  if (window.__AE_FERVID_ZERO_JUMP_V4__) return;
+  window.__AE_FERVID_ZERO_JUMP_V4__ = true;
+
+  const SCROLLER_SEL = '#fv5Scroll, #nbRight, #enRight, #en26Right, #s20Body, #s21Body, #fslBody, .fv10-right, .fp2-pane-right, .fv5-scroll';
+  let snap = null;
+
+  function captureScrolls() {
+    const winY = window.scrollY;
+    const map = [];
+    document.querySelectorAll(SCROLLER_SEL).forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 2) {
+        map.push([el, el.scrollTop]);
+      }
+    });
+    snap = { winY, map, at: Date.now() };
+  }
+
+  function restoreScrolls() {
+    if (!snap || Date.now() - snap.at > 600) return;
+    snap.map.forEach(([el, top]) => {
+      if (el && el.isConnected && Math.abs(el.scrollTop - top) > 0.5) {
+        el.scrollTop = top;
+      }
+    });
+    if (Math.abs(window.scrollY - snap.winY) > 1) {
+      window.scrollTo({ top: snap.winY, behavior: 'auto' });
+    }
+  }
+
+  // Capture BEFORE any click/focus handler runs (never block explicit dock jumps .fv5-n)
+  const OPT_SEL = '.fv5-opt, .fv5-flag, .fv5-ds-b, .fv5-ds-btn, .fp2-opt, .opt-card, .ds-btn';
+  function isAnswerControl(target) {
+    if (!target || typeof target.closest !== 'function') return false;
+    if (target.closest('.fv5-n, .fp2-dot, .q-dot')) return false; // allow explicit nav jumps
+    if (target.closest(OPT_SEL)) return true;
+    const btn = target.closest('.fv5-qcard button');
+    if (btn && /^(Đúng|Sai|ĐÚNG|SAI)$/i.test((btn.textContent || '').trim())) return true;
+    return false;
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    if (isAnswerControl(e.target)) captureScrolls();
+  }, true);
+
+  document.addEventListener('mousedown', (e) => {
+    if (isAnswerControl(e.target)) captureScrolls();
+  }, true);
+
+  // Restore scroll across re-render ticks so clicked question stays pinned in exact spot
+  document.addEventListener('click', (e) => {
+    if (!isAnswerControl(e.target)) return;
+    restoreScrolls();
+    requestAnimationFrame(() => {
+      restoreScrolls();
+      requestAnimationFrame(restoreScrolls);
+    });
+    setTimeout(restoreScrolls, 30);
+    setTimeout(restoreScrolls, 90);
+    // Keep focus from pulling container scroll
+    const active = document.activeElement;
+    if (active && active.blur && e.target.closest('.fv5-opt, .fv5-ds-b, .fp2-opt')) {
+      try { active.focus({ preventScroll: true }); } catch (_) {}
+    }
+  }, false);
+})();
+</script>
+<!-- AETHERIA_FERVID_ZERO_JUMP_V4_END -->
 </body>
 </html>
