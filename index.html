@@ -19764,5 +19764,1010 @@ body.light-mode .fb-card { background: #FFFFFF; color: #1E1832; }
 })();
 </script>
 <!-- AETHERIA_SINH21_END -->
+<!-- AETHERIA_SMART_SCANNER_START -->
+<link rel="stylesheet" href="smart-exam-scanner/scanner-styles.css" />
+<script src="smart-exam-scanner/scanner-core.js"></script>
+<script src="smart-exam-scanner/scanner-ocr-router.js"></script>
+<script src="smart-exam-scanner/scanner-image-extractor.js"></script>
+<script src="smart-exam-scanner/scanner-parser.js"></script>
+<script src="smart-exam-scanner/scanner-fervid-bridge.js"></script>
+<script src="smart-exam-scanner/factory-learning-lab.js"></script>
+<script src="smart-exam-scanner/factory-pdf-splitter.js"></script>
+<script src="smart-exam-scanner/factory-admin-center.js"></script>
+<script src="smart-exam-scanner/scanner-ui.js"></script>
+<!-- AETHERIA_SMART_SCANNER_END -->
+<!-- AETHERIA_FERVID_PEARL_LAVENDER_V2_START -->
+<style id="aetheria-fervid-pearl-lavender-v2">
+/* =====================================================================
+ * AETHERIA FERVID — PEARL LAVENDER × ROYAL VIOLET × CHAMPAGNE GOLD 2.0
+ * Pure UI/UX polish layer. Zero JS/data/scoring/DOM-ID changes.
+ * ===================================================================== */
+:root {
+  --pl-bg: #F7F5FA;
+  --pl-surface: #FFFFFF;
+  --pl-surface-soft: #FBF9FE;
+  --pl-lavender: #F2EDFB;
+  --pl-primary: #6D4AE8;
+  --pl-primary-hover: #5737CA;
+  --pl-primary-soft: rgba(109, 74, 232, 0.08);
+  --pl-champagne: #B99A58;
+  --pl-champagne-soft: rgba(185, 154, 88, 0.14);
+  --pl-text: #292438;
+  --pl-text-muted: #5F5873;
+  --pl-border: #EAE4F1;
+  --pl-border-strong: #D7CCE7;
+  --pl-ok: #159A72;
+  --pl-ok-bg: #ECFDF7;
+  --pl-ok-border: #86E0C2;
+  --pl-err: #D94B64;
+  --pl-err-bg: #FEF2F4;
+  --pl-err-border: #F5B2BE;
+  --pl-warn: #B87B14;
+  --pl-warn-bg: #FFF9EB;
+  --pl-warn-border: #F2D08A;
+  --pl-shadow: 0 4px 18px rgba(41, 36, 56, 0.055);
+  --pl-shadow-sm: 0 2px 8px rgba(41, 36, 56, 0.04);
+  --pl-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Dark Palette */
+  --pl-d-bg: #15131E;
+  --pl-d-surface: #211D2B;
+  --pl-d-surface-elev: #2A2537;
+  --pl-d-primary: #A78BFA;
+  --pl-d-primary-hover: #906CFA;
+  --pl-d-champagne: #D8BD85;
+  --pl-d-text: #F2EEF8;
+  --pl-d-muted: #B8B0C8;
+  --pl-d-border: #363047;
+}
+
+/* 1. Root Exam Overlay */
+.fv5-ov:not(.dark) {
+  background: var(--pl-bg) !important;
+  color: var(--pl-text) !important;
+}
+.fv5-ov.dark {
+  background: var(--pl-d-bg) !important;
+  color: var(--pl-d-text) !important;
+}
+
+/* 2. Premium Header Redesign (64–72px desktop, sticky, clean 2-group balance) */
+.fv5-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 370 !important;
+  min-height: 66px !important;
+  padding: max(10px, env(safe-area-inset-top)) 22px 10px 60px !important;
+  gap: 14px !important;
+  align-items: center !important;
+  border-bottom: 1px solid var(--pl-border) !important;
+  box-shadow: 0 2px 14px rgba(41, 36, 56, 0.05) !important;
+}
+.fv5-ov:not(.dark) .fv5-header {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom-color: var(--pl-border) !important;
+}
+.fv5-ov.dark .fv5-header {
+  background: rgba(33, 29, 43, 0.94) !important;
+  border-bottom-color: var(--pl-d-border) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28) !important;
+}
+.fv5-logo-mark {
+  background: linear-gradient(135deg, var(--pl-primary), var(--pl-primary-hover)) !important;
+  border: 1px solid rgba(216, 189, 133, 0.55) !important;
+  color: #FFFFFF !important;
+  border-radius: 11px !important;
+  box-shadow: 0 3px 10px rgba(109, 74, 232, 0.22) !important;
+}
+.fv5-title {
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.28 !important;
+}
+.fv5-ov:not(.dark) .fv5-title { color: var(--pl-text) !important; }
+.fv5-ov.dark .fv5-title { color: var(--pl-d-text) !important; }
+.fv5-sub {
+  font-size: 11.8px !important;
+  font-weight: 600 !important;
+}
+.fv5-ov:not(.dark) .fv5-sub { color: var(--pl-text-muted) !important; }
+.fv5-ov.dark .fv5-sub { color: var(--pl-d-muted) !important; }
+
+/* Relocated Exit Button (Clean top-left harmony) */
+#fv5Close, #enClose, #nbClose {
+  top: max(15px, env(safe-area-inset-top)) !important;
+  left: 14px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--pl-border-strong) !important;
+  background: var(--pl-surface) !important;
+  color: var(--pl-text) !important;
+  box-shadow: var(--pl-shadow-sm) !important;
+  transition: background-color 0.14s var(--pl-ease), border-color 0.14s var(--pl-ease), transform 0.12s var(--pl-ease) !important;
+}
+.fv5-ov.dark #fv5Close,
+.fv5-ov.dark #enClose,
+.fv5-ov.dark #nbClose {
+  background: var(--pl-d-surface-elev) !important;
+  color: var(--pl-d-text) !important;
+  border-color: var(--pl-d-border) !important;
+}
+#fv5Close:hover, #enClose:hover, #nbClose:hover {
+  border-color: var(--pl-primary) !important;
+  background: var(--pl-primary-soft) !important;
+  color: var(--pl-primary) !important;
+}
+
+/* Header Controls: Save, Timer, Icons, Submit */
+.fv5-saved {
+  height: 34px !important;
+  min-width: 34px !important;
+  border-radius: 10px !important;
+  background: var(--pl-ok-bg) !important;
+  color: var(--pl-ok) !important;
+  border: 1px solid var(--pl-ok-border) !important;
+}
+.fv5-ov.dark .fv5-saved {
+  background: rgba(21, 154, 114, 0.16) !important;
+  color: #5CE0B8 !important;
+  border-color: rgba(92, 224, 184, 0.35) !important;
+}
+.fv5-timer {
+  height: 36px !important;
+  min-width: 114px !important;
+  padding: 0 13px !important;
+  border-radius: 10px !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0.02em !important;
+}
+.fv5-ov:not(.dark) .fv5-timer {
+  background: var(--pl-lavender) !important;
+  color: #4A2FA8 !important;
+  border: 1px solid #DCD2EE !important;
+}
+.fv5-ov.dark .fv5-timer {
+  background: var(--pl-d-surface-elev) !important;
+  color: var(--pl-d-champagne) !important;
+  border: 1px solid rgba(216, 189, 133, 0.38) !important;
+}
+.fv5-timer.low {
+  background: var(--pl-err-bg) !important;
+  color: var(--pl-err) !important;
+  border-color: var(--pl-err-border) !important;
+}
+.fv5-ic {
+  height: 36px !important;
+  min-width: 36px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--pl-border) !important;
+  transition: background-color 0.14s var(--pl-ease), border-color 0.14s var(--pl-ease) !important;
+}
+.fv5-ov:not(.dark) .fv5-ic {
+  background: var(--pl-surface) !important;
+  color: var(--pl-text) !important;
+}
+.fv5-ov.dark .fv5-ic {
+  background: var(--pl-d-surface-elev) !important;
+  color: var(--pl-d-text) !important;
+  border-color: var(--pl-d-border) !important;
+}
+.fv5-ic:hover {
+  border-color: var(--pl-primary) !important;
+  background: var(--pl-primary-soft) !important;
+}
+.fv5-submit {
+  height: 36px !important;
+  padding: 0 18px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: var(--pl-primary) !important;
+  color: #FFFFFF !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(109, 74, 232, 0.24) !important;
+  transition: background-color 0.14s var(--pl-ease), transform 0.12s var(--pl-ease) !important;
+}
+.fv5-submit:hover {
+  background: var(--pl-primary-hover) !important;
+  transform: translateY(-1px);
+}
+.fv5-submit:active { transform: translateY(0); }
+
+/* 3. Secondary Subbar */
+.fv5-subbar {
+  min-height: 40px !important;
+  padding: 7px 22px !important;
+  border-bottom: 1px solid var(--pl-border) !important;
+  font-size: 12.6px !important;
+  font-weight: 700 !important;
+}
+.fv5-ov:not(.dark) .fv5-subbar {
+  background: var(--pl-surface-soft) !important;
+  color: var(--pl-text-muted) !important;
+}
+.fv5-ov.dark .fv5-subbar {
+  background: #1B1826 !important;
+  color: var(--pl-d-muted) !important;
+  border-bottom-color: var(--pl-d-border) !important;
+}
+
+/* 4. Section Headers (PHẦN I / PHẦN II / PHẦN III) */
+.fv5-sec-banner {
+  margin: 12px 0 4px !important;
+  padding: 11px 16px !important;
+  border-radius: 12px !important;
+  border-left: 3.5px solid var(--pl-champagne) !important;
+  border-bottom: 1px solid var(--pl-border) !important;
+  font-size: 13.4px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.015em !important;
+}
+.fv5-ov:not(.dark) .fv5-sec-banner {
+  background: var(--pl-lavender) !important;
+  color: #42279B !important;
+  border-bottom-color: #E2D9F1 !important;
+}
+.fv5-ov.dark .fv5-sec-banner {
+  background: #241F33 !important;
+  color: var(--pl-d-primary) !important;
+  border-left-color: var(--pl-d-champagne) !important;
+  border-bottom-color: var(--pl-d-border) !important;
+}
+
+/* 5. Scroll Container — Dedicated bottom space so dock NEVER covers last question */
+.fv5-scroll, .fv10-right {
+  padding: 18px 20px calc(130px + env(safe-area-inset-bottom)) !important;
+  scroll-padding-bottom: 130px !important;
+}
+.fv5-paper {
+  max-width: 960px !important;
+  gap: 18px !important;
+}
+
+/* 6. Question Card 2.0 */
+.fv5-qcard {
+  border-radius: 20px !important;
+  padding: 24px 26px !important;
+  margin-bottom: 0 !important;
+  transition: border-color 0.15s var(--pl-ease), box-shadow 0.15s var(--pl-ease) !important;
+}
+.fv5-ov:not(.dark) .fv5-qcard {
+  background: var(--pl-surface) !important;
+  border: 1px solid var(--pl-border) !important;
+  box-shadow: var(--pl-shadow) !important;
+  color: var(--pl-text) !important;
+}
+.fv5-ov.dark .fv5-qcard {
+  background: var(--pl-d-surface) !important;
+  border: 1px solid var(--pl-d-border) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25) !important;
+  color: var(--pl-d-text) !important;
+}
+/* Subtle watermark 1–2% opacity so it never distracts reading */
+.fv5-qcard::after {
+  opacity: 0.018 !important;
+  color: var(--pl-text) !important;
+  font-size: 11px !important;
+}
+.fv5-ov.dark .fv5-qcard::after {
+  opacity: 0.02 !important;
+  color: var(--pl-d-text) !important;
+}
+.fv5-qstem {
+  line-height: 1.66 !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.002em !important;
+}
+.fv5-qnum {
+  font-weight: 800 !important;
+  margin-right: 6px !important;
+}
+.fv5-ov:not(.dark) .fv5-qnum { color: var(--pl-primary) !important; }
+.fv5-ov.dark .fv5-qnum { color: var(--pl-d-champagne) !important; }
+
+.fv5-passage {
+  border-radius: 13px !important;
+  padding: 15px 18px !important;
+  line-height: 1.72 !important;
+  border-left: 3.5px solid var(--pl-champagne) !important;
+}
+.fv5-ov:not(.dark) .fv5-passage {
+  background: #FAF8FD !important;
+  color: var(--pl-text) !important;
+  border-left-color: var(--pl-champagne) !important;
+}
+.fv5-ov.dark .fv5-passage {
+  background: #1C1828 !important;
+  color: var(--pl-d-text) !important;
+  border-left-color: var(--pl-d-champagne) !important;
+}
+
+/* 7. Premium Answer Options */
+.fv5-opts { gap: 12px !important; }
+.fv5-opt {
+  min-height: 52px !important;
+  padding: 13px 16px !important;
+  border-radius: 14px !important;
+  line-height: 1.52 !important;
+  font-weight: 500 !important;
+  transition: border-color 0.14s var(--pl-ease), background-color 0.14s var(--pl-ease), transform 0.12s var(--pl-ease) !important;
+}
+.fv5-ov:not(.dark) .fv5-opt {
+  background: var(--pl-surface) !important;
+  border: 1.4px solid var(--pl-border) !important;
+  color: var(--pl-text) !important;
+}
+.fv5-ov.dark .fv5-opt {
+  background: var(--pl-d-surface-elev) !important;
+  border: 1.4px solid var(--pl-d-border) !important;
+  color: var(--pl-d-text) !important;
+}
+.fv5-ov:not(.dark) .fv5-opt:hover {
+  border-color: var(--pl-primary) !important;
+  background: #F9F6FE !important;
+}
+.fv5-ov.dark .fv5-opt:hover {
+  border-color: var(--pl-d-primary) !important;
+  background: #302940 !important;
+}
+.fv5-opt:active { transform: scale(0.992); }
+.fv5-opt:focus-visible {
+  outline: 2px solid var(--pl-primary) !important;
+  outline-offset: 2px !important;
+}
+.fv5-letter {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9px !important;
+  font-weight: 800 !important;
+  border: 1.4px solid var(--pl-border-strong) !important;
+  transition: background-color 0.14s var(--pl-ease), color 0.14s var(--pl-ease) !important;
+}
+.fv5-ov:not(.dark) .fv5-letter {
+  background: var(--pl-surface-soft) !important;
+  color: var(--pl-text) !important;
+}
+.fv5-ov.dark .fv5-letter {
+  background: var(--pl-d-surface) !important;
+  border-color: #463E5B !important;
+  color: var(--pl-d-text) !important;
+}
+/* Selected */
+.fv5-ov:not(.dark) .fv5-opt.selected {
+  background: var(--pl-lavender) !important;
+  border-color: var(--pl-primary) !important;
+  color: #2B1A6A !important;
+  font-weight: 600 !important;
+}
+.fv5-ov.dark .fv5-opt.selected {
+  background: rgba(167, 139, 250, 0.18) !important;
+  border-color: var(--pl-d-primary) !important;
+  color: #F5F2FF !important;
+  font-weight: 600 !important;
+}
+.fv5-opt.selected .fv5-letter {
+  background: var(--pl-primary) !important;
+  border-color: var(--pl-primary) !important;
+  color: #FFFFFF !important;
+}
+/* Correct / Wrong (only applied after grading by existing JS) */
+.fv5-opt.is-right {
+  background: var(--pl-ok-bg) !important;
+  border-color: var(--pl-ok) !important;
+  color: #0D5B43 !important;
+}
+.fv5-ov.dark .fv5-opt.is-right {
+  background: rgba(21, 154, 114, 0.2) !important;
+  border-color: #48D6AA !important;
+  color: #DDFBF2 !important;
+}
+.fv5-opt.is-right .fv5-letter {
+  background: var(--pl-ok) !important;
+  border-color: var(--pl-ok) !important;
+  color: #FFFFFF !important;
+}
+.fv5-opt.is-wrong {
+  background: var(--pl-err-bg) !important;
+  border-color: var(--pl-err) !important;
+  color: #822234 !important;
+}
+.fv5-ov.dark .fv5-opt.is-wrong {
+  background: rgba(217, 75, 100, 0.2) !important;
+  border-color: #F27E92 !important;
+  color: #FFE4E9 !important;
+}
+.fv5-opt.is-wrong .fv5-letter {
+  background: var(--pl-err) !important;
+  border-color: var(--pl-err) !important;
+  color: #FFFFFF !important;
+}
+
+/* Part II True/False Rows */
+.fv5-ds-row {
+  border-radius: 13px !important;
+  padding: 13px 16px !important;
+}
+.fv5-ov:not(.dark) .fv5-ds-row {
+  background: var(--pl-surface-soft) !important;
+  border: 1.3px solid var(--pl-border) !important;
+}
+.fv5-ov.dark .fv5-ds-row {
+  background: var(--pl-d-surface-elev) !important;
+  border: 1.3px solid var(--pl-d-border) !important;
+}
+.fv5-ds-b {
+  border-radius: 9px !important;
+  min-height: 36px !important;
+  padding: 6px 15px !important;
+  border: 1.3px solid var(--pl-border-strong) !important;
+  transition: background-color 0.13s var(--pl-ease), border-color 0.13s var(--pl-ease) !important;
+}
+.fv5-ds-b.on {
+  background: var(--pl-primary) !important;
+  border-color: var(--pl-primary) !important;
+  color: #FFFFFF !important;
+}
+.fv5-ds-row.ok { background: var(--pl-ok-bg) !important; border-color: var(--pl-ok-border) !important; }
+.fv5-ds-row.bad { background: var(--pl-err-bg) !important; border-color: var(--pl-err-border) !important; }
+
+/* Flag Button */
+.fv5-flag.on {
+  color: var(--pl-warn) !important;
+  background: var(--pl-warn-bg) !important;
+  border: 1px solid var(--pl-warn-border) !important;
+}
+
+/* Explanation & Summary Card */
+.fv5-sum {
+  border-radius: 18px !important;
+  border: 1px solid var(--pl-border-strong) !important;
+}
+.fv5-ov:not(.dark) .fv5-sum {
+  background: var(--pl-surface) !important;
+  box-shadow: var(--pl-shadow) !important;
+}
+.fv5-ov.dark .fv5-sum {
+  background: var(--pl-d-surface) !important;
+  border-color: var(--pl-d-border) !important;
+}
+.fv5-score { color: var(--pl-primary) !important; }
+.fv5-ov.dark .fv5-score { color: var(--pl-d-champagne) !important; }
+.fv5-fbtn.active {
+  background: var(--pl-primary) !important;
+  border-color: var(--pl-primary) !important;
+  color: #FFFFFF !important;
+}
+.fv5-exp {
+  border-radius: 12px !important;
+  border: 1px solid var(--pl-ok-border) !important;
+  background: var(--pl-ok-bg) !important;
+  color: #0F533D !important;
+}
+.fv5-ov.dark .fv5-exp {
+  background: rgba(21, 154, 114, 0.16) !important;
+  border-color: rgba(72, 214, 170, 0.35) !important;
+  color: #DCFBF1 !important;
+}
+
+/* 8. Bottom Navigation Dock — Non-overlapping, safe-area aware */
+.fv5-dock {
+  flex-shrink: 0 !important;
+  position: relative !important;
+  z-index: 365 !important;
+  padding: 10px 20px max(10px, env(safe-area-inset-bottom)) !important;
+  border-top: 1px solid var(--pl-border) !important;
+  box-shadow: 0 -4px 16px rgba(41, 36, 56, 0.06) !important;
+}
+.fv5-ov:not(.dark) .fv5-dock {
+  background: rgba(255, 255, 255, 0.96) !important;
+}
+.fv5-ov.dark .fv5-dock {
+  background: rgba(33, 29, 43, 0.97) !important;
+  border-top-color: var(--pl-d-border) !important;
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.32) !important;
+}
+.fv5-dock-bar > i {
+  background: linear-gradient(90deg, var(--pl-primary), var(--pl-champagne)) !important;
+}
+.fv5-n {
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  transition: background-color 0.12s var(--pl-ease), border-color 0.12s var(--pl-ease) !important;
+}
+.fv5-n.done {
+  background: var(--pl-primary) !important;
+  border-color: var(--pl-primary) !important;
+  color: #FFFFFF !important;
+}
+.fv5-n.flag {
+  background: var(--pl-warn-bg) !important;
+  border-color: var(--pl-warn-border) !important;
+  color: var(--pl-warn) !important;
+}
+.fv5-n.right {
+  background: var(--pl-ok) !important;
+  border-color: var(--pl-ok) !important;
+  color: #FFFFFF !important;
+}
+.fv5-n.wrong {
+  background: var(--pl-err) !important;
+  border-color: var(--pl-err) !important;
+  color: #FFFFFF !important;
+}
+.fv5-lb.done { background: var(--pl-primary) !important; border-color: var(--pl-primary) !important; }
+.fv5-lb.flag { background: var(--pl-warn-bg) !important; border-color: var(--pl-warn-border) !important; }
+.fv5-n-label { border-bottom-color: var(--pl-champagne) !important; }
+
+/* 9. Split-Pane Reading Pane Sync */
+.fv5-ov:not(.dark) .fv10-left {
+  background: #FFFDFC !important;
+  border-right: 1px solid var(--pl-border) !important;
+  color: var(--pl-text) !important;
+}
+.fv5-ov.dark .fv10-left {
+  background: #1B1826 !important;
+  border-right: 1px solid var(--pl-d-border) !important;
+  color: var(--pl-d-text) !important;
+}
+.fv5-ov:not(.dark) .fv10-left-head { color: #4A2FA8 !important; border-bottom-color: var(--pl-border) !important; }
+.fv5-ov.dark .fv10-left-head { color: var(--pl-d-champagne) !important; border-bottom-color: var(--pl-d-border) !important; }
+
+/* 10. Responsive Polish: 320px / 360px / 390px / 430px / 768px / 1024px / 1366px / 1920px */
+@media (max-width: 820px) {
+  .fv5-header {
+    min-height: 58px !important;
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px 52px !important;
+    gap: 8px !important;
+  }
+  .fv5-subbar { padding: 6px 12px !important; font-size: 11.8px !important; }
+  .fv5-scroll, .fv10-right { padding: 12px 12px calc(120px + env(safe-area-inset-bottom)) !important; }
+  .fv5-qcard { padding: 16px 15px !important; border-radius: 16px !important; }
+  .fv5-opts { grid-template-columns: 1fr !important; gap: 10px !important; }
+  .fv5-opt { min-height: 48px !important; padding: 11px 13px !important; font-size: 14px !important; }
+  .fv5-dock { padding: 8px 12px max(10px, env(safe-area-inset-bottom)) !important; gap: 7px !important; }
+  #fv5Close, #enClose, #nbClose { top: max(12px, env(safe-area-inset-top)) !important; left: 10px !important; width: 32px !important; height: 32px !important; }
+}
+@media (max-width: 430px) {
+  .fv5-title { font-size: 12.6px !important; max-width: 52vw !important; }
+  .fv5-timer { min-width: 92px !important; height: 32px !important; font-size: 12px !important; padding: 0 9px !important; }
+  .fv5-submit { height: 32px !important; padding: 0 13px !important; font-size: 12px !important; }
+  .fv5-ic { height: 32px !important; min-width: 32px !important; }
+  .fv5-sec-banner { padding: 9px 12px !important; font-size: 12.4px !important; }
+}
+@media (min-width: 1440px) {
+  .fv5-paper { max-width: 1020px !important; }
+}
+
+/* 11. Respect Reduced Motion & Eco Mode */
+@media (prefers-reduced-motion: reduce) {
+  .fv5-ov *, #fv5Close, #enClose, #nbClose {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+body.eco-mode .fv5-header,
+body.eco-mode .fv5-dock,
+body.eco-mode .fv5-qcard {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+</style>
+<!-- AETHERIA_FERVID_PEARL_LAVENDER_V2_END -->
+<!-- AETHERIA_FERVID_VIP_UPGRADE_V3_START -->
+<style id="aetheria-fervid-vip-v3-css">
+/* 1. FIX: Ensure selected / graded answers ALWAYS show clearly (even when inline styles are used by Sinh20/21/LiveQB) */
+.fv5-ov:not(.dark) .fv5-opt.ae-picked,
+.fv5-ov:not(.dark) .fv5-opt.selected,
+.fv5-ov:not(.dark) .fv5-opt.en26-opt-sel {
+  background: #F1EBFE !important;
+  border: 2px solid #6D4AE8 !important;
+  color: #2B1A6A !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 12px rgba(109, 74, 232, 0.14) !important;
+}
+.fv5-ov.dark .fv5-opt.ae-picked,
+.fv5-ov.dark .fv5-opt.selected,
+.fv5-ov.dark .fv5-opt.en26-opt-sel {
+  background: rgba(167, 139, 250, 0.22) !important;
+  border: 2px solid #A78BFA !important;
+  color: #F5F2FF !important;
+  font-weight: 700 !important;
+}
+.fv5-opt.ae-picked::after,
+.fv5-opt.selected::after {
+  content: "✓";
+  margin-left: auto;
+  font-weight: 900;
+  color: #6D4AE8;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.fv5-ov.dark .fv5-opt.ae-picked::after,
+.fv5-ov.dark .fv5-opt.selected::after { color: #D8BD85; }
+.fv5-opt.is-right::after,
+.fv5-opt.is-wrong::after,
+.fv5-opt.en26-opt-ok::after,
+.fv5-opt.en26-opt-bad::after { content: none !important; }
+
+/* True/False picked state clarity */
+.fv5-ov:not(.dark) .fv5-qcard button.ae-ds-picked {
+  background: #6D4AE8 !important;
+  border-color: #6D4AE8 !important;
+  color: #FFFFFF !important;
+}
+.fv5-ov.dark .fv5-qcard button.ae-ds-picked {
+  background: #A78BFA !important;
+  border-color: #A78BFA !important;
+  color: #15131E !important;
+}
+
+/* 2. FIX: High-contrast section headers inside Sinh20 / Sinh21 / LiveQB */
+.fv5-ov:not(.dark) #s20Body > div[style*="border-left"],
+.fv5-ov:not(.dark) #s21Body > div[style*="border-left"],
+.fv5-ov:not(.dark) #fslBody > div[style*="border-left"] {
+  background: #F2EDFB !important;
+  color: #42279B !important;
+  border-left: 4px solid #B99A58 !important;
+  border-radius: 11px !important;
+  padding: 10px 14px !important;
+  font-weight: 800 !important;
+}
+.fv5-ov.dark #s20Body > div[style*="border-left"],
+.fv5-ov.dark #s21Body > div[style*="border-left"],
+.fv5-ov.dark #fslBody > div[style*="border-left"] {
+  background: #241F33 !important;
+  color: #D8BD85 !important;
+  border-left: 4px solid #D8BD85 !important;
+}
+
+/* 3. FIX: Hide floating quick dock on ALL exam overlays (including Sinh20, Sinh21, LiveQB) */
+body.ae-exam-v3-active #aeQuickDock,
+body.ae-exam-v3-active #aeStudioBtn,
+body.ae-exam-v3-active #aeStudioMenu,
+body.ae-exam-v3-active .lofi-widget,
+body.ae-exam-v3-active #ytLofiRestoreBtn,
+body.ae-exam-v3-active #aeAdminFab,
+body.ae-exam-v3-active #aeQdRestoreBtn {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* 4. VIP Pearl Lavender unified Hub skin (#r5mHubOv) — no more clashing maroon/teal banners! */
+#r5mHubOv .r5m-sheet {
+  background: #F7F5FA !important;
+  border: 1.5px solid #DFD6EC !important;
+  border-radius: 22px !important;
+}
+#r5mHubOv .r5m-head {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #EAE4F1 !important;
+}
+#r5mHubOv .r5m-logo {
+  background: linear-gradient(135deg, #6D4AE8, #5737CA) !important;
+  border: 1px solid rgba(216, 189, 133, 0.55) !important;
+}
+#r5mHubOv .r5m-title { color: #292438 !important; }
+#r5mHubOv .r5m-sub { color: #5F5873 !important; }
+#r5mHubOv .r5m-tabs {
+  background: #FBF9FE !important;
+  border-bottom: 1px solid #EAE4F1 !important;
+}
+#r5mHubOv .r5m-tab { color: #5F5873 !important; }
+#r5mHubOv .r5m-tab.active {
+  background: linear-gradient(135deg, #6D4AE8, #5737CA) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+}
+#r5mHubOv #r20mTimerBar {
+  background: #FFFFFF !important;
+  border: 1px solid #EAE4F1 !important;
+  border-radius: 13px !important;
+  color: #292438 !important;
+}
+#r5mHubOv .r20m-tchip {
+  background: #F7F5FA !important;
+  border-color: #DCD2EE !important;
+  color: #4A2FA8 !important;
+}
+#r5mHubOv .r20m-tchip.active {
+  background: #6D4AE8 !important;
+  border-color: #6D4AE8 !important;
+  color: #FFFFFF !important;
+}
+
+/* Unified elegant VIP exam cards inside Hub */
+#r5mHubOv #fv10EnBanner,
+#r5mHubOv #en26HubBanner,
+#r5mHubOv #s20HubBtn,
+#r5mHubOv #s21HubBtn {
+  background: #FFFFFF !important;
+  color: #292438 !important;
+  border: 1px solid #E3DAF0 !important;
+  border-left: 4px solid #6D4AE8 !important;
+  border-radius: 15px !important;
+  box-shadow: 0 3px 12px rgba(41, 36, 56, 0.045) !important;
+  padding: 13px 16px !important;
+  margin-bottom: 9px !important;
+}
+#r5mHubOv #en26HubBanner { border-left-color: #B99A58 !important; }
+#r5mHubOv #s20HubBtn,
+#r5mHubOv #s21HubBtn { border-left-color: #159A72 !important; }
+#r5mHubOv #fv10EnBanner b,
+#r5mHubOv #en26HubBanner b { color: #4A2FA8 !important; }
+#r5mHubOv #s20HubBtn b,
+#r5mHubOv #s21HubBtn b { color: #0F6E52 !important; }
+#r5mHubOv #fv10EnBanner button,
+#r5mHubOv #en26HubBanner button,
+#r5mHubOv #s20HubBtn button,
+#r5mHubOv #s21HubBtn button {
+  background: #6D4AE8 !important;
+  border: 1px solid transparent !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 10px rgba(109, 74, 232, 0.22) !important;
+}
+#r5mHubOv #s20HubBtn button,
+#r5mHubOv #s21HubBtn button {
+  background: #159A72 !important;
+  box-shadow: 0 3px 10px rgba(21, 154, 114, 0.22) !important;
+}
+
+/* Subject Filter & Sort Bar inside Hub */
+.fv-sort-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; margin-bottom: 11px;
+  background: #FFFFFF; border: 1px solid #EAE4F1; border-radius: 14px;
+}
+.fv-subj-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fv-subj-chip {
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid #DFD6EC; background: #F7F5FA; color: #4A4360;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.fv-subj-chip.active {
+  background: #6D4AE8; border-color: #6D4AE8; color: #FFFFFF;
+}
+.fv-sort-sel {
+  padding: 6px 10px; border-radius: 9px; border: 1px solid #DCD2EE;
+  background: #F7F5FA; color: #292438; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+
+/* 5. Universal 3-2-1 Countdown Overlay for EVERY FERVID exam */
+#aeCd321Ov {
+  position: fixed; inset: 0; z-index: 900; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: radial-gradient(circle at 50% 42%, #2B214A 0%, #15131E 72%);
+  color: #F2EEF8;
+}
+#aeCd321Ov.open { display: flex; }
+#aeCd321Num {
+  font-size: clamp(92px, 18vw, 168px); font-weight: 900; line-height: 1;
+  color: #D8BD85; text-shadow: 0 8px 36px rgba(167, 139, 250, 0.52);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes aeCdPop {
+  0% { opacity: 0; transform: scale(1.38); }
+  25% { opacity: 1; transform: scale(1); }
+  85% { opacity: 1; transform: scale(0.96); }
+  100% { opacity: 0; transform: scale(0.84); }
+}
+.ae-cd-pop { animation: aeCdPop 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.ae-cd-sub { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #C4B5FD; }
+.ae-cd-skip {
+  padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(216, 189, 133, 0.45);
+  background: rgba(255, 255, 255, 0.08); color: #F2EEF8; font-weight: 700; font-size: 12.5px; cursor: pointer;
+}
+</style>
+
+<script id="aetheria-fervid-vip-v3-js">
+(function () {
+  if (window.__AE_FERVID_VIP_V3__) return;
+  window.__AE_FERVID_VIP_V3__ = true;
+
+  // 1. Visual selection fix for ALL exam options (Sinh20, Sinh21, LiveQB, EN26, etc.)
+  document.addEventListener('click', (e) => {
+    const opt = e.target && e.target.closest && e.target.closest('.fv5-opt');
+    if (opt) {
+      const ov = opt.closest('.fv5-ov');
+      if (ov && ov.querySelector('.fv5-opt.is-right, .fv5-opt.en26-opt-ok')) return;
+      const card = opt.closest('.fv5-qcard');
+      if (card) {
+        card.querySelectorAll('.fv5-opt').forEach(b => b.classList.remove('ae-picked'));
+        opt.classList.add('ae-picked');
+      }
+      return;
+    }
+    // True/False inline buttons inside Sinh20 / Sinh21 / LiveQB
+    const dsBtn = e.target && e.target.closest && e.target.closest('.fv5-qcard button');
+    if (dsBtn && /^(Đúng|Sai|ĐÚNG|SAI)$/i.test((dsBtn.textContent || '').trim())) {
+      const grp = dsBtn.parentElement;
+      if (grp) {
+        grp.querySelectorAll('button').forEach(b => b.classList.remove('ae-ds-picked'));
+        dsBtn.classList.add('ae-ds-picked');
+      }
+    }
+  }, true);
+
+  // 2. Hide quick dock on ALL exam overlays (including sinh20Ov, sinh21Ov, fsLiveOv)
+  const ALL_EXAM_IDS = ['fv5Ov', 'en26Ov', 'nbOv', 'enOv', 'fp2Ov', 'sinh20Ov', 'sinh21Ov', 'fsLiveOv', 'fv10EnOv'];
+  function syncDockHideV3() {
+    const anyOpen = ALL_EXAM_IDS.some(id => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains('open');
+    });
+    document.body.classList.toggle('ae-exam-v3-active', anyOpen);
+  }
+  const dmo = new MutationObserver(syncDockHideV3);
+  function watchOverlays() {
+    ALL_EXAM_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el._aeV3Watched) { el._aeV3Watched = true; dmo.observe(el, { attributes: true, attributeFilter: ['class'] }); }
+    });
+    syncDockHideV3();
+  }
+
+  // 3. Universal 3-2-1 Countdown for EVERY FERVID exam
+  let cdTimer = 0;
+  function runCountdown321(title, onDone) {
+    let ov = document.getElementById('aeCd321Ov');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'aeCd321Ov';
+      ov.innerHTML =
+        '<div class="ae-cd-sub" id="aeCd321Title">Đang vào phòng thi FERVID</div>' +
+        '<div id="aeCd321Num">3</div>' +
+        '<button type="button" class="ae-cd-skip" id="aeCd321Skip">Bỏ qua ›</button>';
+      document.body.appendChild(ov);
+    }
+    const numEl = ov.querySelector('#aeCd321Num');
+    ov.querySelector('#aeCd321Title').textContent = title || 'Sẵn sàng làm bài · FERVID VIP';
+    let n = 3;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearInterval(cdTimer);
+      ov.classList.remove('open');
+      if (typeof onDone === 'function') onDone();
+    };
+    const paint = () => {
+      numEl.textContent = String(n);
+      numEl.classList.remove('ae-cd-pop');
+      void numEl.offsetWidth;
+      numEl.classList.add('ae-cd-pop');
+    };
+    ov.querySelector('#aeCd321Skip').onclick = finish;
+    ov.classList.add('open');
+    paint();
+    clearInterval(cdTimer);
+    cdTimer = setInterval(() => {
+      n--;
+      if (n <= 0) finish();
+      else paint();
+    }, 880);
+  }
+  window.aeRunCountdown321 = runCountdown321;
+
+  // Wrap known exam openers so EVERY exam gets the 3-2-1 countdown automatically
+  function wrapOpeners() {
+    ['openSinh20', 'openSinh21', 'openEn2026Exam', 'openNinhBinh2027Exam'].forEach(fnName => {
+      const fn = window[fnName];
+      if (typeof fn === 'function' && !fn._aeCdWrapped) {
+        const wrapped = function (...args) {
+          const label = fnName.includes('Sinh20') ? 'Sinh 12 · Buổi 20'
+                      : fnName.includes('Sinh21') ? 'Sinh 12 · Buổi 21'
+                      : fnName.includes('En2026') ? 'Tiếng Anh · THPT 2026'
+                      : 'Tiếng Anh · Sở Ninh Bình 2027';
+          runCountdown321('Sẵn sàng: ' + label, () => fn.apply(this, args));
+        };
+        wrapped._aeCdWrapped = true;
+        window[fnName] = wrapped;
+      }
+    });
+  }
+
+  // 4. Clean Subject Filter & Sort bar inside #r5mBody (organizes banners cleanly by subject!)
+  let curSubj = 'ALL';
+  let curSort = 'default';
+  function bannerMeta(el) {
+    const id = el.id || '';
+    const txt = (el.textContent || '').toLowerCase();
+    if (id.includes('en26') || id.includes('fv10En') || txt.includes('tiếng anh')) return { subj: 'EN', title: el.textContent.trim(), qCount: 40 };
+    if (id.includes('s20') || txt.includes('buổi 20')) return { subj: 'SINH', title: el.textContent.trim(), qCount: 28 };
+    if (id.includes('s21') || txt.includes('buổi 21')) return { subj: 'SINH', title: el.textContent.trim(), qCount: 14 };
+    if (txt.includes('toán')) return { subj: 'TOAN', title: el.textContent.trim(), qCount: 0 };
+    if (txt.includes('vật lí') || txt.includes('vật lý')) return { subj: 'LY', title: el.textContent.trim(), qCount: 0 };
+    if (txt.includes('hóa')) return { subj: 'HOA', title: el.textContent.trim(), qCount: 0 };
+    return { subj: 'OTHER', title: el.textContent.trim(), qCount: 0 };
+  }
+
+  function applyHubFilterSort() {
+    const body = document.getElementById('r5mBody');
+    if (!body) return;
+    const ids = ['fv10EnBanner', 'en26HubBanner', 's20HubBtn', 's21HubBtn'];
+    const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+    els.forEach(el => {
+      const m = bannerMeta(el);
+      el.style.display = (curSubj === 'ALL' || m.subj === curSubj) ? 'flex' : 'none';
+      el.dataset.fvTitle = m.title;
+      el.dataset.fvQcnt = String(m.qCount);
+    });
+    if (curSort !== 'default' && els.length > 1) {
+      const anchor = document.getElementById('fvSortBar');
+      const sorted = els.slice().sort((a, b) => {
+        if (curSort === 'az') return (a.dataset.fvTitle || '').localeCompare(b.dataset.fvTitle || '', 'vi');
+        if (curSort === 'q_desc') return Number(b.dataset.fvQcnt) - Number(a.dataset.fvQcnt);
+        if (curSort === 'q_asc') return Number(a.dataset.fvQcnt) - Number(b.dataset.fvQcnt);
+        return 0;
+      });
+      sorted.reverse().forEach(el => {
+        if (anchor && anchor.nextSibling) body.insertBefore(el, anchor.nextSibling);
+      });
+    }
+  }
+
+  function mountHubSortBar() {
+    const body = document.getElementById('r5mBody');
+    if (!body || document.getElementById('fvSortBar')) return;
+    const activeTab = document.querySelector('#r5mTabs .r5m-tab.active');
+    if (!activeTab || !activeTab.textContent.includes('Làm trắc nghiệm')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'fvSortBar';
+    bar.className = 'fv-sort-bar';
+    const chips = document.createElement('div');
+    chips.className = 'fv-subj-chips';
+    [['ALL', 'Tất cả môn'], ['EN', '🇬🇧 Tiếng Anh'], ['SINH', '🧬 Sinh học 12'], ['TOAN', '📐 Toán'], ['LY', '⚛️ Vật lí'], ['HOA', '🧪 Hóa học']].forEach(([k, lbl]) => {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'fv-subj-chip' + (curSubj === k ? ' active' : '');
+      c.textContent = lbl;
+      c.onclick = () => {
+        curSubj = k;
+        chips.querySelectorAll('.fv-subj-chip').forEach(x => x.classList.remove('active'));
+        c.classList.add('active');
+        applyHubFilterSort();
+      };
+      chips.appendChild(c);
+    });
+    const sel = document.createElement('select');
+    sel.className = 'fv-sort-sel';
+    [['default', 'Sắp xếp: Mặc định'], ['az', 'Tên A → Z'], ['q_desc', 'Nhiều câu nhất'], ['q_asc', 'Ít câu nhất']].forEach(([v, l]) => {
+      const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o);
+    });
+    sel.value = curSort;
+    sel.onchange = () => { curSort = sel.value; applyHubFilterSort(); };
+
+    bar.append(chips, sel);
+    const tBar = document.getElementById('r20mTimerBar');
+    if (tBar && tBar.nextSibling) body.insertBefore(bar, tBar.nextSibling);
+    else body.insertBefore(bar, body.firstChild);
+    applyHubFilterSort();
+  }
+
+  function init() {
+    wrapOpeners();
+    watchOverlays();
+    mountHubSortBar();
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#r5mNavBtn, #r5mTabs .r5m-tab')) {
+        setTimeout(() => { wrapOpeners(); mountHubSortBar(); applyHubFilterSort(); watchOverlays(); }, 90);
+      }
+    }, true);
+    const bmo = new MutationObserver(() => { wrapOpeners(); watchOverlays(); mountHubSortBar(); });
+    bmo.observe(document.body, { childList: true, subtree: false });
+  }
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init, { once: true });
+})();
+</script>
+<!-- AETHERIA_FERVID_VIP_UPGRADE_V3_END -->
 </body>
 </html>
