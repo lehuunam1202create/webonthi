@@ -22053,5 +22053,162 @@ body:not(.light-mode) #aePerfPanel {
 })();
 </script>
 <!-- AETHERIA_PERF_ELITE_V5_END -->
+<!-- AETHERIA_PRACTICE_FX_FIX_V1_START -->
+<style id="aetheria-practice-fx-fix-v1">
+/* Guarantee selected/correct/wrong answer cards never vanish in Daily Practice */
+#activeQuestionCard,
+#activeQuestionCard .options-list,
+#activeQuestionCard .opt-card {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#activeQuestionCard .opt-card {
+  display: flex !important;
+  position: relative;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+@keyframes aePulseOk {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.022); }
+  100% { transform: scale(1); }
+}
+@keyframes aeShakeBad {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+/* Strong Correct state (#22c55e + checkmark + pulse) */
+#activeQuestionCard .opt-card.correct,
+#activeQuestionCard .opt-card.ae-fx-ok {
+  background: #22c55e !important;
+  border: 2px solid #15803d !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(34, 197, 94, 0.32) !important;
+  animation: aePulseOk 380ms ease;
+}
+#activeQuestionCard .opt-card.correct *,
+#activeQuestionCard .opt-card.ae-fx-ok * {
+  color: #ffffff !important;
+}
+#activeQuestionCard .opt-card.correct::after,
+#activeQuestionCard .opt-card.ae-fx-ok::after {
+  content: '✓';
+  margin-left: auto;
+  padding-left: 10px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff !important;
+}
+
+/* Strong Wrong state (#ef4444 + shake) */
+#activeQuestionCard .opt-card.wrong,
+#activeQuestionCard .opt-card.ae-fx-bad {
+  background: #ef4444 !important;
+  border: 2px solid #b91c1c !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(239, 68, 68, 0.30) !important;
+  animation: aeShakeBad 360ms ease;
+}
+#activeQuestionCard .opt-card.wrong *,
+#activeQuestionCard .opt-card.ae-fx-bad * {
+  color: #ffffff !important;
+}
+</style>
+<script id="aetheria-practice-fx-fix-v1-js">
+(function () {
+  if (window.__AE_PRACTICE_FX_FIX_V1__) return;
+  window.__AE_PRACTICE_FX_FIX_V1__ = true;
+
+  let autoNextTimer = null;
+  function cancelFxTimer() {
+    if (autoNextTimer) {
+      clearTimeout(autoNextTimer);
+      autoNextTimer = null;
+    }
+  }
+
+  function advanceNextQuestion() {
+    cancelFxTimer();
+    try {
+      // Respect current view: only auto-advance inside Daily Practice card
+      if (!document.getElementById('activeQuestionCard')) return;
+      if (typeof window.state === 'object' && window.state && window.state.mode === 'exam') return;
+      if (typeof window.gotoIndex === 'function' && typeof window.getQuestions === 'function') {
+        const list = window.getQuestions();
+        if (Array.isArray(list) && window.state.qIndex + 1 < list.length) {
+          window.gotoIndex(window.state.qIndex + 1);
+          return;
+        }
+      }
+      // Safe fallback: click existing "Câu tiếp" / "Next" button if present
+      const btns = Array.from(document.querySelectorAll('#mainView button, .control-bar button'));
+      const nextBtn = btns.find(b => !b.disabled && /câu\s*tiếp|tiếp\s*theo|→/i.test((b.textContent || '').trim()));
+      if (nextBtn) nextBtn.click();
+    } catch (_) {}
+  }
+
+  function applyFeedbackAfterClick(clickedCard) {
+    // Allow legacy handler to finish updating DOM & state first
+    setTimeout(() => {
+      const card = document.getElementById('activeQuestionCard');
+      if (!card) return;
+      // Ensure clicked & correct options stay fully visible (never hidden)
+      card.querySelectorAll('.opt-card').forEach(el => {
+        el.style.display = 'flex';
+        el.style.opacity = '1';
+        el.style.visibility = 'visible';
+      });
+      // Mirror class states so pulse/shake animations reliably trigger
+      const hasCorrectClass = card.querySelector('.opt-card.correct');
+      const hasWrongClass = card.querySelector('.opt-card.wrong');
+      if (hasCorrectClass) hasCorrectClass.classList.add('ae-fx-ok');
+      if (hasWrongClass) hasWrongClass.classList.add('ae-fx-bad');
+
+      // Fallback highlight using live state + MCQ_MAP if legacy mode waited for "Kiểm tra"
+      if (!hasCorrectClass && !hasWrongClass && typeof window.state === 'object' && typeof window.getQuestions === 'function' && window.state.mode !== 'exam') {
+        const qs = window.getQuestions();
+        const q = qs && qs[window.state.qIndex];
+        const ans = q && (q.answer || q.ans);
+        if (ans) {
+          const allOpts = Array.from(card.querySelectorAll('.opt-card'));
+          const idxMap = { A: 0, B: 1, C: 2, D: 3 };
+          const rightEl = allOpts[idxMap[String(ans).toUpperCase()]];
+          const pickedEl = clickedCard && card.contains(clickedCard) ? clickedCard : null;
+          if (rightEl) { rightEl.classList.add('correct', 'ae-fx-ok'); }
+          if (pickedEl && rightEl && pickedEl !== rightEl) {
+            pickedEl.classList.add('wrong', 'ae-fx-bad');
+          }
+        }
+      }
+
+      // Schedule single clean auto-next after 1.2s (clearTimeout prevents double-skip!)
+      cancelFxTimer();
+      autoNextTimer = setTimeout(advanceNextQuestion, 1200);
+    }, 60);
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const opt = t.closest('#activeQuestionCard .opt-card');
+    if (opt) {
+      cancelFxTimer();
+      applyFeedbackAfterClick(opt);
+      return;
+    }
+    // Cancel pending auto-next if user manually navigates to another question/lesson
+    if (t.closest('.q-dot, #sidebarNav button, .control-bar button, #r5mNavBtn')) {
+      cancelFxTimer();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'Escape'].includes(e.key)) cancelFxTimer();
+  }, true);
+})();
+</script>
+<!-- AETHERIA_PRACTICE_FX_FIX_V1_END -->
 </body>
 </html>
