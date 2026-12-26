@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-26T11:02:00+07:00",
+  "banks": [
+    {
+      "bankId": "hoa12_nh518_2027",
+      "subject": "hoa12",
+      "grade": 12,
+      "version": "v1",
+      "title": "HÓA 12 · CK1 THPT Nguyễn Hiền TP.HCM (2026–2027) · Mã 518",
+      "filePath": "question-banks/hoa12/nh518_2027/v1.json",
+      "assetBasePath": "question-banks/hoa12/nh518_2027/assets/",
+      "questionCount": 28,
+      "updatedAt": "2026-12-26T11:02:00+07:00",
+      "publicationStatus": "published"
+    }
+  ]
+}
