@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>AETHERIA AUTO EXAM FACTORY 10,000 — Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5FA; --surface: #FFFFFF; --soft: #FBF9FE; --lav: #F2EDFB;
+    --primary: #6D4AE8; --primary-h: #5737CA; --gold: #B99A58;
+    --text: #292438; --muted: #5F5873; --border: #EAE4F1;
+    --ok: #159A72; --ok-bg: #ECFDF7; --err: #D94B64; --err-bg: #FEF2F4;
+    --warn: #B87B14; --warn-bg: #FFF9EB;
+    --shadow: 0 4px 18px rgba(41, 36, 56, 0.055);
+  }
+  body.dark {
+    --bg: #15131E; --surface: #211D2B; --soft: #1B1826; --lav: #2A243B;
+    --primary: #A78BFA; --primary-h: #906CFA; --gold: #D8BD85;
+    --text: #F2EEF8; --muted: #B8B0C8; --border: #363047;
+    --ok-bg: rgba(21,154,114,.18); --err-bg: rgba(217,75,100,.18); --warn-bg: rgba(184,123,20,.18);
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.30);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    font-size: 14px; line-height: 1.55;
+  }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    min-height: 64px; padding: 10px 22px;
+    background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #6D4AE8, #5737CA); color: #fff; font-weight: 800; font-size: 12px;
+    border: 1px solid rgba(216,189,133,.55);
+  }
+  .title { font-weight: 800; font-size: 15px; }
+  .sub { font-size: 11.5px; color: var(--muted); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tabs {
+    display: flex; gap: 7px; overflow-x: auto; white-space: nowrap;
+    padding: 10px 22px; background: var(--soft); border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    flex: 0 0 auto; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    font-size: 12.6px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active { background: var(--primary); color: #fff; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 20px 70px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px 22px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .sec-head {
+    padding: 10px 14px; border-radius: 11px; background: var(--lav); color: var(--text);
+    border-left: 3.5px solid var(--gold); font-weight: 800; margin-bottom: 12px;
+  }
+  .btn {
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px;
+    background: var(--surface); color: var(--text); font-weight: 700; font-size: 12.8px; cursor: pointer;
+  }
+  .btn.pri { background: #6D4AE8; border-color: #6D4AE8; color: #fff; }
+  .btn.pri:hover { background: #5737CA; }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .inp, .sel, .ta {
+    padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--soft); color: var(--text); font-family: inherit; font-size: 13px;
+  }
+  .ta { width: 100%; min-height: 76px; resize: vertical; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 12px; }
+  .kpi { background: var(--soft); border: 1px solid var(--border); border-radius: 13px; padding: 13px; text-align: center; }
+  .kpi b { display: block; font-size: 21px; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .drop {
+    border: 2px dashed var(--primary); border-radius: 16px; padding: 24px; text-align: center;
+    background: var(--lav); cursor: pointer; margin-bottom: 12px;
+  }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.2px; font-weight: 800; }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-err { background: var(--err-bg); color: var(--err); }
+  .b-pri { background: var(--lav); color: var(--primary); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--lav); font-weight: 800; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    background: #292438; color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 12.6px; font-weight: 700; display: none; z-index: 90;
+  }
+  .toast.show { display: block; }
+  @media (max-width: 780px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .split { grid-template-columns: 1fr; }
+    header { padding: 10px 14px; }
+    .tabs { padding: 9px 14px; }
+    main { padding: 14px 12px 60px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">AF</div>
+    <div>
+      <div class="title">AETHERIA AUTO EXAM FACTORY 10,000</div>
+      <div class="sub">Pearl Lavender × Royal Violet × Champagne Gold · Bản xem trước tương tác</div>
+    </div>
+  </div>
+  <div class="row">
+    <a class="btn" href="preview.html" style="text-decoration:none">📸 Original Paper 37:63</a>
+    <a class="btn" href="tests/scanner-test-suite.html" style="text-decoration:none">🧪 Test Suite</a>
+    <button class="btn" id="themeBtn" type="button">🌙 Dark</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script src="scanner-core.js"></script>
+<script src="scanner-ocr-router.js"></script>
+<script src="scanner-image-extractor.js"></script>
+<script src="scanner-parser.js"></script>
+<script src="scanner-fervid-bridge.js"></script>
+<script src="factory-learning-lab.js"></script>
+<script src="factory-pdf-splitter.js"></script>
+<script src="factory-admin-center.js"></script>
+
+<script>
+const toast = (m) => {
+  const el = document.getElementById('toast');
+  el.textContent = m; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+};
+document.getElementById('themeBtn').onclick = () => {
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent = document.body.classList.contains('dark') ? '☀️ Light' : '🌙 Dark';
+};
+
+const TABS = [
+  ['intake', '1. Intake & Drive'],
+  ['split', '2. PDF Smart Cutter'],
+  ['ocr', '3. OCR Router & Parser'],
+  ['lab', '4. OCR Learning Lab'],
+  ['admin', '5. Admin Approval'],
+  ['deploy', '6. Auto Publish & GitHub']
+];
+let curTab = 'intake';
+let currentDoc = null;
+let parsedResult = null;
+let splitPlan = null;
+
+function renderTabs() {
+  const el = document.getElementById('tabs');
+  el.replaceChildren();
+  TABS.forEach(([id, lbl]) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (curTab === id ? ' active' : '');
+    b.textContent = lbl;
+    b.onclick = () => { curTab = id; render(); };
+    el.appendChild(b);
+  });
+}
+
+function renderIntake(main) {
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML =
+    `<div class="sec-head">Phase 1 · Smart Document Intake (Local-First · SHA-256 Dedupe)</div>` +
+    `<div class="drop" id="dropBox"><b>📂 Kéo thả hoặc nhấn chọn nhiều file đề thi (PDF, DOCX, PPTX, XLSX, TXT, JPG/PNG…)</b><div class="sub" style="margin-top:4px">Tự kiểm tra MIME, byte signature, kích thước và SHA-256 trùng lặp</div><input type="file" id="fInp" multiple style="display:none"/></div>` +
+    `<div class="row"><input class="inp" id="gdInp" style="flex:1;min-width:240px" placeholder="Dán link Google Drive / Docs / Sheets / Slides..."/>` +
+    `<button class="btn pri" id="gdBtn" type="button">Kiểm tra link Drive</button>` +
+    `<button class="btn" id="sampleBtn" type="button">▶ Nạp đề mẫu tổng hợp</button></div>`;
+  const fi = c.querySelector('#fInp');
+  c.querySelector('#dropBox').onclick = () => fi.click();
+  fi.onchange = async (e) => {
+    if (!e.target.files.length) return;
+    const f = e.target.files[0];
+    const pre = await window.AETHERIA_SCANNER_CORE.preflightFile(f);
+    currentDoc = pre;
+    window.AETHERIA_ADMIN_CENTER.upsertJob({ docId: pre.docId, fileName: pre.fileName, format: pre.format, stage: 'new_doc', sha256: pre.sha256 });
+    toast(`✅ Preflight OK: ${pre.fileName} (${pre.format})`);
+    render();
+  };
+  c.querySelector('#gdBtn').onclick = () => {
+    const info = window.AETHERIA_SCANNER_CORE.parseGoogleDriveUrl(c.querySelector('#gdInp').value);
+    toast(info ? `✅ Nhận diện ${info.resourceType}: ${info.fileId}` : '⚠ Link Google Drive chưa hợp lệ');
+  };
+  c.querySelector('#sampleBtn').onclick = () => {
+    const txt = [
+      'PHẦN I',
+      'Câu 1. [Tiếng Anh] If everyone _____ together, we will succeed.',
+      'A. work  B. worked  C. have worked  D. works',
+      'Câu 2. [Toán] Đạo hàm của f(x) = x^2 + 3x là:',
+      'A. 2x + 3  B. x^2  C. 2x  D. 3',
+      'Câu 3. [Sinh] Hội chứng Turner có kí hiệu NST:',
+      'A. 47, XXY  B. 45, X  C. 47, XY, +21  D. 46, XY',
+      'PHẦN II',
+      'Câu 1. Đánh giá các mệnh đề sau:',
+      'a) Tự động trích text layer trước khi gọi OCR.',
+      'b) Không tự bịa đáp án thiếu.',
+      'c) API key lưu ở backend/Secret Manager.',
+      'd) Ảnh gốc được dedupe bằng SHA-256.',
+      'BẢNG ĐÁP ÁN', '1. D', '2. A', '3. B'
+    ].join('\n');
+    parsedResult = window.AETHERIA_SCANNER_PARSER.parsePagesToQuestions(
+      [{ pageNumber: 1, text: txt, engine: 'pdfjs_text', confidence: 0.94 }],
+      { docId: 'factory_demo_01', fileName: 'AETHERIA_Factory_Demo.txt' }
+    );
+    currentDoc = { docId: 'factory_demo_01', fileName: 'AETHERIA_Factory_Demo.txt', format: 'txt', sha256: 'demo_sha256_preview_0001' };
+    window.AETHERIA_ADMIN_CENTER.upsertJob({ docId: currentDoc.docId, fileName: currentDoc.fileName, format: 'txt', stage: 'pending_review', total: parsedResult.summary.total });
+    toast('✅ Đã nạp đề mẫu & chạy Parser');
+    curTab = 'ocr'; render();
+  };
+  main.appendChild(c);
+
+  if (currentDoc) {
+    const info = document.createElement('div'); info.className = 'card';
+    info.innerHTML = `<b>Tài liệu hiện tại:</b> ${currentDoc.fileName} <span class="badge b-pri">${currentDoc.format}</span><div class="sub" style="margin-top:4px">docId: <code>${currentDoc.docId}</code> · SHA-256: <code>${(currentDoc.sha256 || '').slice(0, 24)}…</code></div>`;
+    main.appendChild(info);
+  }
+}
+
+function renderSplit(main) {
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML =
+    `<div class="sec-head">Phase 2 · Smart PDF Cutter (Giữ nguyên file gốc)</div>` +
+    `<div class="split">` +
+    `  <div><label class="sub">Tổng số trang PDF</label><input class="inp" id="spTotal" type="number" value="12" style="width:100%"/></div>` +
+    `  <div><label class="sub">Khoảng trang cần cắt (VD: 1-4, 6)</label><input class="inp" id="spRange" value="1-4, 6" style="width:100%"/></div>` +
+    `</div>` +
+    `<div class="row" style="margin-top:10px"><button class="btn pri" id="spBtn" type="button">Tạo Split Plan (Non-destructive)</button></div>` +
+    (splitPlan ? `<pre style="margin-top:12px;font-size:12px;background:var(--soft);padding:12px;border-radius:10px;overflow:auto">${JSON.stringify(splitPlan, null, 2)}</pre>` : '');
+  c.querySelector('#spBtn').onclick = () => {
+    splitPlan = window.AETHERIA_PDF_SPLITTER.buildSplitPlan({
+      docId: (currentDoc && currentDoc.docId) || 'demo_pdf',
+      fileName: (currentDoc && currentDoc.fileName) || 'demo.pdf',
+      totalPages: Number(c.querySelector('#spTotal').value) || 12,
+      groups: [{ label: 'Phần I – Đề thi', range: c.querySelector('#spRange').value }],
+      excludeBlankPages: true, blankPages: []
+    });
+    toast('✅ Đã tạo Split Plan (file gốc không bị chỉnh sửa)');
+    render();
+  };
+  main.appendChild(c);
+}
+
+function renderOcr(main) {
+  const c = document.createElement('div'); c.className = 'card';
+  if (!parsedResult) {
+    c.innerHTML = `<div class="sec-head">Phase 4–5 · Multi-Engine OCR Router & Question Reconstruction</div><p>Hãy bấm <b>▶ Nạp đề mẫu tổng hợp</b> ở tab <b>1. Intake & Drive</b> để xem kết quả tách câu hỏi.</p>`;
+    main.appendChild(c); return;
+  }
+  const s = parsedResult.summary;
+  c.innerHTML =
+    `<div class="sec-head">Phase 4–5 · Kết quả tách câu hỏi & kiểm định</div>` +
+    `<div class="kpi-grid">` +
+    `  <div class="kpi"><b>${s.total}</b><span>Tổng câu</span></div>` +
+    `  <div class="kpi"><b style="color:var(--ok)">${s.high}</b><span>High confidence</span></div>` +
+    `  <div class="kpi"><b style="color:var(--warn)">${s.review}</b><span>Needs review</span></div>` +
+    `  <div class="kpi"><b style="color:var(--err)">${s.low + s.failed}</b><span>Low / Failed</span></div>` +
+    `</div>` +
+    `<table><tr><th>Câu</th><th>Nội dung & phương án</th><th>Đáp án</th><th>Engine / Trạng thái</th></tr>` +
+    parsedResult.questions.map(q =>
+      `<tr><td><b>P${q.part} · C${q.orig_num}</b></td><td>${q.stem}<br><span class="sub">${q.part === 'I' ? Object.entries(q.options).map(([k, v]) => k + '. ' + v).join(' | ') : (q.statements || []).map(x => x.key + ') ' + x.text).join(' · ')}</span></td>` +
+      `<td><b>${q.answer || '—'}</b></td><td><span class="badge b-pri">${q.ocrEngine}</span> <span class="badge ${q.status === 'HIGH_CONFIDENCE' ? 'b-ok' : 'b-warn'}">${q.status}</span></td></tr>`
+    ).join('') + `</table>`;
+  main.appendChild(c);
+}
+
+function renderLab(main) {
+  const lab = window.AETHERIA_OCR_LEARNING_LAB;
+  const st = lab.getStats();
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML =
+    `<div class="sec-head">Phase 6 · OCR Learning Lab (Curated Correction Dataset)</div>` +
+    `<div class="kpi-grid"><div class="kpi"><b>${st.total}</b><span>Bản sửa đã lưu</span></div><div class="kpi"><b>${st.verified}</b><span>Admin xác nhận</span></div><div class="kpi" style="grid-column:span 2"><span class="sub">${st.recommendation}</span></div></div>` +
+    `<div class="split">` +
+    `  <div><label class="sub">Kết quả OCR ban đầu</label><textarea class="ta" id="lbOrig" placeholder="VD: H2SO4 -> H2S04"></textarea></div>` +
+    `  <div><label class="sub">Nội dung đã sửa chuẩn</label><textarea class="ta" id="lbCorr" placeholder="VD: H2SO4"></textarea></div>` +
+    `</div>` +
+    `<div class="row" style="margin-top:10px">` +
+    `  <select class="sel" id="lbCat">${lab.ERROR_CATEGORIES.map(x => `<option value="${x.id}">${x.label}</option>`).join('')}</select>` +
+    `  <select class="sel" id="lbEng"><option value="tesseract_local">tesseract_local</option><option value="pdfjs_text">pdfjs_text</option><option value="mathpix">mathpix</option><option value="google_docai">google_docai</option></select>` +
+    `  <button class="btn pri" id="lbSave" type="button">+ Lưu bản hiệu chỉnh</button>` +
+    `  <button class="btn" id="lbExp" type="button">⬇ Xuất test set JSON</button>` +
+    `</div>`;
+  c.querySelector('#lbSave').onclick = () => {
+    const o = c.querySelector('#lbOrig').value.trim(), corr = c.querySelector('#lbCorr').value.trim();
+    if (!o || !corr) { toast('Nhập đủ OCR gốc và nội dung sửa.'); return; }
+    lab.recordCorrection({ docId: currentDoc?.docId || 'demo', originalText: o, correctedText: corr, errorCategory: c.querySelector('#lbCat').value, engine: c.querySelector('#lbEng').value, adminVerified: true, isPrivate: true });
+    toast('✅ Đã lưu vào OCR Learning Lab');
+    render();
+  };
+  c.querySelector('#lbExp').onclick = () => lab.exportDatasetJson(true);
+  main.appendChild(c);
+}
+
+function renderAdmin(main) {
+  const ac = window.AETHERIA_ADMIN_CENTER;
+  const qList = ac.loadQueue();
+  const bank = parsedResult ? window.AETHERIA_FERVID_BRIDGE.toFervidBank(parsedResult) : null;
+  const rep = bank ? ac.buildPrePublishReport(bank, []) : null;
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML =
+    `<div class="sec-head">Phase 10 · Admin Approval Center (Cổng duyệt xuất bản)</div>` +
+    (rep ? `<div class="kpi-grid"><div class="kpi"><b>${rep.total}</b><span>Tổng câu</span></div><div class="kpi"><b style="color:var(--ok)">${rep.valid}</b><span>Hợp lệ</span></div><div class="kpi"><b style="color:var(--warn)">${rep.unverified}</b><span>Chưa xác minh Đ/A</span></div><div class="kpi"><b style="color:var(--err)">${rep.error + rep.dup}</b><span>Lỗi / Trùng</span></div></div>` : '<p class="sub">Chưa có đề chờ kiểm duyệt. Nạp đề mẫu ở tab 1.</p>') +
+    `<table><tr><th>Tài liệu</th><th>Định dạng</th><th>Trạng thái</th><th>Cập nhật</th></tr>` +
+    (qList.length ? qList.map(x => `<tr><td><b>${x.fileName}</b></td><td>${x.format}</td><td><span class="badge b-pri">${x.stage}</span></td><td>${new Date(x.updatedAt).toLocaleString('vi-VN')}</td></tr>`).join('') : '<tr><td colspan="4" class="sub">Hàng đợi trống.</td></tr>') +
+    `</table>`;
+  main.appendChild(c);
+}
+
+function renderDeploy(main) {
+  const ch = window.AETHERIA_ADMIN_CENTER.detectPublishChannel();
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML =
+    `<div class="sec-head">Phase 9 · Content Auto Publish & GitHub Auto Deploy</div>` +
+    `<p>Kênh xuất bản nội dung phát hiện được: <span class="badge ${ch.mode === 'firestore_realtime' ? 'b-ok' : 'b-warn'}">${ch.label}</span></p>` +
+    `<div class="split">` +
+    `  <div class="card" style="margin:0"><b>A. Nội dung ngân hàng đề (Không cần upload index.html)</b><ul class="sub" style="padding-left:18px;margin:8px 0 0"><li>Admin duyệt → tạo <code>manifest.json</code> & version mới</li><li>Ưu tiên Firestore (metadata/câu hỏi) + Storage (PDF gốc/ảnh)</li><li>Fallback trung thực: xuất JSON có version trên GitHub</li></ul></div>` +
+    `  <div class="card" style="margin:0"><b>B. Source Code (GitHub Auto Deploy)</b><ul class="sub" style="padding-left:18px;margin:8px 0 0"><li>Workflow mẫu: <code>github-workflow/deploy-pages.yml</code></li><li>Tạo branch → PR → CI verify → Admin merge → GitHub Pages deploy</li><li>Không lưu GitHub Token trong frontend</li></ul></div>` +
+    `</div>`;
+  main.appendChild(c);
+}
+
+function render() {
+  renderTabs();
+  const main = document.getElementById('main');
+  main.replaceChildren();
+  if (curTab === 'intake') renderIntake(main);
+  else if (curTab === 'split') renderSplit(main);
+  else if (curTab === 'ocr') renderOcr(main);
+  else if (curTab === 'lab') renderLab(main);
+  else if (curTab === 'admin') renderAdmin(main);
+  else renderDeploy(main);
+}
+render();
+</script>
+</body>
+</html>

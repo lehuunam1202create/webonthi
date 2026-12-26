@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0",
+  "id": "hoa12_nh518_2027",
+  "subject": "Hóa học 12",
+  "title": "HÓA 12 · CK1 THPT NGUYỄN HIỀN TP.HCM (2026–2027) · MÃ 518",
+  "subtitle": "28 câu (18 MCQ · 4 Đúng/Sai · 6 Trả lời ngắn) · 45 phút · Đề gốc không kèm bảng đáp án (cần Admin duyệt)",
+  "durationMin": 45,
+  "examCode": "518",
+  "source": "ĐỀ THI CUỐI KÌ I LỚP 12 THPT NGUYỄN HIỀN TPHCM 2026-2027 - ĐỀ.pdf",
+  "answerStatus": "SUGGESTED_NEEDS_ADMIN_VERIFY",
+  "mcq": [
+    { "num": 1, "stem": "Tơ nào sau đây được sản xuất từ cellulose?", "opts": { "A": "Tơ nitron.", "B": "Tơ visco.", "C": "Tơ nylon–6,6.", "D": "Tơ capron." }, "ans": "B", "exp": "Tơ visco là tơ bán tổng hợp sản xuất từ cellulose." },
+    { "num": 2, "stem": "Dung dịch chất nào sau đây làm quỳ tím chuyển sang màu xanh?", "opts": { "A": "Acetic acid.", "B": "Glycine.", "C": "Methylamine.", "D": "Aniline." }, "ans": "C", "exp": "Methylamine (CH3NH2) có tính base mạnh hơn NH3, làm quỳ tím hóa xanh." },
+    { "num": 3, "stem": "Cho các cặp oxi hóa – khử và thế điện cực chuẩn tương ứng. Trong số các kim loại trên, kim loại có tính khử mạnh nhất là", "table": [["Cặp oxi hóa – khử", "Li+/Li", "Mg2+/Mg", "Zn2+/Zn", "Ag+/Ag"], ["Thế điện cực chuẩn (V)", "−3,040", "−2,356", "−0,762", "+0,799"]], "opts": { "A": "Mg.", "B": "Li.", "C": "Zn.", "D": "Ag." }, "ans": "B", "exp": "Li+/Li có E° nhỏ nhất (−3,040 V) nên Li có tính khử mạnh nhất." },
+    { "num": 4, "stem": "Trong nước, thế điện cực chuẩn của cặp oxi hóa – khử Mⁿ⁺/M càng lớn thì dạng khử có tính khử …(I)… và dạng oxi hóa có tính oxi hóa …(II)…. Các cụm từ cần điền vào (I) và (II) lần lượt là", "opts": { "A": "càng mạnh và càng yếu.", "B": "càng mạnh và càng mạnh.", "C": "càng yếu và càng yếu.", "D": "càng yếu và càng mạnh." }, "ans": "D", "exp": "E° càng lớn: dạng khử càng yếu, dạng oxi hóa càng mạnh." },
+    { "num": 5, "stem": "Cho các chất sau: glucose, saccharose, tinh bột, cellulose, fructose. Có bao nhiêu chất thuộc loại polysaccharide?", "opts": { "A": "1.", "B": "3.", "C": "4.", "D": "2." }, "ans": "D", "exp": "Gồm 2 polysaccharide: tinh bột và cellulose." },
+    { "num": 6, "stem": "Ester có công thức cấu tạo CH3COOC2H5 có tên gọi là", "opts": { "A": "methyl propionate.", "B": "ethyl acetate.", "C": "ethyl formate.", "D": "propyl acetate." }, "ans": "B", "exp": "CH3COOC2H5 là ethyl acetate." },
+    { "num": 7, "stem": "Chất nào sau đây là arylamine?", "opts": { "A": "C6H5-NH2.", "B": "C2H5-NH2.", "C": "(CH3)3N.", "D": "C6H5-CH2-NH2." }, "ans": "A", "exp": "Nhóm –NH2 liên kết trực tiếp vòng benzene → arylamine." },
+    { "num": 8, "stem": "Chất nào sau đây phản ứng được với cả dung dịch NaOH và dung dịch HCl?", "opts": { "A": "CH3CH2NH2.", "B": "H2NCH2COOH.", "C": "CH3CH2OH.", "D": "CH3COOH." }, "ans": "B", "exp": "Glycine (H2NCH2COOH) có tính lưỡng tính." },
+    { "num": 9, "stem": "Cấu tạo của maltose được thể hiện như hình (cần gắn ảnh gốc tr.1). Trong phân tử maltose, nhóm –OH được “khoanh tròn” có khả năng mở vòng tạo thành nhóm", "img": "p1_q9_maltose", "opts": { "A": "carboxyl.", "B": "ketone.", "C": "aldehyde.", "D": "ester." }, "ans": "C", "exp": "Nhóm –OH hemiacetal mở vòng tạo nhóm aldehyde (–CHO)." },
+    { "num": 10, "stem": "Phản ứng thủy phân tinh bột: (C6H10O5)n + nH2O →(H⁺, t°) nC6H12O6. Phản ứng trên thuộc loại phản ứng", "opts": { "A": "trùng hợp polymer.", "B": "tăng mạch polymer.", "C": "cắt mạch polymer.", "D": "giữ nguyên mạch polymer." }, "ans": "C", "exp": "Thủy phân tinh bột là phản ứng cắt mạch polymer." },
+    { "num": 11, "stem": "Cho các cặp oxi hóa – khử và thế điện cực chuẩn tương ứng. Ở điều kiện chuẩn, kim loại Cu khử được ion kim loại nào sau đây?", "table": [["Cặp oxi hóa – khử", "Fe2+/Fe", "Mg2+/Mg", "Ag+/Ag", "Zn2+/Zn", "Cu2+/Cu"], ["Thế điện cực chuẩn (V)", "−0,440", "−2,356", "+0,799", "−0,762", "+0,340"]], "opts": { "A": "Ag+.", "B": "Fe2+.", "C": "Zn2+.", "D": "Mg2+." }, "ans": "A", "exp": "E°(Cu2+/Cu) = +0,340 V < E°(Ag+/Ag) = +0,799 V nên Cu khử được Ag+." },
+    { "num": 12, "stem": "Tên gọi của polymer có mắt xích cho dưới đây là (cần gắn ảnh gốc tr.2: –[CH2–C(Cl)=CH–CH2]n–)", "img": "p2_q12_chloroprene", "opts": { "A": "cao su chloroprene.", "B": "nhựa poly(vinyl chloride).", "C": "cao su buna.", "D": "cao su isoprene." }, "ans": "A", "exp": "Mắt xích của chloroprene trùng hợp tạo cao su chloroprene." },
+    { "num": 13, "stem": "Cấu tạo các amine cho ở bảng (cần gắn ảnh gốc tr.2). Chất thuộc loại amine bậc hai là", "img": "p2_q13_amines", "opts": { "A": "(1).", "B": "(4).", "C": "(2).", "D": "(3)." }, "ans": "D", "exp": "Hình (3) có nhóm –NH– liên kết 2 gốc hydrocarbon → amine bậc hai." },
+    { "num": 14, "stem": "Carbohydrate X là một disaccharide có nhiều trong củ cải đường. Thủy phân hoàn toàn X trong môi trường acid thu được hai monosaccharide, trong đó Y có khả năng làm mất màu nước bromine ở nhiệt độ thường. Tên gọi của X và Y lần lượt là", "opts": { "A": "Maltose, fructose.", "B": "Saccharose, fructose.", "C": "Saccharose, glucose.", "D": "Maltose, glucose." }, "ans": "C", "exp": "Saccharose có nhiều trong mía/củ cải đường; glucose làm mất màu nước Br2." },
+    { "num": 15, "stem": "Giải pháp xử lý rác thải nhựa nào sau đây không hợp lý?", "opts": { "A": "Tiêu hủy các chất thải nhựa và túi nylon bằng phương pháp đốt hoặc chôn lấp.", "B": "Tái sử dụng đồ nhựa, chai nhựa làm đồ dùng.", "C": "Phân loại rác thải nhựa từ đầu nguồn để tái chế.", "D": "Thay thế túi nylon bằng túi giấy, túi vải tái sử dụng nhiều lần." }, "ans": "A", "exp": "Đốt/chôn lấp nhựa gây ô nhiễm môi trường nghiêm trọng." },
+    { "num": 16, "stem": "Cho bảng nhiệt độ sôi. Giá trị của x (CH3COOCH3) phù hợp nhất là", "table": [["Chất", "CH3CH2CH2OH", "CH3COOH", "HCOOCH3", "CH3COOCH3"], ["Nhiệt độ sôi (°C)", "97", "118", "32", "x"]], "opts": { "A": "102.", "B": "141.", "C": "25.", "D": "57." }, "ans": "D", "exp": "CH3COOCH3 có M lớn hơn HCOOCH3 (32 °C) nhưng không có liên kết H nên thấp hơn alcohol (97 °C) → 57 °C." },
+    { "num": 17, "stem": "Điểm đẳng điện (pI): glycine (6,0), lysine (9,74), glutamic acid (3,22). Dưới điện trường ở pH = 6,0 (cần gắn ảnh gốc tr.2: [−] X Y Z [+]), các vị trí X, Y, Z lần lượt là", "img": "p2_q17_pi", "opts": { "A": "glutamic acid, lysine và glycine.", "B": "glutamic acid, glycine và lysine.", "C": "lysine, glutamic acid và glycine.", "D": "lysine, glycine và glutamic acid." }, "ans": "D", "exp": "pH=6,0: Lys mang (+) về cực âm (X); Gly trung hòa ở giữa (Y); Glu mang (−) về cực dương (Z)." },
+    { "num": 18, "stem": "Số đồng phân cấu tạo của amine bậc một có cùng công thức phân tử C4H11N là", "opts": { "A": "4.", "B": "2.", "C": "5.", "D": "3." }, "ans": "A", "exp": "C4H9–NH2 có 4 gốc butyl khác nhau → 4 đồng phân bậc một." }
+  ],
+  "ds": [
+    {
+      "num": 1,
+      "stem": "Trùng hợp acrylonitrile thu được polymer X (cần gắn ảnh phương trình tr.2). Trong điều kiện thích hợp, trùng hợp styrene thu được polymer Y.",
+      "img": "p2_ds1_pan",
+      "stmts": [
+        { "key": "a", "text": "Polymer X được ứng dụng làm tơ tổng hợp còn polymer Y được ứng dụng làm chất dẻo.", "ans": true, "exp": "PAN làm tơ nitron; PS làm chất dẻo." },
+        { "key": "b", "text": "Tên gọi của polymer X là polyacrylonitrile.", "ans": true, "exp": "Đúng danh pháp." },
+        { "key": "c", "text": "Số liên kết π (pi) trong một mắt xích polymer X nhiều hơn trong một phân tử acrylonitrile.", "ans": false, "exp": "Mắt xích X mất 1 liên kết π của C=C nên ít hơn." },
+        { "key": "d", "text": "Styrene tham gia được phản ứng trùng hợp vì trong cấu tạo cũng có nhóm CH2=CH– tương tự acrylonitrile.", "ans": true, "exp": "Liên kết đôi C=C mạch ngoài tham gia trùng hợp." }
+      ]
+    },
+    {
+      "num": 2,
+      "stem": "Một mẫu chất béo gồm triglyceride X (cần gắn ảnh cấu tạo tr.3) và tạp chất trơ, không chứa acid béo tự do.",
+      "img": "p3_ds2_triglyceride",
+      "warnings": ["NEEDS_REVIEW: xác minh lại số nguyên tử C và vị trí nối đôi ở nhánh (1),(2),(3) trên ảnh gốc tr.3."],
+      "stmts": [
+        { "key": "a", "text": "Khi bảo quản trong không khí, các gốc acid béo không no trong X có thể bị oxi hóa, góp phần làm chất béo bị ôi, hỏng.", "ans": true, "exp": "Gốc không no dễ bị oxi hóa bởi O2." },
+        { "key": "b", "text": "Acid béo ứng với gốc ở vị trí (3) thuộc loại omega-6.", "ans": true, "exp": "Đếm từ đầu CH3 tới nối đôi đầu tiên: vị trí C6 (cần Admin soát lại ảnh gốc)." },
+        { "key": "c", "text": "Trong phân tử triglyceride X có ba nhóm chức ester.", "ans": true, "exp": "Triglyceride là triester của glycerol." },
+        { "key": "d", "text": "Hydrogen hóa hoàn toàn X, sau đó xà phòng hóa hoàn toàn sản phẩm bằng dung dịch NaOH, thu được sodium palmitate (C15H31COONa) và sodium stearate (C17H35COONa) theo tỉ lệ mol 2 : 1.", "ans": false, "exp": "Gồm 1 nhánh C16 và 2 nhánh C18 → tỉ lệ 1 : 2 (cần Admin soát lại ảnh gốc)." }
+      ]
+    },
+    {
+      "num": 3,
+      "stem": "Tripeptide Gly-His-Lys (cần gắn ảnh cấu tạo 3 amino acid tr.3). Glycine cơ thể tự tổng hợp; histidine và lysine không tự tổng hợp được.",
+      "img": "p3_ds3_tripeptide",
+      "stmts": [
+        { "key": "a", "text": "Glycine là amino acid thiết yếu, lysine và histidine là amino acid không thiết yếu.", "ans": false, "exp": "Bị ngược: His và Lys mới là amino acid thiết yếu." },
+        { "key": "b", "text": "Peptide Gly-His-Lys có phản ứng màu biuret với Cu(OH)2 trong môi trường kiềm.", "ans": true, "exp": "Tripeptide có 2 liên kết peptide nên cho màu tím biuret." },
+        { "key": "c", "text": "Cả ba amino acid gồm histidine, glycine và lysine đều là α-amino acid.", "ans": true, "exp": "Đều có nhóm –NH2 ở vị trí α so với –COOH." },
+        { "key": "d", "text": "Phần trăm khối lượng nitrogen trong peptide Gly-His-Lys nhỏ hơn 24%.", "ans": false, "exp": "M = 75+155+146−36 = 340; N = 6 → %N = 84/340 = 24,71% (> 24%)." }
+      ]
+    },
+    {
+      "num": 4,
+      "stem": "Thí nghiệm ủ chượp nước mắm cá cơm ở các nhiệt độ khác nhau (độ đạm °N = g N/L).",
+      "table": [["Nhiệt độ ủ (°C)", "25", "40", "55", "70"], ["Độ đạm (°N)", "11", "19", "15", "7"]],
+      "stmts": [
+        { "key": "a", "text": "Protein trong cá được cấu tạo từ các gốc α-amino acid liên kết với nhau bằng liên kết peptide.", "ans": true, "exp": "Đúng định nghĩa protein." },
+        { "key": "b", "text": "Kết quả thí nghiệm chứng minh giả thuyết của nhóm học sinh là đúng.", "ans": false, "exp": "Trên 40 °C độ đạm giảm mạnh (19 → 15 → 7)." },
+        { "key": "c", "text": "Trong quá trình ủ chượp, các liên kết peptide (–CO–NH–) trong protein bị cắt đứt do phản ứng thủy phân.", "ans": true, "exp": "Enzyme protease thủy phân liên kết peptide." },
+        { "key": "d", "text": "Pha 2,0 lít nước cốt của mẫu ủ ở 40 °C với nước muối thành nước mắm độ đạm 15 °N thì thu được 3,0 lít nước mắm.", "ans": false, "exp": "V = 2,0 × 19 / 15 ≈ 2,53 lít." }
+      ]
+    }
+  ],
+  "sa": [
+    { "num": 1, "stem": "Cho các cặp pin: Zn–Cu (1); Fe–Ag (2); Ni–Cu (3); Mg–Fe (4). Viết liền số thứ tự các pin theo chiều sức điện động chuẩn giảm dần.", "table": [["Cặp", "Cu2+/Cu", "Mg2+/Mg", "Ag+/Ag", "Ni2+/Ni", "Zn2+/Zn", "Fe2+/Fe"], ["E° (V)", "+0,340", "−2,356", "+0,799", "−0,257", "−0,762", "−0,440"]], "ans": "4213", "exp": "E°pin: (4) 1,916 > (2) 1,239 > (1) 1,102 > (3) 0,597 V." },
+    { "num": 2, "stem": "Sắp xếp STT thí nghiệm theo thứ tự hiện tượng: khí không màu, kết tủa nâu đỏ, kết tủa trắng, dung dịch xanh lam. (1) Aniline+Br2; (2) Ethylamine+NaNO2+HCl; (3) Glucose+Cu(OH)2; (4) Lòng trắng trứng+HNO3; (5) Methylamine+FeCl3.", "ans": "2513", "exp": "(2) N2 không màu; (5) Fe(OH)3 nâu đỏ; (1) 2,4,6-tribromoaniline trắng; (3) phức Cu-glucose xanh lam." },
+    { "num": 3, "stem": "Phần trăm khối lượng nguyên tố nitrogen trong nylon–6,6 bằng bao nhiêu? (làm tròn hàng phần mười)", "ans": "12.4", "exp": "M(mắt xích) = 226 → %N = 28/226 = 12,39% ≈ 12,4%." },
+    { "num": 4, "stem": "Điều chế aniline từ 10,0 mL nitrobenzene (D = 1,20 g/mL) thu được 5,925 g aniline tinh khiết (cần gắn ảnh sơ đồ tr.4). Tính hiệu suất (%) làm tròn hàng phần mười.", "img": "p4_sa4_aniline", "ans": "65.3", "exp": "m(NB) = 12 g; m(aniline LT) = (12/123)×93 = 9,073 g; H = 5,925/9,073 = 65,3%." },
+    { "num": 5, "stem": "Nhựa ABS gồm acrylonitrile (27,27%), butadiene (37,05%), còn lại styrene (cần gắn ảnh cấu tạo tr.4). Xác định tỉ lệ nguyên tối giản m:n:p viết liền.", "img": "p4_sa5_abs", "ans": "342", "exp": "27,27/53 : 37,05/54 : 35,68/104 ≈ 0,5145 : 0,6861 : 0,3431 = 1,5 : 2 : 1 = 3 : 4 : 2." },
+    { "num": 6, "stem": "Lô sản phẩm gồm cellulose trinitrate và cellulose dinitrate có hàm lượng N = 13,0%. Phần trăm khối lượng cellulose trinitrate là bao nhiêu? (làm tròn hàng phần mười)", "ans": "62.3", "exp": "x(42/297) + (1−x)(28/252) = 0,130 → x ≈ 62,3%." }
+  ],
+  "imgs": {},
+  "assetTodo": ["p1_q9_maltose", "p2_q12_chloroprene", "p2_q13_amines", "p2_q17_pi", "p2_ds1_pan", "p3_ds2_triglyceride", "p3_ds3_tripeptide", "p4_sa4_aniline", "p4_sa5_abs"]
+}
