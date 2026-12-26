@@ -59,9 +59,30 @@
     return bank;
   }
 
+  function resolveAssetUrl(img, assetBase) {
+    if (!img) return '';
+    const s = String(img).trim();
+    if (/^(https?:\/\/|data:image\/(png|jpeg|webp);base64,)/i.test(s)) return s;
+    if (!assetBase) return s;
+    const base = assetBase.endsWith('/') ? assetBase : (assetBase + '/');
+    const clean = s.replace(/^(\.\/|assets\/)/i, '');
+    return base + clean;
+  }
+
+  function hydrateBankAssets(bank, assetBase) {
+    if (!assetBase) return bank;
+    const mapQ = (q) => q && q.img ? Object.assign({}, q, { img: resolveAssetUrl(q.img, assetBase) }) : q;
+    return Object.assign({}, bank, {
+      mcq: Array.isArray(bank.mcq) ? bank.mcq.map(mapQ) : [],
+      ds: Array.isArray(bank.ds) ? bank.ds.map(mapQ) : [],
+      sa: Array.isArray(bank.sa) ? bank.sa.map(mapQ) : []
+    });
+  }
+
   async function openManifestBank(entry) {
     try {
-      const bank = await loadBank(entry);
+      const rawBank = await loadBank(entry);
+      const bank = hydrateBankAssets(rawBank, entry.assetBasePath || '');
       const launch = () => {
         if (global.AETHERIA_LIVE_QB && typeof global.AETHERIA_LIVE_QB.openLiveBank === 'function') {
           global.AETHERIA_LIVE_QB.openLiveBank(bank);

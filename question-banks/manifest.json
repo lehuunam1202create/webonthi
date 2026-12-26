@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-26T11:02:00+07:00",
+  "updatedAt": "2026-12-26T15:31:00+07:00",
   "banks": [
     {
       "bankId": "hoa12_nh518_2027",
@@ -12,6 +12,18 @@
       "assetBasePath": "question-banks/hoa12/nh518_2027/assets/",
       "questionCount": 28,
       "updatedAt": "2026-12-26T11:02:00+07:00",
+      "publicationStatus": "published"
+    },
+    {
+      "bankId": "su12_bai13_lscs",
+      "subject": "su12",
+      "grade": 12,
+      "version": "v1",
+      "title": "LỊCH SỬ 12 · Bài 13 — Đối ngoại Việt Nam (1945–1975) · LSCS",
+      "filePath": "question-banks/su12/bai13_lscs/v1.json",
+      "assetBasePath": "",
+      "questionCount": 28,
+      "updatedAt": "2026-12-26T15:31:00+07:00",
       "publicationStatus": "published"
     }
   ]
