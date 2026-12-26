@@ -134,8 +134,40 @@
     });
   }
 
+  function injectIntoBaiHocList() {
+    if (!manifest || !Array.isArray(manifest.banks) || !manifest.banks.length) return;
+    // Find ALL containers showing the BÀI HỌC list (main #sidebarNav + floating BÀI HỌC dock from screenshot)
+    const targets = [];
+    const sbNav = document.getElementById('sidebarNav');
+    if (sbNav) targets.push(sbNav);
+    document.querySelectorAll('div, aside, nav').forEach(el => {
+      if (el.id === 'sidebarNav' || targets.includes(el)) return;
+      const firstTxt = (el.firstElementChild && el.firstElementChild.textContent || '').trim();
+      if (/^B[ÀA]I\s*H[ỌO]C\b/i.test(firstTxt) && el.children.length >= 2 && el.children.length <= 40) {
+        targets.push(el);
+      }
+    });
+
+    targets.forEach(container => {
+      manifest.banks.forEach(entry => {
+        if (entry.publicationStatus && entry.publicationStatus !== 'published') return;
+        const itemId = 'ae-manifest-nav-' + entry.bankId;
+        if (container.querySelector('[data-ae-bank="' + entry.bankId + '"]')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-ae-bank', entry.bankId);
+        btn.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 11px;margin-top:4px;border-radius:12px;border:1px solid rgba(109,74,232,0.28);background:rgba(109,74,232,0.08);color:inherit;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.3;';
+        btn.title = `${entry.title} (${entry.questionCount || 0} câu)`;
+        btn.textContent = `📘 ${String(entry.title || entry.bankId).replace(/^LỊCH SỬ 12\s*·\s*/i, 'Sử 12 · ').replace(/^HÓA 12\s*·\s*/i, 'Hóa 12 · ').slice(0, 34)}`;
+        btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openManifestBank(entry); };
+        container.appendChild(btn);
+      });
+    });
+  }
+
   function renderBanksInHub() {
     renderBanksInPracticeHome();
+    injectIntoBaiHocList();
     const body = document.getElementById('r5mBody');
     if (!body || !manifest || !Array.isArray(manifest.banks) || !manifest.banks.length) return;
     const activeTab = document.querySelector('#r5mTabs .r5m-tab.active');
@@ -170,6 +202,8 @@
     document.addEventListener('click', (e) => {
       if (e.target && e.target.closest && e.target.closest('#r5mNavBtn, #r5mTabs .r5m-tab')) {
         setTimeout(renderBanksInHub, 100);
+      } else if (e.target && e.target.closest && e.target.closest('#sidebarNav, .mobile-menu-btn')) {
+        setTimeout(injectIntoBaiHocList, 180);
       }
     }, true);
   }
