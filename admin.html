@@ -64,13 +64,18 @@
   <div class="card">
     <h2>1. Thả file đề .docx (tự động tách câu hỏi + ảnh nhúng) hoặc .json</h2>
     <div class="drop" id="dropZone">
-      <b>📂 Bấm chọn hoặc kéo thả file <code>.docx</code> / <code>.json</code> vào đây</b>
-      <div class="sub" style="margin-top:4px">Tùy chọn: có thể thả kèm file đáp án GV (<code>_GV.docx</code>) ở ô bên dưới để tự ghép đáp án.</div>
-      <input id="fileHs" type="file" accept=".docx,.json" style="display:none" />
+      <b>📂 Bấm chọn hoặc kéo thả file <code>.pdf</code> / <code>.docx</code> / <code>.txt</code> / <code>.json</code> vào đây</b>
+      <div class="sub" style="margin-top:4px">PDF lớn (100+ trang): chọn khoảng trang bên dưới để tách từng bài cực nhanh. Tùy chọn: thả kèm file đáp án GV (<code>.docx</code> / <code>.pdf</code>).</div>
+      <input id="fileHs" type="file" accept=".pdf,.docx,.txt,.json" style="display:none" />
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label style="margin:0">PDF từ trang: <input id="pgFrom" type="number" min="1" value="1" style="width:68px;display:inline-block;padding:4px 7px" /></label>
+      <label style="margin:0">đến trang: <input id="pgTo" type="number" min="1" value="50" style="width:68px;display:inline-block;padding:4px 7px" /></label>
+      <span class="sub" id="pdfInfo"></span>
     </div>
     <div class="row" style="margin-top:10px">
       <label style="margin:0">File đáp án GV (tùy chọn):
-        <input id="fileGv" type="file" accept=".docx,.json" style="display:inline-block;width:auto;margin-left:6px;padding:4px 8px" />
+        <input id="fileGv" type="file" accept=".pdf,.docx,.txt,.json" style="display:inline-block;width:auto;margin-left:6px;padding:4px 8px" />
       </label>
       <span class="sub" id="gvHint">Chưa chọn file đáp án.</span>
     </div>
@@ -120,14 +125,20 @@
 
   <div class="card">
     <div class="head">
-      <h2 style="margin:0">3. Bộ đề đang phát trực tiếp trên Firestore (<code>question_banks</code>)</h2>
-      <span class="sub" id="liveCount">Đang kết nối...</span>
+      <h2 style="margin:0">3. Quản lý &amp; Xóa mọi đề (<code>question_banks</code> + <code>community_banks</code>)</h2>
+      <div class="row">
+        <span class="sub" id="liveCount">Đang kết nối...</span>
+        <button type="button" class="err" id="btnBulkDel">🗑️ Xóa mục đã chọn</button>
+      </div>
     </div>
     <div id="liveList"></div>
+    <div class="sub" style="margin-top:14px;font-weight:800;color:var(--gold)">Đề cộng đồng (<code>community_banks</code>)</div>
+    <div id="commList"><div class="sub" style="margin-top:4px">Đang tải...</div></div>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -353,23 +364,160 @@
     });
   }
 
+  // ---- Universal HIGH-PRECISION line parser shared by PDF / TXT ----
+  function parseLinesToExam(lines) {
+    const RE_PAGE_NOISE = /^(?:trang\s*\d+(\s*\/\s*\d+)?|\d{1,3}|m[ãa]\s*đ[ềe]\s*[:\-]?\s*\d{2,4})$/i;
+    const RE_PART = /^(?:PH[ẦA]N\s+(I{1,3}|[123])|([IVX]+\.\s*C[ÂA]U\s*H[ỎO]I))/i;
+    const RE_Q = /^(?:C[âa]u|B[àa]i)\s*(\d+)\s*[\.:]\s*(.*)$/i;
+    const RE_OPT = /^\s*([ABCD])\s*[\.)]\s*(.*)$/;
+    const RE_OPT_INLINE = /(?:^|\s)([ABCD])\s*[\.)]\s*/g;
+    const RE_STMT = /^\s*([abcd])\s*[\.)]\s*(.*)$/;
+    const RE_ANS = /^(?:Đ[áa]p\s*[áa]n|Ch[ọo]n|TL)\s*[\.:]?\s*(.*)$/i;
+    const RE_EXP = /^(?:H[ưu][ớo]ng\s*d[ẫa]n|L[ờo]i\s*gi[ảa]i|Gi[ảa]i(?:\s*th[íi]ch)?)\s*[\.:]?\s*(.*)$/i;
+
+    let partMode = 'MCQ', cur = null;
+    const mcq = [], ds = [], sa = [];
+    const flush = () => {
+      if (!cur) return;
+      if (cur.kind === 'DS') ds.push(cur);
+      else if (cur.kind === 'SA') sa.push(cur);
+      else mcq.push(cur);
+      cur = null;
+    };
+
+    for (const raw of lines) {
+      const text = String(raw || '').replace(/[\u00A0\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      if (!text || RE_PAGE_NOISE.test(text)) continue;
+
+      if (RE_PART.test(text)) {
+        flush();
+        const up = text.toUpperCase();
+        partMode = (up.includes('PHẦN II') || up.includes('PHẦN 2') || up.includes('ĐÚNG')) ? 'DS'
+                 : (up.includes('PHẦN III') || up.includes('PHẦN 3') || up.includes('TRẢ LỜI NGẮN')) ? 'SA' : 'MCQ';
+        continue;
+      }
+
+      const mq = text.match(RE_Q);
+      if (mq) {
+        flush();
+        cur = { kind: partMode, num: Number(mq[1]), stem: (mq[2] || '').trim(), opts: {}, stmts: [], ans: '', exp: '', img: '' };
+        continue;
+      }
+      if (!cur) continue;
+
+      const ma = text.match(RE_ANS); if (ma) { cur.ans = ma[1].trim(); continue; }
+      const me = text.match(RE_EXP); if (me) { cur.exp = (cur.exp + ' ' + me[1].trim()).trim(); continue; }
+
+      if (cur.kind === 'DS') {
+        const ms = text.match(RE_STMT);
+        if (ms) { cur.stmts.push({ key: ms[1].toLowerCase(), text: ms[2].trim(), ans: null }); continue; }
+      } else if (cur.kind === 'MCQ') {
+        // Inline A. ... B. ... C. ... D. ...
+        const hits = Array.from(text.matchAll(RE_OPT_INLINE));
+        const validOrder = hits.filter((h, i) => i === 0 || h[1].toUpperCase() > hits[i - 1][1].toUpperCase());
+        if (validOrder.length >= 2) {
+          for (let i = 0; i < validOrder.length; i++) {
+            const k = validOrder[i][1].toUpperCase();
+            const start = validOrder[i].index + validOrder[i][0].length;
+            const end = i + 1 < validOrder.length ? validOrder[i + 1].index : text.length;
+            cur.opts[k] = text.slice(start, end).trim();
+          }
+          continue;
+        }
+        const mo = text.match(RE_OPT);
+        if (mo) { cur.opts[mo[1].toUpperCase()] = mo[2].trim(); continue; }
+      }
+
+      if (cur.exp) cur.exp += ' ' + text;
+      else if (cur.kind === 'DS' && cur.stmts.length) cur.stmts[cur.stmts.length - 1].text += ' ' + text;
+      else if (cur.kind === 'MCQ' && Object.keys(cur.opts).length) {
+        const last = Object.keys(cur.opts).pop(); cur.opts[last] += ' ' + text;
+      } else cur.stem = (cur.stem + '\n' + text).trim();
+    }
+    flush();
+
+    // Precision audit metrics
+    const badMcq = mcq.filter(q => !q.opts.A || !q.opts.B || !q.opts.C || !q.opts.D).length;
+    const badDs = ds.filter(q => q.stmts.length !== 4).length;
+    const noAns = mcq.filter(q => !q.ans).length + sa.filter(q => !q.ans).length;
+    return { mcq, ds, sa, imgCount: 0, audit: { badMcq, badDs, noAns } };
+  }
+
+  // ---- High-precision PDF text-layer extractor (handles 1 or 2 columns!) ----
+  async function extractPdf(file, fromPg, toPg) {
+    if (typeof pdfjsLib === 'undefined') throw new Error('Chưa tải được thư viện PDF.js (kiểm tra mạng).');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const total = pdf.numPages;
+    $('pdfInfo').textContent = `PDF có ${total} trang.`;
+    const start = Math.max(1, Math.min(fromPg || 1, total));
+    const end = Math.max(start, Math.min(toPg || total, total));
+    const lines = [];
+
+    const groupLines = (items) => {
+      items.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
+      const out = [];
+      let cur = '', lastY = null;
+      items.forEach(it => {
+        if (lastY !== null && Math.abs(it.y - lastY) > 4) { if (cur.trim()) out.push(cur.trim()); cur = ''; }
+        cur += (cur ? ' ' : '') + it.str;
+        lastY = it.y;
+      });
+      if (cur.trim()) out.push(cur.trim());
+      return out;
+    };
+
+    for (let p = start; p <= end; p++) {
+      const page = await pdf.getPage(p);
+      const vp = page.getViewport({ scale: 1 });
+      const midX = vp.width / 2;
+      const tc = await page.getTextContent();
+      const items = tc.items.map(it => ({
+        str: String(it.str || ''),
+        x: it.transform ? it.transform[4] : 0,
+        y: it.transform ? it.transform[5] : 0
+      })).filter(it => it.str.trim());
+
+      // Detect 2-column exam layout cleanly
+      const leftItems = items.filter(it => it.x < midX - 18);
+      const rightItems = items.filter(it => it.x >= midX - 18);
+      const isTwoCol = leftItems.length >= 12 && rightItems.length >= 12 &&
+                       leftItems.every(it => it.x < midX + 60);
+      if (isTwoCol) {
+        lines.push(...groupLines(leftItems), ...groupLines(rightItems));
+      } else {
+        lines.push(...groupLines(items));
+      }
+    }
+    return parseLinesToExam(lines);
+  }
+
   async function runAutoExtract() {
-    if (!hsFile) { showStatus('Hãy chọn hoặc thả file .docx / .json trước.', false); return; }
+    if (!hsFile) { showStatus('Hãy chọn hoặc thả file .pdf / .docx / .txt / .json trước.', false); return; }
     try {
-      showStatus('⏳ Đang tự động tách câu hỏi & hình ảnh trong trình duyệt...', true);
-      if (hsFile.name.toLowerCase().endsWith('.json')) {
+      const nameLow = hsFile.name.toLowerCase();
+      showStatus(`⏳ Đang tự động tách "${hsFile.name}" ngay trong trình duyệt...`, true);
+      if (nameLow.endsWith('.json')) {
         const obj = JSON.parse(await hsFile.text());
         currentParsed = { mcq: obj.mcq || [], ds: obj.ds || [], sa: obj.sa || [], imgCount: 0 };
+      } else if (nameLow.endsWith('.pdf')) {
+        currentParsed = await extractPdf(hsFile, Number($('pgFrom').value), Number($('pgTo').value));
+      } else if (nameLow.endsWith('.txt')) {
+        currentParsed = parseLinesToExam((await hsFile.text()).split(/\r?\n/));
       } else {
         currentParsed = await extractDocx(hsFile, true);
       }
       let matched = 0;
-      if (gvFile && gvFile.name.toLowerCase().endsWith('.docx')) {
-        const gvParsed = await extractDocx(gvFile, false);
-        matched = mergeGvKey(currentParsed, gvParsed);
+      if (gvFile) {
+        const gvLow = gvFile.name.toLowerCase();
+        const gvParsed = gvLow.endsWith('.pdf') ? await extractPdf(gvFile, 1, 200)
+                       : gvLow.endsWith('.txt') ? parseLinesToExam((await gvFile.text()).split(/\r?\n/))
+                       : gvLow.endsWith('.docx') ? await extractDocx(gvFile, false)
+                       : null;
+        if (gvParsed) matched = mergeGvKey(currentParsed, gvParsed);
       }
-      if (!$('bankId').value.trim()) $('bankId').value = sanitizeId(hsFile.name.replace(/\.(docx|json)$/i, ''));
-      if (!$('bankTitle').value.trim()) $('bankTitle').value = hsFile.name.replace(/\.(docx|json)$/i, '');
+      if (!$('bankId').value.trim()) $('bankId').value = sanitizeId(hsFile.name.replace(/\.(pdf|docx|txt|json)$/i, ''));
+      if (!$('bankTitle').value.trim()) $('bankTitle').value = hsFile.name.replace(/\.(pdf|docx|txt|json)$/i, '');
 
       const outObj = { mcq: currentParsed.mcq, ds: currentParsed.ds, sa: currentParsed.sa };
       const jsonStr = JSON.stringify(outObj);
@@ -379,8 +527,9 @@
       renderPreview(currentParsed);
 
       let note = `✅ Đã tự tách xong: ${currentParsed.mcq.length} MCQ, ${currentParsed.ds.length} Đ/S, ${currentParsed.sa.length} SA, ${currentParsed.imgCount} ảnh (~${kb} KB).`;
+      if (nameLow.endsWith('.pdf')) note += '\nℹ️ PDF được tách chữ theo text-layer (giữ nhẹ < 1 MB cho Firestore). Nếu đề là bản scan không có chữ, hãy dùng nút "Đề PDF / Word" trên web.';
       if (matched) note += `\n🔑 Đã tự ghép ${matched} đáp án từ file GV.`;
-      if (kb > 900) note += `\n⚠️ Dung lượng ~${kb} KB gần/vượt giới hạn 1 MB của 1 document Firestore! Hãy chọn "Bỏ qua ảnh" hoặc "Cân bằng (720px)" hoặc chia nhỏ đề theo từng bài.`;
+      if (kb > 900) note += `\n⚠️ Dung lượng ~${kb} KB gần/vượt giới hạn cứng 1 MB của 1 document Firestore! Hãy thu hẹp khoảng trang (vd mỗi lần 20–30 trang).`;
       showStatus(note, kb <= 950);
     } catch (err) {
       showStatus('❌ Lỗi tách file: ' + (err.message || err), false);
@@ -448,10 +597,58 @@
     }
   };
 
-  // Live list
+  // Live list with checkboxes, Edit & Bulk Delete (OWNER/ADMIN enforced by Firestore Rules)
+  const selectedIds = new Set();
+  $('btnBulkDel').onclick = async () => {
+    if (!selectedIds.size) { showStatus('Chưa chọn bộ đề nào để xóa.', false); return; }
+    if (!confirm(`Xác nhận xóa vĩnh viễn ${selectedIds.size} bộ đề đã chọn khỏi Firestore?`)) return;
+    let ok = 0, fail = 0;
+    for (const id of Array.from(selectedIds)) {
+      try { await db.collection('question_banks').doc(id).delete(); selectedIds.delete(id); ok++; }
+      catch (_) { fail++; }
+    }
+    showStatus(`Đã xóa ${ok} bộ đề` + (fail ? `, lỗi ${fail} (kiểm tra quyền OWNER/ADMIN).` : '.'), fail === 0);
+  };
+
   db.collection('question_banks').onSnapshot((snap) => {
     const list = $('liveList'); list.replaceChildren();
     $('liveCount').textContent = `${snap.size} bộ đề đang online`;
+    snap.forEach(doc => {
+      const d = doc.data() || {};
+      const item = document.createElement('div'); item.className = 'bank-item';
+      const left = document.createElement('div'); left.style.cssText = 'display:flex;align-items:center;gap:10px;flex:1';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.style.width = 'auto';
+      cb.checked = selectedIds.has(doc.id);
+      cb.onchange = () => { if (cb.checked) selectedIds.add(doc.id); else selectedIds.delete(doc.id); };
+      const info = document.createElement('div');
+      const total = (d.mcq?.length || 0) + (d.ds?.length || 0) + (d.sa?.length || 0);
+      const b = document.createElement('b'); b.textContent = d.title || doc.id;
+      const s = document.createElement('div'); s.className = 'sub';
+      s.textContent = `ID: ${doc.id} · ${d.subject || 'Chung'} · ${total} câu (${d.mcq?.length || 0} MCQ, ${d.ds?.length || 0} Đ/S, ${d.sa?.length || 0} SA)`;
+      info.append(b, s); left.append(cb, info);
+
+      const act = document.createElement('div'); act.className = 'row';
+      const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Sửa';
+      edit.onclick = () => {
+        $('bankId').value = doc.id; $('bankTitle').value = d.title || '';
+        $('bankSubject').value = d.subject || 'Vật lí 12'; $('bankDur').value = d.durationMin || 50;
+        $('jsonBox').value = JSON.stringify({ mcq: d.mcq || [], ds: d.ds || [], sa: d.sa || [] });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'err'; del.textContent = 'Xóa';
+      del.onclick = async () => {
+        if (!confirm(`Xóa vĩnh viễn "${d.title || doc.id}"?`)) return;
+        try { await db.collection('question_banks').doc(doc.id).delete(); showStatus('Đã xóa ' + doc.id, true); }
+        catch (e) { showStatus('Không xóa được: ' + e.message, false); }
+      };
+      act.append(edit, del); item.append(left, act); list.appendChild(item);
+    });
+  }, (err) => { $('liveCount').textContent = 'Lỗi đọc Firestore: ' + err.message; });
+
+  // Community banks full Admin moderation & delete
+  db.collection('community_banks').onSnapshot((snap) => {
+    const list = $('commList'); list.replaceChildren();
+    if (!snap.size) { list.innerHTML = '<div class="sub" style="margin-top:4px">Chưa có đề cộng đồng nào.</div>'; return; }
     snap.forEach(doc => {
       const d = doc.data() || {};
       const item = document.createElement('div'); item.className = 'bank-item';
@@ -459,18 +656,30 @@
       const total = (d.mcq?.length || 0) + (d.ds?.length || 0) + (d.sa?.length || 0);
       const b = document.createElement('b'); b.textContent = d.title || doc.id;
       const s = document.createElement('div'); s.className = 'sub';
-      s.textContent = `ID: ${doc.id} · ${d.subject || 'Chung'} · ${total} câu`;
+      s.textContent = `Cộng đồng: ${doc.id} · ${total} câu · Tác giả: ${d.contributor || 'Ẩn danh'}`;
       info.append(b, s);
       const act = document.createElement('div'); act.className = 'row';
+      const promote = document.createElement('button'); promote.type = 'button'; promote.className = 'ok'; promote.textContent = 'Duyệt LIVE';
+      promote.onclick = async () => {
+        try {
+          await db.collection('question_banks').doc(doc.id).set({
+            id: doc.id, title: d.title || doc.id, subject: d.subject || 'Tổng hợp',
+            durationMin: d.durationMin || 50, mcq: d.mcq || [], ds: d.ds || [], sa: d.sa || [],
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedBy: auth.currentUser ? (auth.currentUser.email || auth.currentUser.uid) : 'admin'
+          });
+          showStatus('Đã duyệt đề lên LIVE: ' + (d.title || doc.id), true);
+        } catch (e) { showStatus('Không duyệt được: ' + e.message, false); }
+      };
       const del = document.createElement('button'); del.type = 'button'; del.className = 'err'; del.textContent = 'Xóa';
       del.onclick = async () => {
-        if (!confirm(`Xóa "${d.title || doc.id}"?`)) return;
-        try { await db.collection('question_banks').doc(doc.id).delete(); showStatus('Đã xóa ' + doc.id, true); }
+        if (!confirm(`Xóa đề cộng đồng "${d.title || doc.id}"?`)) return;
+        try { await db.collection('community_banks').doc(doc.id).delete(); showStatus('Đã xóa đề cộng đồng ' + doc.id, true); }
         catch (e) { showStatus('Không xóa được: ' + e.message, false); }
       };
-      act.appendChild(del); item.append(info, act); list.appendChild(item);
+      act.append(promote, del); item.append(info, act); list.appendChild(item);
     });
-  }, (err) => { $('liveCount').textContent = 'Lỗi đọc Firestore: ' + err.message; });
+  }, () => { $('commList').innerHTML = '<div class="sub" style="margin-top:4px">Không có quyền đọc community_banks hoặc chưa bật rules.</div>'; });
 })();
 </script>
 </body>
