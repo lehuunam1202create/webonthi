@@ -101,56 +101,114 @@
   }
 
   function extractJsonBlock(raw) {
-    const s = String(raw || '').trim();
+    let s = String(raw || '').trim();
     const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
-    const candidate = fence ? fence[1].trim() : s;
-    // Support both { ... } exam objects and [ ... ] raw MCQ arrays
-    const objStart = candidate.indexOf('{'), objEnd = candidate.lastIndexOf('}');
-    const arrStart = candidate.indexOf('['), arrEnd = candidate.lastIndexOf(']');
+    if (fence) s = fence[1].trim();
+
+    const tryParse = (txt) => {
+      try { return JSON.parse(txt); } catch (_) {}
+      // Repair common copy-paste glitches: trailing commas before } or ]
+      const repaired = txt.replace(/,\s*([}\]])/g, '$1');
+      return JSON.parse(repaired);
+    };
+
+    const objStart = s.indexOf('{'), objEnd = s.lastIndexOf('}');
+    const arrStart = s.indexOf('['), arrEnd = s.lastIndexOf(']');
     if (objStart !== -1 && objEnd > objStart && (arrStart === -1 || objStart < arrStart)) {
-      return JSON.parse(candidate.slice(objStart, objEnd + 1));
+      return tryParse(s.slice(objStart, objEnd + 1));
     }
     if (arrStart !== -1 && arrEnd > arrStart) {
-      const arr = JSON.parse(candidate.slice(arrStart, arrEnd + 1));
+      const arr = tryParse(s.slice(arrStart, arrEnd + 1));
       return { title: 'Đề từ Gemini JSON', subject: 'general', mcq: arr, ds: [], sa: [] };
     }
     throw new Error('Không tìm thấy khối JSON hợp lệ ({ ... } hoặc [ ... ]).');
   }
 
-  function normalizeBank(obj) {
-    const mcqs = Array.isArray(obj.mcq) ? obj.mcq : [];
-    const dss = Array.isArray(obj.ds) ? obj.ds : [];
-    const sas = Array.isArray(obj.sa) ? obj.sa : [];
+  function normalizeBank(rawObj) {
+    // Unwrap nested wrappers like { data: {...} }, { exam: {...} }, { result: {...} }
+    const obj = (rawObj && (rawObj.mcq || rawObj.ds || rawObj.sa || rawObj.questions || rawObj.phan1 || rawObj.part1 || rawObj.multipleChoice))
+      ? rawObj
+      : (rawObj && (rawObj.data || rawObj.exam || rawObj.result || rawObj.bank || rawObj)) || {};
+
+    let mcqs = obj.mcq || obj.phan1 || obj.part1 || obj.multipleChoice || obj.multiple_choice || obj.tracNghiem || [];
+    let dss = obj.ds || obj.phan2 || obj.part2 || obj.trueFalse || obj.true_false || obj.dungSai || [];
+    let sas = obj.sa || obj.phan3 || obj.part3 || obj.shortAnswer || obj.short_answer || obj.traLoiNgan || [];
+
+    // Support unified `questions` / `items` / `cauHoi` arrays (auto-split by type/shape!)
+    const generic = obj.questions || obj.items || obj.cauHoi || obj.cau_hoi || [];
+    if (Array.isArray(generic) && generic.length && !mcqs.length && !dss.length && !sas.length) {
+      mcqs = []; dss = []; sas = [];
+      generic.forEach(q => {
+        if (!q || typeof q !== 'object') return;
+        const tp = String(q.type || q.part || q.kind || '').toUpperCase();
+        if (Array.isArray(q.statements || q.stmts || q.menhDe) || tp === 'DS' || tp === 'II' || tp.includes('TRUE') || tp.includes('DUNG')) {
+          dss.push(q);
+        } else if (tp === 'SA' || tp === 'III' || tp.includes('SHORT') || tp.includes('NGAN') || (!q.options && !q.opts && !q.choices && !q.A)) {
+          sas.push(q);
+        } else {
+          mcqs.push(q);
+        }
+      });
+    }
+    if (!Array.isArray(mcqs)) mcqs = [];
+    if (!Array.isArray(dss)) dss = [];
+    if (!Array.isArray(sas)) sas = [];
+
+    const normOpts = (q) => {
+      const o = q.options || q.opts || q.choices || q.answers || q.luaChon || null;
+      if (Array.isArray(o)) {
+        return { A: String(o[0] || ''), B: String(o[1] || ''), C: String(o[2] || ''), D: String(o[3] || '') };
+      }
+      if (o && typeof o === 'object') {
+        return {
+          A: String(o.A ?? o.a ?? ''),
+          B: String(o.B ?? o.b ?? ''),
+          C: String(o.C ?? o.c ?? ''),
+          D: String(o.D ?? o.d ?? '')
+        };
+      }
+      return { A: String(q.A || ''), B: String(q.B || ''), C: String(q.C || ''), D: String(q.D || '') };
+    };
+
+    const normStem = (q) => String(q.stem || q.question || q.content || q.noiDung || q.passage || q.text || '').trim();
+    const normAnsBool = (v) => {
+      if (typeof v === 'boolean') return v;
+      const s = String(v || '').trim().toLowerCase();
+      if (['true', 'đ', 'd', 'đúng', 'dung', 't', '1'].includes(s)) return true;
+      if (['false', 's', 'sai', 'f', '0'].includes(s)) return false;
+      return null;
+    };
+
     return {
       id: 'mgem_' + Date.now().toString(36),
-      title: String(obj.title || 'Đề từ Gemini Web').trim().slice(0, 140),
-      subject: String(obj.subject || 'general').trim().slice(0, 40),
-      durationMin: Number(obj.durationMin) > 0 ? Number(obj.durationMin) : 50,
+      title: String(obj.title || obj.name || obj.tenDe || 'Đề từ Gemini Web').trim().slice(0, 140),
+      subject: String(obj.subject || obj.mon || 'general').trim().slice(0, 40),
+      durationMin: Number(obj.durationMin || obj.duration || 50) > 0 ? Number(obj.durationMin || obj.duration || 50) : 50,
       mcq: mcqs.map((q, i) => ({
         id: q.id || ('m' + (i + 1)),
-        orig_num: q.orig_num || q.num || (i + 1),
-        stem: String(q.stem || ''),
-        options: q.options || q.opts || { A: '', B: '', C: '', D: '' },
-        answer: String(q.answer || q.ans || '').toUpperCase().slice(0, 1),
-        img: String(q.img || '')
+        orig_num: q.orig_num || q.num || q.number || (i + 1),
+        stem: normStem(q),
+        options: normOpts(q),
+        answer: String(q.answer || q.ans || q.dapAn || '').toUpperCase().slice(0, 1),
+        img: String(q.img || q.image || '')
       })),
       ds: dss.map((q, i) => ({
         id: q.id || ('d' + (i + 1)),
-        orig_num: q.orig_num || q.num || (i + 1),
-        stem: String(q.stem || q.passage || ''),
-        statements: (q.statements || q.stmts || []).map((st, j) => ({
-          key: st.key || ['a', 'b', 'c', 'd'][j] || String(j + 1),
-          text: String(st.text || ''),
-          answer: typeof st.answer === 'boolean' ? st.answer : null
+        orig_num: q.orig_num || q.num || q.number || (i + 1),
+        stem: normStem(q),
+        statements: (q.statements || q.stmts || q.menhDe || []).map((st, j) => ({
+          key: st.key || st.id || ['a', 'b', 'c', 'd'][j] || String(j + 1),
+          text: String(st.text || st.content || st.noiDung || ''),
+          answer: normAnsBool(st.answer ?? st.ans ?? st.dapAn)
         })),
-        img: String(q.img || '')
+        img: String(q.img || q.image || '')
       })),
       sa: sas.map((q, i) => ({
         id: q.id || ('s' + (i + 1)),
-        orig_num: q.orig_num || q.num || (i + 1),
-        stem: String(q.stem || ''),
-        ans: String(q.ans || q.answer || ''),
-        img: String(q.img || '')
+        orig_num: q.orig_num || q.num || q.number || (i + 1),
+        stem: normStem(q),
+        ans: String(q.ans ?? q.answer ?? q.dapAn ?? ''),
+        img: String(q.img || q.image || '')
       })),
       savedAt: new Date().toISOString()
     };
