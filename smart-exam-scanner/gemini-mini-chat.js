@@ -104,10 +104,17 @@
     const s = String(raw || '').trim();
     const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
     const candidate = fence ? fence[1].trim() : s;
-    const first = candidate.indexOf('{');
-    const last = candidate.lastIndexOf('}');
-    if (first === -1 || last <= first) throw new Error('Không tìm thấy khối JSON hợp lệ ({ ... }).');
-    return JSON.parse(candidate.slice(first, last + 1));
+    // Support both { ... } exam objects and [ ... ] raw MCQ arrays
+    const objStart = candidate.indexOf('{'), objEnd = candidate.lastIndexOf('}');
+    const arrStart = candidate.indexOf('['), arrEnd = candidate.lastIndexOf(']');
+    if (objStart !== -1 && objEnd > objStart && (arrStart === -1 || objStart < arrStart)) {
+      return JSON.parse(candidate.slice(objStart, objEnd + 1));
+    }
+    if (arrStart !== -1 && arrEnd > arrStart) {
+      const arr = JSON.parse(candidate.slice(arrStart, arrEnd + 1));
+      return { title: 'Đề từ Gemini JSON', subject: 'general', mcq: arr, ds: [], sa: [] };
+    }
+    throw new Error('Không tìm thấy khối JSON hợp lệ ({ ... } hoặc [ ... ]).');
   }
 
   function normalizeBank(obj) {
@@ -314,11 +321,12 @@
       '<div class="ae-mg-msgs" id="aeMgMsgs"></div>' +
       '<div class="ae-mg-vault" id="aeMgVault"></div>' +
       '<div class="ae-mg-actions">' +
+      '  <label class="ae-mg-btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px" title="Chọn file .json đề thi">+ JSON<input type="file" id="aeMgFile" accept=".json,application/json" style="display:none"/></label>' +
       '  <button type="button" class="ae-mg-btn pri" id="aeMgOpenGem">↗ Mở Gemini Web</button>' +
       '  <button type="button" class="ae-mg-btn" id="aeMgCopyPrompt">📋 Copy lệnh</button>' +
       '  <button type="button" class="ae-mg-btn ok" id="aeMgSaveJson">⚡ Lưu lên Web</button>' +
       '</div>' +
-      '<textarea id="aeMgInp" class="ae-mg-inp" placeholder="Dán JSON đề thi Gemini trả về vào đây..."></textarea>';
+      '<textarea id="aeMgInp" class="ae-mg-inp" placeholder="Bấm + JSON hoặc dán JSON đề thi Gemini trả về vào đây..."></textarea>';
 
     document.body.append(fab, panel);
     fab.onclick = () => { panel.classList.toggle('open'); if (panel.classList.contains('open')) { renderMsgs(); renderVault(); } };
@@ -328,6 +336,25 @@
       if (navigator.clipboard) navigator.clipboard.writeText(PROMPT_TEMPLATE('', '')).catch(() => {});
       pushMsg('ai', '📋 Đã copy lệnh bốc tách chuẩn FERVID (MCQ, Đúng/Sai, Trả lời ngắn).');
     };
+
+    const loadJsonFile = async (f) => {
+      if (!f) return;
+      if (!/\.json$/i.test(f.name)) { pushMsg('ai', '⚠️ Chỉ nhận file .json ở nút + JSON.'); return; }
+      try {
+        const txt = await f.text();
+        panel.querySelector('#aeMgInp').value = txt;
+        const parsed = extractJsonBlock(txt);
+        const count = (parsed.mcq?.length || 0) + (parsed.ds?.length || 0) + (parsed.sa?.length || 0);
+        pushMsg('ai', `📂 Đã nạp file "${f.name}" (${count} câu). Bấm "⚡ Lưu lên Web" để lưu vĩnh viễn vào BÀI HỌC & FERVID!`);
+      } catch (err) {
+        pushMsg('ai', '❌ File JSON lỗi: ' + String(err.message || err));
+      }
+    };
+    const fi = panel.querySelector('#aeMgFile');
+    fi.onchange = (e) => { loadJsonFile(e.target.files && e.target.files[0]); fi.value = ''; };
+    panel.ondragover = (e) => { e.preventDefault(); panel.style.outline = '2px dashed #2563EB'; };
+    panel.ondragleave = () => { panel.style.outline = ''; };
+    panel.ondrop = (e) => { e.preventDefault(); panel.style.outline = ''; if (e.dataTransfer.files[0]) loadJsonFile(e.dataTransfer.files[0]); };
     panel.querySelector('#aeMgSaveJson').onclick = async () => {
       const inp = panel.querySelector('#aeMgInp');
       const raw = inp.value.trim();
@@ -346,8 +373,9 @@
         if (global.AETHERIA_AI_WORKSPACE) global.AETHERIA_AI_WORKSPACE.saveVersion(bank, 'Lưu từ Gemini Mini-Chat');
         inp.value = '';
         await renderVault();
+        await syncSavedBanksToWeb();
         pushMsg('user', `[Đã nạp "${bank.title}"]`);
-        pushMsg('ai', `✅ Đã lưu vĩnh viễn trên thiết bị này!\n• ${bank.mcq.length} MCQ · ${bank.ds.length} Đúng/Sai · ${bank.sa.length} SA\nBấm nút "Thi" ngay bên dưới để làm bài trên FERVID!`);
+        pushMsg('ai', `✅ Đã lưu vĩnh viễn trên thiết bị & đưa vào BÀI HỌC + FERVID!\n• ${bank.mcq.length} MCQ · ${bank.ds.length} Đúng/Sai · ${bank.sa.length} SA\nBấm nút "Thi" ngay bên dưới hoặc chọn trong danh sách BÀI HỌC!`);
       } catch (err) {
         pushMsg('ai', '❌ JSON chưa hợp lệ: ' + String(err.message || err));
       }
@@ -355,6 +383,65 @@
 
     renderMsgs();
     renderVault();
+    syncSavedBanksToWeb();
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#sidebarNav, #r5mNavBtn, #r5mTabs .r5m-tab, .mobile-menu-btn')) {
+        setTimeout(syncSavedBanksToWeb, 200);
+      }
+    }, true);
+  }
+
+  // Inject permanently-saved IndexedDB banks into BOTH: BÀI HỌC list (Screenshot 1) AND FERVID (#r5mBody)
+  async function syncSavedBanksToWeb() {
+    const banks = await vaultAll();
+    if (!banks.length) return;
+    // 1) BÀI HỌC targets (#sidebarNav + floating BÀI HỌC dock)
+    const targets = [];
+    const sb = document.getElementById('sidebarNav');
+    if (sb) targets.push(sb);
+    document.querySelectorAll('div, aside, nav').forEach(el => {
+      if (el.id === 'sidebarNav' || targets.includes(el)) return;
+      const ft = (el.firstElementChild && el.firstElementChild.textContent || '').trim();
+      if (/^B[ÀA]I\s*H[ỌO]C\b/i.test(ft) && el.children.length >= 2 && el.children.length <= 45) targets.push(el);
+    });
+    targets.forEach(container => {
+      banks.forEach(b => {
+        if (container.querySelector('[data-ae-mg="' + b.id + '"]')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.setAttribute('data-ae-mg', b.id);
+        btn.style.cssText = 'display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px 10px;margin-top:4px;border-radius:11px;border:1px solid rgba(37,99,235,0.28);background:rgba(37,99,235,0.08);color:inherit;font-size:12px;font-weight:700;cursor:pointer;line-height:1.3;';
+        btn.textContent = `⚡ ${b.title.slice(0, 30)}`;
+        btn.title = `${b.title} (${b.mcq.length} MCQ · ${b.ds.length} Đ/S · ${b.sa.length} SA)`;
+        btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); launchBankInFervid(b); };
+        container.appendChild(btn);
+      });
+    });
+    // 2) FERVID Hub (#r5mBody)
+    const body = document.getElementById('r5mBody');
+    const tab = document.querySelector('#r5mTabs .r5m-tab.active');
+    if (body && tab && tab.textContent.includes('Làm trắc nghiệm')) {
+      let box = document.getElementById('aeMiniGemFervidBox');
+      if (!box) {
+        box = document.createElement('div'); box.id = 'aeMiniGemFervidBox';
+        box.style.cssText = 'display:grid;gap:8px;margin-bottom:10px';
+        body.insertBefore(box, body.firstChild);
+      }
+      box.replaceChildren();
+      banks.forEach(b => {
+        const card = document.createElement('div');
+        card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:#fff;color:#0F172A;border:1px solid #CBD5E1;border-left:4px solid #2563EB';
+        const info = document.createElement('div');
+        const t = document.createElement('b'); t.style.fontSize = '13px'; t.textContent = `⚡ ${b.title}`;
+        const s = document.createElement('div'); s.style.cssText = 'font-size:11.2px;color:#475569';
+        s.textContent = `Đã lưu trên thiết bị · ${b.mcq.length} MCQ · ${b.ds.length} Đ/S · ${b.sa.length} SA`;
+        info.append(t, s);
+        const go = document.createElement('button'); go.type = 'button';
+        go.style.cssText = 'padding:6px 13px;border-radius:9px;border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12px;cursor:pointer';
+        go.textContent = '▶ Làm ngay';
+        go.onclick = () => launchBankInFervid(b);
+        card.append(info, go); box.appendChild(card);
+      });
+    }
   }
 
   global.AETHERIA_GEMINI_MINI = {

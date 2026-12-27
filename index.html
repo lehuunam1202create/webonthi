@@ -22092,14 +22092,10 @@ body:not(.light-mode) #aePerfPanel {
 #activeQuestionCard .opt-card.ae-fx-ok * {
   color: #ffffff !important;
 }
+/* Avoid duplicate checkmark when legacy card already renders its own icon badge */
 #activeQuestionCard .opt-card.correct::after,
 #activeQuestionCard .opt-card.ae-fx-ok::after {
-  content: '✓';
-  margin-left: auto;
-  padding-left: 10px;
-  font-size: 18px;
-  font-weight: 900;
-  color: #ffffff !important;
+  content: none !important;
 }
 
 /* Strong Wrong state (#ef4444 + shake) */
@@ -22115,79 +22111,206 @@ body:not(.light-mode) #aePerfPanel {
 #activeQuestionCard .opt-card.ae-fx-bad * {
   color: #ffffff !important;
 }
+#aeFxAutoBar {
+  height: 4px;
+  background: linear-gradient(90deg, #22c55e, #0ea5e9);
+  border-radius: 999px;
+  width: 100%;
+  transform-origin: left center;
+  margin-top: 8px;
+}
+@keyframes aeBarShrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Always leave clean space at bottom so option D & Next button are never covered by bottom nav */
+#mainView {
+  padding-bottom: max(110px, calc(90px + env(safe-area-inset-bottom))) !important;
+}
+/* Floating Focus Screen Lock pill (top-right of question card or fixed bottom-left above nav) */
+#aeFocusLockBtn {
+  position: fixed;
+  right: 14px;
+  bottom: max(76px, calc(66px + env(safe-area-inset-bottom)));
+  z-index: 460;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(168, 85, 247, 0.55);
+  background: rgba(17, 17, 32, 0.90);
+  color: #F8FAFC;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.30);
+}
+body.light-mode #aeFocusLockBtn {
+  background: rgba(255, 255, 255, 0.95);
+  color: #292438;
+  border-color: rgba(109, 74, 232, 0.45);
+}
+#aeFocusLockBtn.locked {
+  background: #22c55e !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+}
+body.ae-focus-locked {
+  overflow: hidden !important;
+  touch-action: none !important;
+}
+body.ae-focus-locked .main-col,
+body.ae-focus-locked #mainView {
+  overflow: hidden !important;
+}
+body.ae-exam-active #aeFocusLockBtn { display: none !important; }
 </style>
 <script id="aetheria-practice-fx-fix-v1-js">
 (function () {
-  if (window.__AE_PRACTICE_FX_FIX_V1__) return;
-  window.__AE_PRACTICE_FX_FIX_V1__ = true;
+  if (window.__AE_PRACTICE_FX_FIX_V3__) return;
+  window.__AE_PRACTICE_FX_FIX_V3__ = true;
 
   let autoNextTimer = null;
+  let focusLocked = false;
+  let lockedScrollY = 0;
+
   function cancelFxTimer() {
     if (autoNextTimer) {
       clearTimeout(autoNextTimer);
       autoNextTimer = null;
     }
+    const bar = document.getElementById('aeFxAutoBar');
+    if (bar) bar.remove();
+  }
+
+  function showCountdownBar(card) {
+    const old = document.getElementById('aeFxAutoBar');
+    if (old) old.remove();
+    const bar = document.createElement('div');
+    bar.id = 'aeFxAutoBar';
+    bar.style.animation = 'aeBarShrink 1200ms linear forwards';
+    card.appendChild(bar);
+  }
+
+  function restoreScroll(y) {
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  }
+
+  function setFocusLock(on) {
+    focusLocked = !!on;
+    if (focusLocked) {
+      lockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      document.body.classList.add('ae-focus-locked');
+      // Prevent wheel / touch scrolling while locked
+      document.addEventListener('wheel', blockScroll, { passive: false });
+      document.addEventListener('touchmove', blockScroll, { passive: false });
+    } else {
+      document.body.classList.remove('ae-focus-locked');
+      document.removeEventListener('wheel', blockScroll);
+      document.removeEventListener('touchmove', blockScroll);
+    }
+    const btn = document.getElementById('aeFocusLockBtn');
+    if (btn) {
+      btn.classList.toggle('locked', focusLocked);
+      btn.textContent = focusLocked ? '🔒 Đang khóa (bấm tắt)' : '📌 Khóa màn';
+    }
+  }
+
+  function blockScroll(e) {
+    if (!focusLocked) return;
+    // Allow scrolling inside modals/popups if open
+    if (e.target && e.target.closest && e.target.closest('.ae-chat-ov.open, .ae-mg-panel.open, .modal-box, #r5mHubOv.open')) return;
+    e.preventDefault();
+  }
+
+  function mountLockButton() {
+    if (document.getElementById('aeFocusLockBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'aeFocusLockBtn';
+    btn.type = 'button';
+    btn.title = 'Khóa cố định vị trí màn hình đang xem — chọn đáp án không bị nhảy, bấm lại để lướt tự do';
+    btn.textContent = '📌 Khóa màn';
+    btn.onclick = () => setFocusLock(!focusLocked);
+    document.body.appendChild(btn);
+  }
+
+  function isLastQuestion(card) {
+    const txt = (card && card.textContent) || '';
+    const m = txt.match(/C[âa]u\s*(\d+)\s*\(\s*(\d+)\s*\/\s*(\d+)\s*\)/i);
+    return !!(m && Number(m[2]) >= Number(m[3]));
+  }
+
+  function keepCardNicelyCentered(targetY) {
+    if (focusLocked) {
+      restoreScroll(lockedScrollY);
+      return;
+    }
+    restoreScroll(targetY);
   }
 
   function advanceNextQuestion() {
     cancelFxTimer();
+    const keepY = focusLocked ? lockedScrollY : (window.scrollY || document.documentElement.scrollTop || 0);
     try {
-      // Respect current view: only auto-advance inside Daily Practice card
-      if (!document.getElementById('activeQuestionCard')) return;
+      const card = document.getElementById('activeQuestionCard');
+      if (!card) return;
+      if (isLastQuestion(card)) return;
       if (typeof window.state === 'object' && window.state && window.state.mode === 'exam') return;
       if (typeof window.gotoIndex === 'function' && typeof window.getQuestions === 'function') {
         const list = window.getQuestions();
         if (Array.isArray(list) && window.state.qIndex + 1 < list.length) {
           window.gotoIndex(window.state.qIndex + 1);
+          requestAnimationFrame(() => keepCardNicelyCentered(keepY));
           return;
         }
       }
-      // Safe fallback: click existing "Câu tiếp" / "Next" button if present
-      const btns = Array.from(document.querySelectorAll('#mainView button, .control-bar button'));
-      const nextBtn = btns.find(b => !b.disabled && /câu\s*tiếp|tiếp\s*theo|→/i.test((b.textContent || '').trim()));
-      if (nextBtn) nextBtn.click();
+      const btns = Array.from(document.querySelectorAll('#mainView button, .control-bar button, #activeQuestionCard button'));
+      const nextBtn = btns.find(b => !b.disabled && /(c[âa]u\s*ti[ếe]p|ti[ếe]p\s*theo|sau|next|→|›)/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || '')));
+      if (nextBtn) {
+        nextBtn.click();
+        requestAnimationFrame(() => keepCardNicelyCentered(keepY));
+        return;
+      }
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      requestAnimationFrame(() => keepCardNicelyCentered(keepY));
     } catch (_) {}
   }
 
   function applyFeedbackAfterClick(clickedCard) {
-    // Allow legacy handler to finish updating DOM & state first
+    // Capture exact viewport position BEFORE legacy handler runs so option D never drops to screen edge!
+    const snapY = focusLocked ? lockedScrollY : (window.scrollY || document.documentElement.scrollTop || 0);
+    requestAnimationFrame(() => restoreScroll(snapY));
+
     setTimeout(() => {
+      restoreScroll(snapY);
       const card = document.getElementById('activeQuestionCard');
       if (!card) return;
-      // Ensure clicked & correct options stay fully visible (never hidden)
       card.querySelectorAll('.opt-card').forEach(el => {
         el.style.display = 'flex';
         el.style.opacity = '1';
         el.style.visibility = 'visible';
       });
-      // Mirror class states so pulse/shake animations reliably trigger
-      const hasCorrectClass = card.querySelector('.opt-card.correct');
-      const hasWrongClass = card.querySelector('.opt-card.wrong');
-      if (hasCorrectClass) hasCorrectClass.classList.add('ae-fx-ok');
-      if (hasWrongClass) hasWrongClass.classList.add('ae-fx-bad');
-
-      // Fallback highlight using live state + MCQ_MAP if legacy mode waited for "Kiểm tra"
-      if (!hasCorrectClass && !hasWrongClass && typeof window.state === 'object' && typeof window.getQuestions === 'function' && window.state.mode !== 'exam') {
-        const qs = window.getQuestions();
-        const q = qs && qs[window.state.qIndex];
-        const ans = q && (q.answer || q.ans);
-        if (ans) {
-          const allOpts = Array.from(card.querySelectorAll('.opt-card'));
-          const idxMap = { A: 0, B: 1, C: 2, D: 3 };
-          const rightEl = allOpts[idxMap[String(ans).toUpperCase()]];
-          const pickedEl = clickedCard && card.contains(clickedCard) ? clickedCard : null;
-          if (rightEl) { rightEl.classList.add('correct', 'ae-fx-ok'); }
-          if (pickedEl && rightEl && pickedEl !== rightEl) {
-            pickedEl.classList.add('wrong', 'ae-fx-bad');
-          }
-        }
+      const hasCorrect = card.querySelector('.opt-card.correct');
+      const hasWrong = card.querySelector('.opt-card.wrong');
+      if (hasCorrect) {
+        hasCorrect.classList.remove('ae-fx-ok'); void hasCorrect.offsetWidth; hasCorrect.classList.add('ae-fx-ok');
       }
-
-      // Schedule single clean auto-next after 1.2s (clearTimeout prevents double-skip!)
+      if (hasWrong) {
+        hasWrong.classList.remove('ae-fx-bad'); void hasWrong.offsetWidth; hasWrong.classList.add('ae-fx-bad');
+      }
+      if (isLastQuestion(card)) return;
       cancelFxTimer();
+      showCountdownBar(card);
       autoNextTimer = setTimeout(advanceNextQuestion, 1200);
-    }, 60);
+    }, 65);
   }
+
+  // Prevent scrollIntoView jumps while Focus Lock is ON
+  const origScrollIntoView = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function () {
+    if (focusLocked) return;
+    return origScrollIntoView.apply(this, arguments);
+  };
 
   document.addEventListener('click', (e) => {
     const t = e.target;
@@ -22198,7 +22321,6 @@ body:not(.light-mode) #aePerfPanel {
       applyFeedbackAfterClick(opt);
       return;
     }
-    // Cancel pending auto-next if user manually navigates to another question/lesson
     if (t.closest('.q-dot, #sidebarNav button, .control-bar button, #r5mNavBtn')) {
       cancelFxTimer();
     }
@@ -22207,6 +22329,9 @@ body:not(.light-mode) #aePerfPanel {
   document.addEventListener('keydown', (e) => {
     if (['ArrowLeft', 'ArrowRight', 'Escape'].includes(e.key)) cancelFxTimer();
   }, true);
+
+  if (document.body) mountLockButton();
+  else document.addEventListener('DOMContentLoaded', mountLockButton, { once: true });
 })();
 </script>
 <!-- AETHERIA_PRACTICE_FX_FIX_V1_END -->
